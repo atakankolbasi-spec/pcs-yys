@@ -6,8 +6,11 @@ eğik çekim, Kiril harf ve farklı ülke ruhsatlarında bilgisayardaki okuma pr
 
 Gemini kurulunca fotoğraflar **yalnızca Gemini ile** okunur; bilgisayardaki eski okuma programına kendiliğinden
 geçilmez. Gemini hata verirse (ücretsiz kullanımın dakikalık sınırı, Google'ın yoğunluğu) pes edilmez:
-- Sunucu fonksiyonu önce aynı modeli bir kez daha, sonra sırayla yedek modelleri (`gemini-2.5-flash`,
-  `gemini-flash-lite-latest`) dener. Her modelin ayrı kullanım sınırı vardır.
+- Sunucu fonksiyonu önce aynı modeli bir kez daha, sonra yedek modeli (`gemini-flash-lite-latest`) dener. Her modelin ayrı
+  kullanım sınırı vardır; Flash-Lite'ın ücretsiz sınırı daha geniştir.
+- Model adları takma addır (`gemini-flash-latest`, `gemini-flash-lite-latest`): Google'ın güncel ücretsiz Flash / Flash-Lite
+  modeline gider. Google eski modelleri kapatınca kod değişmeden çalışır. (Eski `gemini-2.5-flash` yeni projelere kapatıldığı
+  için artık hiç denenmez.)
 - Hepsi doluysa site, Gemini'nin söylediği süre kadar bekleyip yeniden dener; en fazla altı deneme (yaklaşık
   4 dakika). Kartta kaç saniye sonra yeniden deneneceği yazar.
 - Yine olmazsa kart "Gemini şu an okuyamadı" olur. **Yeniden oku** ile tekrar denenir. Beklemek istemezseniz
@@ -53,7 +56,7 @@ denemeden sonra ücretli kullanıma geçmeniz önerilir. Güncel koşullar: [ai.
 | Ad | Değer |
 |---|---|
 | `GEMINI_API_KEY` | 1. adımda kopyaladığınız anahtar |
-| `GEMINI_MODEL` | İsteğe bağlı. Boş bırakılırsa `gemini-flash-latest` kullanılır |
+| `GEMINI_MODEL` | İsteğe bağlı; **boş bırakın**. Boşsa `gemini-flash-latest` kullanılır. Daha önce `gemini-2.5-...` yazdıysanız silin |
 | `GEMINI_CHAT_MODEL` | İsteğe bağlı. Yalnızca sohbet balonuna yazılan **kısa** komutlarda (400 karakterden kısa) ilk denenen model; daha hızlı cevap için `gemini-flash-lite-latest` yazılabilir. Boşsa `GEMINI_MODEL` kullanılır |
 
 ## 3. Sunucu fonksiyonu
@@ -86,7 +89,7 @@ sekmesine girin, eski kodu tamamen silip yenisini yapıştırın ve **Deploy**'a
 - Arka plandaki okumalar (mail, WhatsApp, yapıştırılan mesaj, liste, beyanname) artık bir deneme en çok 40-45 saniye bekler, toplamda en çok 80 saniye
   (mail betiği 90 saniye sonra bıraktığı için sunucu daha önce cevap ya da net hata verir). Google bir modelden cevap vermezse **aynı model tekrar
   beklenmez**, sıradaki modele geçilir ve takılan model 10 dakika sona alınır.
-- **Beyanname (PDF / resim)** düşünme kapalı, önce kararlı `gemini-2.5-flash` ile okunur; mesaj ve liste okuma kısa düşünür.
+- **Beyanname (PDF / resim)** düşünme kapalı okunur; mesaj ve liste okuma kısa düşünür.
 - Mail betiği: yapay zekâ cevap vermiyorsa kalan ekler beklenmez, aynı çalışmada yeniden denenmez; mailin yazısı yine okunur (beyanname "görülmedi" uyarısıyla),
   okunamayan mail sonraki çalışmada (5 dk) yeniden denenir.
 - Süreleri değiştirmek için isteğe bağlı gizli değer `GEMINI_TRY_MS` (bir denemenin bekleme sınırı, milisaniye).
@@ -97,7 +100,7 @@ sekmesine girin, eski kodu tamamen silip yenisini yapıştırın ve **Deploy**'a
   tarih / sıra numarası gibi rakam varsa cümle Gemini'ye gider; böylece yanlış anlama yerine yapay zekâya sorulur.
 - Gemini'ye giden kısa komutlarda modelin "düşünme" adımı kapatılır (cevap birkaç saniye yerine bir iki saniyede gelir). Model bu
   ayarı kabul etmezse fonksiyon sıradaki yönteme, o da olmazsa ayarsız isteğe geçer. Uzun listeler ve müşteri mesajları düşünerek okunur.
-- Kısa komutlar önce hızlı ve kararlı **gemini-2.5-flash** ile denenir (`GEMINI_MODEL` elle seçildiyse o); bir deneme en fazla
+- Kısa komutlar `GEMINI_CHAT_MODEL` tanımlıysa önce onunla, değilse `gemini-flash-latest` ile denenir; bir deneme en fazla
   12 saniye bekler, takılırsa sıradaki modele geçilir. Sohbet en kötü durumda yaklaşık 40 saniyede cevap ya da hata alır
   (eskiden Google takılınca iki dakikadan fazla beklenebiliyordu). Sitede de sohbet için bekleme 50 saniye ve en çok iki denemeyle sınırlıdır.
 - Yerel anlama doğal cümleleri de kapsar: **"CT 29 BWT dorse plakalı aracı T1 yazıldı işaretle"** (çekici ya da dorse plakası, ikisi de olur),
@@ -119,3 +122,15 @@ sekmesine girin, eski kodu tamamen silip yenisini yapıştırın ve **Deploy**'a
 - Süreleri görmek için Supabase → Edge Functions → `ruhsat-oku` → **Logs**: her Gemini cevabı için `ruhsat-oku: <model> <süre> ms` satırı yazılır.
   Süre hâlâ 5 saniyenin üzerindeyse `GEMINI_CHAT_MODEL` ayarını deneyin.
 
+## Sohbet balonu: tam yetkili asistan
+Sağ alttaki sohbet kutusu panoda her şeyi yapabilir (yalnızca giriş yapmış ofis personeli kullanabilir):
+- **Araç bildirimi:** "Yarın 34 ABC 123 / PB 5678 CD gelecek", "CB 1234 AB cuma gününe ertelendi", "06 KL 4567 iptal".
+- **Düzeltme:** müşteri, beyanname, nakliyeci, not, plaka, ruhsat ağırlığı, saat, tarih, tesiste / T1 / bitti
+  ("24. sıradaki aracın müşterisini ETL LOJ yap", "BULTRANS'ın hepsi T1 yazıldı", "bu aracı bitti yap").
+- **Silme:** "CB 1234 AB kaydını sil", "3. sıradaki aracı panodan kaldır". Her zaman önce **Sil / Vazgeç** sorulur; silinen kayıt
+  **Geri al** ile aynı haliyle geri gelir. Ana plaka kaydı silinmez.
+- **Soru:** panodaki her şey sorulabilir: "BULTRANS'ın beyanname numaraları ne?", "en çok aracı olan müşteri hangisi?", "bu hafta
+  TORNADO'nun hangi araçları geldi?". Cevap yalnızca panodaki bilgilerden verilir; bilgi yoksa açıkça söylenir. Bunun için Gemini'ye
+  seçili günün araçları ayrıntılarıyla (saat, beyanname, nakliyeci, ruhsat, not), seçili araç ve haftanın diğer günleri gönderilir.
+- **Sıralama, sayfa açma, geri alma:** "sıralamayı biten, tesiste, T1 olarak düzenle", "raporları aç", "geri al".
+- Toplu değişiklik ve silme önce onay ister. Müşterilerden gelen WhatsApp / mail mesajları bu yetkilere sahip değildir.

@@ -1281,7 +1281,7 @@ test('yapay zekâ (Gemini) kuruluysa WhatsApp fotoğrafı onunla okunur; okuyama
   // Elle eklenen fotoğraf: dorse kartı parlamada kalmış, Gemini yalnızca çekiciyi okuyup nedenini yazmış.
   await page.evaluate(() => { window.__PCS_STUB.ai = { vehicles: [{ plate: 'TR35WLF', kind: 'tractor', empty_weight_kg: 7860, country: 'RO' }], problem: 'Üstteki dorse kartı parlama yüzünden okunamıyor.' }; });
   await page.locator('.heading [data-action="ruhsat-open"]').click();
-  await expect(page.locator('.modal-header')).toContainText('yapay zekâyla (Google Gemini)');
+  await expect(page.locator('.modal-header')).toContainText('Fotoğraflar yapay zekâyla okunur');
   await expect(page.locator('.modal-header')).toContainText('siz onaylayınca eklenir');
   await page.locator('#ruhsat-file').setInputFiles([{ name: 'wlf.png', mimeType: 'image/png', buffer: Buffer.from(files['2026-09-22/w6.png'], 'base64') }]);
   const card = page.locator('.rs-item').last();
@@ -1313,9 +1313,9 @@ test('Gemini hata verince beklenip yeniden denenir; hiç olmazsa bu bilgisayarda
   // 1) Sınır doldu: Gemini'nin söylediği süre (+2 sn) beklenir; sonra Google yoğun: giderek uzayan aralıkla
   //    (ikinci beklemede 15 sn) beklenir; sonra okur.
   await add('a.png');
-  await expect(status.first()).toContainText('Gemini ücretsiz kullanım sınırı doldu; 22 sn sonra yeniden denenecek (deneme 2/6)');
+  await expect(status.first()).toContainText('Yapay zekâ kullanım sınırı doldu; 22 sn sonra yeniden denenecek (deneme 2/6)');
   await page.clock.fastForward(23000);
-  await expect(status.first()).toContainText(/Gemini şu an çok yoğun; 1[45] sn sonra yeniden denenecek \(deneme 3\/6\)/);
+  await expect(status.first()).toContainText(/Yapay zekâ şu an çok yoğun; 1[45] sn sonra yeniden denenecek \(deneme 3\/6\)/);
   await page.clock.fastForward(16000);
   await expect(status.first()).toHaveText('Okundu · yapay zekâ', { timeout: 20000 });
   await expect(page.locator('.rs-item').first()).toContainText('8150 kg + 6700 kg = 14850 kg');
@@ -1325,17 +1325,17 @@ test('Gemini hata verince beklenip yeniden denenir; hiç olmazsa bu bilgisayarda
   await page.evaluate(() => { window.__PCS_STUB.ai = { status: 429 }; });
   await add('b.png');
   for (const sec of [15, 30, 45, 60, 90]) { await expect(status.nth(1)).toContainText(`${sec} sn sonra yeniden denenecek`, { timeout: 20000 }); await page.clock.fastForward(sec * 1000 + 1000); }
-  await expect(status.nth(1)).toHaveText('Okunamadı: Gemini şu an okuyamadı (Gemini ücretsiz kullanım sınırı doldu)', { timeout: 20000 });
+  await expect(status.nth(1)).toHaveText('Okunamadı: Yapay zekâ şu an okuyamadı (Yapay zekâ kullanım sınırı doldu)', { timeout: 20000 });
   expect(await calls()).toBe(3 + 6);
   expect(await page.evaluate(() => typeof window.Tesseract)).toBe('undefined');
   const card = page.locator('.rs-item').nth(1);
-  await expect(card).toContainText('Gemini birkaç kez denendi');
+  await expect(card).toContainText('Yapay zekâ birkaç kez denendi');
 
   // 3) Hemen ardından gelen fotoğraf (Google hâlâ cevap vermiyor) üç denemeyle yetinir; iki kart okunamayınca
   //    hepsini yeniden okuma düğmesi çıkar.
   await add('c.png');
   for (const sec of [15, 30]) { await expect(status.nth(2)).toContainText(`${sec} sn sonra yeniden denenecek (deneme`, { timeout: 20000 }); await page.clock.fastForward(sec * 1000 + 1000); }
-  await expect(status.nth(2)).toContainText('Okunamadı: Gemini şu an okuyamadı', { timeout: 20000 });
+  await expect(status.nth(2)).toContainText('Okunamadı: Yapay zekâ şu an okuyamadı', { timeout: 20000 });
   expect(await calls()).toBe(3 + 6 + 3);
   await expect(page.locator('[data-action="ruhsat-reread-all"]')).toBeVisible();
 
@@ -1361,7 +1361,7 @@ test('WhatsApp: Gemini’nin okuyamadığı fotoğraf 10 dakika sonra kendiliği
   await page.locator('.heading [data-action="ruhsat-open"]').click();
   const card = page.locator('#wa-w7');
   await expect(card.locator('.rs-status')).toHaveText('Okunamadı: Gemini şu an okuyamadı (Gemini şu an çok yoğun)');
-  await expect(card).toContainText('Gemini birkaç kez denendi');
+  await expect(card).toContainText('Yapay zekâ birkaç kez denendi');
   await expect(card.locator('[data-action="ruhsat-ocr"]')).toBeVisible();
   expect(await calls()).toBe(0);
   // 10 dakika dolunca kendiliğinden yeniden okunur; sonuç yine onay bekler
@@ -3924,5 +3924,68 @@ test('giriş-çıkış raporu: bitti işaretlendikten sonra ertesi gün 10:00\'d
   // süzgeç kapanınca eski liste (ek sütun yok)
   await page.locator('#gate-st').selectOption('');
   await expect(page.locator('#gate-report')).not.toContainText('10:00’DAN SONRA');
+  expect(problems).toEqual([]);
+});
+
+test('sohbet (tam yetki): yapay zekâ silme isterse önce onay sorulur, Vazgeç hiçbir şey silmez; Sil kaydı siler, Geri al aynı kaydı geri getirir', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const del = chatAi({ deletes: [{ plate: '34ABC123', position: 0, selected: false, customer: '', date: '' }, { plate: 'ZZ9999ZZ', position: 0, selected: false, customer: '', date: '' }] });
+  const problems = await openApp(page, { aiText: [del, del] });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const writes = () => page.evaluate(() => window.__calls.filter(c => c.table === 'visits' && ['insert', 'update', 'delete'].includes(c.op)).map(c => c.op));
+  const panel = page.locator('#chat-panel'), last = panel.locator('.chat-msg.ai').last();
+  const say = async t => { await page.locator('#chat-input').fill(t); await page.locator('#chat-input').press('Enter'); };
+  await page.locator('#chat-fab').click();
+  await say('lütfen 34 ABC 123 ün bugünkü kaydını ve ZZ 9999 ZZ yi panodan sil');
+  await expect(last).toContainText('1 araç kaydı silinecek');
+  await expect(last).toContainText('34 ABC 123 · BULTRANS');
+  await expect(last).toContainText('ZZ 9999 ZZ panoda bulunamadı.');
+  await last.locator('[data-action="chat-del-no"]').click();
+  await expect(last).toContainText('Vazgeçtim, hiçbir kaydı silmedim.');
+  expect(await writes()).toEqual([]);
+
+  await say('34 ABC 123 kaydını sil');
+  await expect(last.locator('[data-action="chat-del"]')).toHaveText(/Sil \(1 araç\)/);
+  await last.locator('[data-action="chat-del"]').click();
+  await expect(last).toContainText('Kısmen sildim:');
+  await expect(last).toContainText('34 ABC 123 · 23 Eylül silindi');
+  expect(await page.evaluate(() => window.__db.visits.some(v => v.id === 'v5'))).toBe(false);
+  expect(await writes()).toEqual(['delete']);
+
+  await last.locator('[data-action="chat-undo"]').click();
+  await expect(panel.locator('.chat-msg.ai').last()).toContainText('34 ABC 123 · 23 Eylül geri geldi');
+  const back = await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5'));
+  expect(back).toMatchObject({ customer: 'BULTRANS', onsite: true, declaration: '26341200EX0001' });
+  expect(await writes()).toEqual(['delete', 'insert']);
+  expect(problems.filter(x => !/ruhsat-oku/.test(x))).toEqual([]);
+});
+
+test('sohbet (tam yetki): serbest cevap gösterilir ve hiçbir şey yazılmaz; yapay zekâ sayfa açabilir; pano özetinde ayrıntılar, seçili araç ve haftanın diğer günleri gider', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const problems = await openApp(page, { aiText: [
+    chatAi({ answer: 'BULTRANS’ın bugünkü beyannamesi: 26341200EX0001.\nNakliyeci: KAAN LOJ.' }),
+    chatAi({ nav: 'reports' }),
+    chatAi({ nav: 'admin' })
+  ] });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const panel = page.locator('#chat-panel'), last = panel.locator('.chat-msg.ai').last();
+  const say = async t => { await page.locator('#chat-input').fill(t); await page.locator('#chat-input').press('Enter'); };
+  await page.locator('#chat-fab').click();
+  await say('BULTRANS ın beyanname numarası ve nakliyecisi ne acaba');
+  await expect(last.locator('.chat-answer')).toHaveText('BULTRANS’ın bugünkü beyannamesi: 26341200EX0001.Nakliyeci: KAAN LOJ.');
+  expect(await last.locator('.chat-answer br').count()).toBe(1);
+  const ctx = (await page.evaluate(() => window.__calls.filter(c => c.fn === 'ruhsat-oku').map(c => c.text)))[0].context;
+  expect(ctx).toContain('2. 34 ABC 123 | BULTRANS | Tesiste | saat 08:05 | beyanname 26341200EX0001 | nakliyeci KAAN LOJ. | ruhsat 15400 KG');
+  expect(ctx).toContain('OTHER DAYS OF THIS WEEK');
+  expect(ctx).toContain('2026-09-22 | B 123 XYZ | LİN LOJ');
+  await say('bana günlük raporların olduğu ekranı açar mısın');
+  await expect(last).toContainText('Raporlar sayfasını açtım.');
+  await expect(page.locator('.nav-item.active')).toContainText('Raporlar');
+  await say('yönetici ekranını aç bakalım');                                        // bilinmeyen sayfa: gezinme yok
+  await expect(last).toContainText('Bunu anlayamadım');
+  await expect(page.locator('.nav-item.active')).toContainText('Raporlar');
+  expect(await page.evaluate(() => window.__calls.filter(c => c.table === 'visits' && ['insert', 'update', 'delete'].includes(c.op)).length)).toBe(0);
   expect(problems).toEqual([]);
 });

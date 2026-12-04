@@ -98,7 +98,7 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const renamed = await setup({ env: { GEMINI_MODEL: 'gemini-eski' }, gemini: url => { urls.push(url); return url.includes('gemini-eski') ? new Response('{}', { status: 404 }) : answer({ vehicles: [] }); } });
     const res = await renamed.post();
     expect(res.status).toBe(200);
-    expect(urls.map(u => u.split('/models/')[1])).toEqual(['gemini-eski:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls.map(u => u.split('/models/')[1])).toEqual(['gemini-eski:generateContent', 'gemini-flash-latest:generateContent']);
   });
 
   test('dakikalık sınır dolunca yedek modelleri dener; hepsi doluysa Gemini’nin bekleme süresini iletir', async () => {
@@ -109,7 +109,7 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const urls = [];
     const one = await setup({ gemini: url => { urls.push(url.split('/models/')[1]); return url.includes('gemini-flash-latest') ? quota(31) : answer({ vehicles: [{ plate: 'PB1234AB', kind: 'tractor' }] }); } });
     expect((await one.post()).status).toBe(200);
-    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);
     // hepsi dolu: 429 ve en kısa bekleme süresi
     const all = await setup({ gemini: url => quota(url.includes('lite') ? 12.4 : 40) });
     const res = await all.post();
@@ -135,14 +135,14 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const res = await busy.post();
     expect(res.status).toBe(200);
     expect((await res.json()).vehicles[0].plate).toBe('34ABC123');
-    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-latest:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);
     // yedek modeller de yoğunsa (her biri iki kez denenir) hata kodu siteye iletilir
     const tried = [];
     const down = await setup({ gemini: url => { tried.push(url.split('/models/')[1]); return new Response('{"error":{"code":503}}', { status: 503 }); } });
     const bad = await down.post();
     expect(bad.status).toBe(502);
     expect((await bad.json()).error).toBe('Gemini 503');
-    expect(tried.map(u => u.split(':')[0])).toEqual(['gemini-flash-latest', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-lite-latest']);
+    expect(tried.map(u => u.split(':')[0])).toEqual(['gemini-flash-latest', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-flash-lite-latest']);
   });
 
   test('tarayıcının ön kontrol isteğine (OPTIONS) izin verir; resim olmayan dosyayı reddeder', async () => {
@@ -353,20 +353,20 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     expect(seen).toEqual([{ thinkingBudget: 0 }, { thinkingLevel: 'minimal' }, null]);
   });
 
-  test('sohbet hızlı yolu: Google takılırsa 60 saniye beklenmez, yavaş model zaman aşımıyla bırakılıp sıradaki modelle cevap alınır; sıra gemini-2.5-flash ile başlar', async () => {
+  test('sohbet hızlı yolu: Google takılırsa 60 saniye beklenmez, yavaş model zaman aşımıyla bırakılıp sıradaki modelle cevap alınır; kapatılan 2.5 modelleri denenmez', async () => {
     const tried = [];
     const hang = signal => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('zaman aşımı', 'TimeoutError'))));
     const { post } = await setup({ env: { GEMINI_FAST_MS: '60' }, gemini: (url, body, headers, signal) => {
       const model = /models\/([^:]+):/.exec(url)[1];
       tried.push(model);
-      if (model === 'gemini-2.5-flash') return hang(signal);                       // ilk model cevap vermiyor
+      if (model === 'gemini-flash-latest') return hang(signal);                    // ilk model cevap vermiyor
       return answer({ items: [], customer: '', problem: '', edits: [], queries: [{ kind: 'count', status: 'onsite' }] });
     } });
     const t0 = Date.now();
     const res = await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'tesiste kaç araç var', today: '2026-10-22', chat: true }));
     expect(res.status).toBe(200);
     expect((await res.json()).queries).toEqual([{ kind: 'count', status: 'onsite', customer: '', plate: '', date: '', week: false }]);
-    expect(tried).toEqual(['gemini-2.5-flash', 'gemini-flash-latest']);            // takılan modelden hemen sonrakine geçildi (aynı model tekrarlanmadı)
+    expect(tried).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']);    // takılan modelden hemen sonrakine geçildi (aynı model tekrarlanmadı)
     expect(Date.now() - t0).toBeLessThan(4000);
     // elle seçilmiş GEMINI_MODEL varsa hızlı yolda de önce o denenir; müşteri mesajı yolu hiç değişmez
     const seen = [];
@@ -446,19 +446,19 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const t0 = Date.now();
     let res = await text();
     expect(res.status).toBe(200);
-    expect(tried.map(x => x.model)).toEqual(['gemini-flash-latest', 'gemini-2.5-flash']);        // takılan model tekrarlanmadan sıradakine geçildi
+    expect(tried.map(x => x.model)).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']); // takılan model tekrarlanmadan sıradakine geçildi
     expect(tried[0].think).toEqual({ thinkingBudget: 1024 });                                    // mesaj okuma: kısa düşünme
     expect(Date.now() - t0).toBeLessThan(3000);
     // takılan model 10 dakika sona alınır: sonraki istek doğrudan çalışan modelle başlar
     tried.length = 0;
     res = await text();
     expect(res.status).toBe(200);
-    expect(tried.map(x => x.model)).toEqual(['gemini-2.5-flash']);
-    // beyanname: düşünme kapalı, önce kararlı model (GEMINI_MODEL elle seçilmediyse)
+    expect(tried.map(x => x.model)).toEqual(['gemini-flash-lite-latest']);
+    // beyanname: düşünme kapalı; takılan model hâlâ sonda
     tried.length = 0;
     res = await post({ 'Content-Type': 'application/pdf', 'x-pcs-mode': 'beyanname' }, new Uint8Array([0x25, 0x50, 0x44, 0x46, 1, 2, 3]));
     expect(res.status).toBe(200);
-    expect(tried).toEqual([{ model: 'gemini-2.5-flash', think: { thinkingBudget: 0 }, decl: true }]);
+    expect(tried).toEqual([{ model: 'gemini-flash-lite-latest', think: { thinkingBudget: 0 }, decl: true }]);
     // hiçbir model cevap vermezse sunucu toplam sınırı aşmadan hata döner (mail betiği 90 sn sonra bırakır)
     const hepsi = await setup({ env: { GEMINI_TRY_MS: '40' }, gemini: (url, body, headers, signal) => hang(signal) });
     const t1 = Date.now();
@@ -490,5 +490,54 @@ test.describe('Ruhsat okuma: sunucu anahtarıyla çağrı', () => {
     const { post } = await setup({ env: { SUPABASE_SERVICE_ROLE_KEY: 'eyJ.eski.anahtar' }, gemini });
     expect((await post({ Authorization: 'Bearer sb_secret_gercek', apikey: 'sb_secret_gercek' })).status).toBe(200);
     expect((await post({ Authorization: 'Bearer uydurma', apikey: 'uydurma' })).status).toBe(401);
+  });
+});
+
+
+test.describe('Ruhsat okuma: sohbetin tam yetkileri ve güncel modeller', () => {
+  test.afterEach(() => { console.error = realConsoleError; console.log = realConsoleLog; });
+
+  test('sohbet: silme, sayfa açma ve serbest cevap sadeleştirilir; şemada yer alır; müşteri mesajı modu bunları hiç döndürmez', async () => {
+    const out = {
+      items: [], edits: [], queries: [], sorts: [], undo: false,
+      deletes: [{ plate: 'cb-1234 ab' }, { position: 3 }, { position: 9999 }, { selected: true }, { customer: 'BULTRANS', date: '2026-10-22' }, { plate: 'X' }],
+      nav: 'reports', answer: '  Bugün   BULTRANS’ın 3 aracı var.\n\n\n\nBeyanname: 123  '
+    };
+    let schema;
+    const { post } = await setup({ gemini: (url, body) => { schema = body.generationConfig.responseSchema; return answer(out); } });
+    const chat = await (await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB kaydını sil', today: '2026-10-22', chat: true }))).json();
+    expect(chat.deletes).toEqual([
+      { plate: 'CB1234AB', position: 0, selected: false, customer: '', date: '' },
+      { plate: '', position: 3, selected: false, customer: '', date: '' },
+      { plate: '', position: 0, selected: true, customer: '', date: '' },
+      { plate: '', position: 0, selected: false, customer: 'BULTRANS', date: '2026-10-22' }
+    ]);
+    expect(chat.nav).toBe('reports');
+    expect(chat.answer).toBe('Bugün BULTRANS’ın 3 aracı var.\n\nBeyanname: 123');
+    expect(schema.properties.deletes.type).toBe('ARRAY');
+    expect(schema.properties.nav.enum).toContain('settings');
+    const msg = await (await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB kaydını sil', today: '2026-10-22' }))).json();
+    expect(msg.deletes).toBeUndefined();
+    expect(msg.answer).toBeUndefined();
+    const odd = await setup({ gemini: () => answer({ items: [], nav: 'admin' }) });
+    expect((await (await odd.post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'yönetici sayfası', chat: true }))).json()).nav).toBe('');
+  });
+
+  test('kapatılan 2.5 modelleri hiç denenmez; model bu projeye kapalıysa (403, anahtar sorunu değil) Flash-Lite ile okunur', async () => {
+    const urls = [];
+    const { post } = await setup({ gemini: url => {
+      urls.push(url.split('/models/')[1].split(':')[0]);
+      return url.includes('gemini-flash-latest') ? new Response('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"This model is not available for this project"}}', { status: 403 }) : answer({ vehicles: [] });
+    } });
+    for (const req of [
+      () => post(),
+      () => post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB tesiste', chat: true })),
+      () => post({ 'Content-Type': 'application/pdf', 'x-pcs-mode': 'beyanname' }, new Uint8Array([37, 80, 68, 70]))
+    ]) { urls.length = 0; expect((await req()).status).toBe(200); expect(urls).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']); }
+    // anahtar hatası 403 ise yine beklemeden durulur
+    const bad = await setup({ gemini: () => new Response('{"error":{"code":403,"message":"API key not valid"}}', { status: 403 }) });
+    const r = await bad.post();
+    expect(r.status).toBe(502);
+    expect((await r.json()).fatal).toBe(true);
   });
 });

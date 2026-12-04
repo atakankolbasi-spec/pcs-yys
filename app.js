@@ -1468,7 +1468,7 @@ function ruhsatInfo(it){if(it.status==='sirada'||it.status==='okunuyor'||it.stat
  else if(it.tractor)h+=`<div class="rs-match new">${icon('info')}<span>Yeni araç: plaka kayıtlarında yok. Müşteriyi formda seçin.</span></div>`;
  else if(!it.aiFail)h+=`<div class="rs-match bad">${icon('info')}<span>Plaka okunamadı. Plakayı elle yazın ya da daha net, düz çekilmiş bir fotoğraf deneyin.</span></div>`;
  if(it.aiNote&&(!it.tractor||!it.trailer||it.weights.length<2))h+=`<div class="rs-note">Yapay zekâ: ${esc(it.aiNote)}</div>`;
- if(it.aiFail)h+=`<div class="rs-note warn">Gemini birkaç kez denendi ama şu an okuyamadı. Biraz sonra <b>Yeniden oku</b>'ya basın. Beklemek istemezseniz <b>Bu bilgisayarda oku</b> (daha az güvenilir) ya da plakayı yukarıya elle yazıp <b>Formda aç</b>.</div>`;
+ if(it.aiFail)h+=`<div class="rs-note warn">Yapay zekâ birkaç kez denendi ama şu an okuyamadı. Biraz sonra <b>Yeniden oku</b>'ya basın. Beklemek istemezseniz <b>Bu bilgisayarda oku</b> (daha az güvenilir) ya da plakayı yukarıya elle yazıp <b>Formda aç</b>.</div>`;
  if(it.ocr&&ai.state!=='none')h+=`<div class="rs-note warn">Bu fotoğraf yapay zekâ yerine bu bilgisayarda okundu; plakaları ve kiloyu kontrol edin.</div>`;
  if(it.guess)h+=`<div class="rs-note warn">Dorse fotoğrafta okunamadı; çekicinin kayıttaki dorsesi (<b>${esc(fmtCompactPlate(it.trailer))}</b>) yazıldı. Çekici dorse değiştirmiş olabilir, kontrol edin.</div>`;
  else if(it.fuzzy)h+=`<div class="rs-note warn">Plaka fotoğrafta tam okunamadı; en yakın kayıtlı plaka seçildi. Lütfen kontrol edin.</div>`;
@@ -1479,7 +1479,7 @@ function ruhsatInfo(it){if(it.status==='sirada'||it.status==='okunuyor'||it.stat
  if(ex){const cur=String(ex.registration||'').trim();
   h+=`<div class="rs-match ok">${icon('check')}<span>Bu araç ${esc(fmt(d))} gününde zaten panoda (<b>${esc(ex.plate)}</b> · ${esc(ex.customer||'Müşterisiz')}). Yeni kayıt açılmaz; ruhsat bu kayda işlenir.</span></div>`;
   h+=`<div class="rs-note${cur&&kg&&!kgSame(cur,kg)?' warn':''}">Panodaki ruhsat: <b>${cur?esc(kgText(cur)):'boş'}</b>${kg?` · okunan: <b>${esc(kg)}</b>`:' · ruhsat kilosu okunamadı, formda elle girin'}</div>`;}
- if(!done)h+=`<div class="rs-acts">${ex?(kg&&!kgSame(ex.registration,kg)?`<button type="button" class="btn primary small" data-action="ruhsat-kg" data-id="${it.id}">${icon('check')}Ruhsatı kayda işle (${esc(kg)})</button>`:kg?`<button type="button" class="btn primary small" data-action="ruhsat-kg-ok" data-id="${it.id}">${icon('check')}Ruhsat zaten aynı, kapat</button>`:''):it.reg&&it.reg.customer?`<button type="button" class="btn primary small" data-action="ruhsat-add" data-id="${it.id}">${icon('plus')}Panoya ekle</button>`:''}<button type="button" class="btn small" data-action="ruhsat-form" data-id="${it.id}">${icon('doc')}Formda aç</button>${it.file||it.wa?.media_path?`<button type="button" class="btn text small" data-action="ruhsat-reread" data-id="${it.id}" title="Fotoğrafı yapay zekâyla baştan okur">${icon('refresh')}Yeniden oku</button>${it.status==='hata'&&ai.state!=='none'?`<button type="button" class="btn text small" data-action="ruhsat-ocr" data-id="${it.id}" title="Gemini'yi beklemeden fotoğrafı bu bilgisayardaki programla okur (daha az güvenilir)">${icon('upload')}Bu bilgisayarda oku</button>`:''}`:''}${it.wa?`<button type="button" class="btn text small" data-action="ruhsat-dismiss" data-id="${it.id}" title="Bu fotoğrafı eklemeden listeden kaldırır (ör. aynı ruhsat iki kez gönderildiyse)">${icon('close')}Listeden çıkar</button>`:''}</div>`;
+ if(!done)h+=`<div class="rs-acts">${ex?(kg&&!kgSame(ex.registration,kg)?`<button type="button" class="btn primary small" data-action="ruhsat-kg" data-id="${it.id}">${icon('check')}Ruhsatı kayda işle (${esc(kg)})</button>`:kg?`<button type="button" class="btn primary small" data-action="ruhsat-kg-ok" data-id="${it.id}">${icon('check')}Ruhsat zaten aynı, kapat</button>`:''):it.reg&&it.reg.customer?`<button type="button" class="btn primary small" data-action="ruhsat-add" data-id="${it.id}">${icon('plus')}Panoya ekle</button>`:''}<button type="button" class="btn small" data-action="ruhsat-form" data-id="${it.id}">${icon('doc')}Formda aç</button>${it.file||it.wa?.media_path?`<button type="button" class="btn text small" data-action="ruhsat-reread" data-id="${it.id}" title="Fotoğrafı yapay zekâyla baştan okur">${icon('refresh')}Yeniden oku</button>${it.status==='hata'&&ai.state!=='none'?`<button type="button" class="btn text small" data-action="ruhsat-ocr" data-id="${it.id}" title="Yapay zekâyı beklemeden fotoğrafı bu bilgisayardaki programla okur (daha az güvenilir)">${icon('upload')}Bu bilgisayarda oku</button>`:''}`:''}${it.wa?`<button type="button" class="btn text small" data-action="ruhsat-dismiss" data-id="${it.id}" title="Bu fotoğrafı eklemeden listeden kaldırır (ör. aynı ruhsat iki kez gönderildiyse)">${icon('close')}Listeden çıkar</button>`:''}</div>`;
  return h;}
 function ruhsatStatusText(it){return it.status==='uzakta'?(it.wa?.status==='okunuyor'&&!it.wa.claimed_by?'Sunucuda yapay zekâyla okunuyor':'Başka bir ekranda okunuyor'):it.status==='sirada'?'Sırada':it.status==='okunuyor'?`${it.phase||'Okunuyor'}${it.progress?` · %${it.progress}`:''}`:it.status==='hata'?`Okunamadı: ${it.error}`:it.status==='eklendi'?(it.kgSet?`✓ Ruhsat panodaki kayda işlendi · ${it.kgSet}`:it.dup?'✓ Bu gün zaten panodaydı, tekrar eklenmedi':`✓ Panoya eklendi${it.wa?' · '+fmt(waDate(it.wa),{weekday:'long',day:'numeric',month:'long'}):''}${it.ai?' · yapay zekâ okudu':''}`):it.ai?'Okundu · yapay zekâ':'Okundu';}
 function ruhsatCard(it){const ready=it.status==='tamam'||it.status==='hata';
@@ -1487,7 +1487,7 @@ function ruhsatCard(it){const ready=it.status==='tamam'||it.status==='hata';
 function ruhsatListHTML(){const own=ruhsat.items.filter(x=>!x.wa);return own.length?`<p class="rs-day">Araçlar <b>${esc(fmt(defaultDate(),{weekday:'long',day:'numeric',month:'long'}))}</b> gününe eklenir.</p>${own.map(ruhsatCard).join('')}`:'';}
 /* WhatsApp'tan gelenler pencerenin en üstünde durur; kontrol bekleyen varsa ilk o görülsün. */
 function waListHTML(){const wa=ruhsat.items.filter(x=>x.wa);return wa.length?`<p class="rs-day rs-wa-head">${icon('wa')}<b>WhatsApp'tan gelenler</b> · hiçbiri siz onaylamadan panoya eklenmez.</p>${wa.map(ruhsatCard).join('')}`:'';}
-function openRuhsat(){ruhsat.returnId=null;openModal(`${pmHead('ruhsat','Ruhsattan ekle',ai.state==='on'?'Fotoğraflar yapay zekâyla (Google Gemini) okunur, kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.':ai.state==='none'?'Fotoğraf bu bilgisayarda okunur, kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.':'Kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.','Ruhsat ya da mesajdan araç')}<div class="modal-body" id="ruhsat-box"><div id="msg-list">${wmListHTML()}</div><div id="ruhsat-bulk">${ruhsatBulkHTML()}</div><div id="ruhsat-wa">${waListHTML()}</div><div id="msg-box">${wmBoxHTML()}</div><div class="rs-drop"><div class="rs-doc" aria-hidden="true"><i></i><i></i><i></i><b></b></div>${icon('upload')}<b>Ruhsat fotoğrafını ekleyin</b><div id="ruhsat-paste" class="rs-paste" contenteditable="true" inputmode="none" role="textbox" aria-label="Ruhsat fotoğrafını buraya yapıştırın" data-ph="Buraya tıklayıp Ctrl+V yapın ya da sağ tık → Yapıştır" autofocus></div><div class="rs-drop-acts"><button type="button" class="btn small" data-action="ruhsat-clip">${icon('copy')}Panodan yapıştır</button><label class="btn small" for="ruhsat-file">${icon('upload')}Fotoğraf seç</label></div><span>WhatsApp'ta fotoğrafı açıp sağ tıklayın → <b>Resmi kopyala</b> (masaüstü uygulamasında <b>Kopyala</b>), sonra buraya yapıştırın. Sürükleyip bırakmak da olur. Telefonda <b>Fotoğraf seç</b> ile galeriden seçin. Her fotoğraf bir araç (çekici + dorse) sayılır.</span></div><input type="file" id="ruhsat-file" accept="image/*" multiple hidden><div id="ruhsat-list">${ruhsatListHTML()}</div></div><div class="modal-footer">${button('ruhsat-clear','Bitenleri temizle','close','text')}${button('close-modal','Kapat')}</div>`);onlineUI();}
+function openRuhsat(){ruhsat.returnId=null;openModal(`${pmHead('ruhsat','Ruhsattan ekle',ai.state==='on'?'Fotoğraflar yapay zekâyla okunur, kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.':ai.state==='none'?'Fotoğraf bu bilgisayarda okunur, kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.':'Kayıtlı plakalar otomatik tanınır. Araçlar panoya siz onaylayınca eklenir.','Ruhsat ya da mesajdan araç')}<div class="modal-body" id="ruhsat-box"><div id="msg-list">${wmListHTML()}</div><div id="ruhsat-bulk">${ruhsatBulkHTML()}</div><div id="ruhsat-wa">${waListHTML()}</div><div id="msg-box">${wmBoxHTML()}</div><div class="rs-drop"><div class="rs-doc" aria-hidden="true"><i></i><i></i><i></i><b></b></div>${icon('upload')}<b>Ruhsat fotoğrafını ekleyin</b><div id="ruhsat-paste" class="rs-paste" contenteditable="true" inputmode="none" role="textbox" aria-label="Ruhsat fotoğrafını buraya yapıştırın" data-ph="Buraya tıklayıp Ctrl+V yapın ya da sağ tık → Yapıştır" autofocus></div><div class="rs-drop-acts"><button type="button" class="btn small" data-action="ruhsat-clip">${icon('copy')}Panodan yapıştır</button><label class="btn small" for="ruhsat-file">${icon('upload')}Fotoğraf seç</label></div><span>WhatsApp'ta fotoğrafı açıp sağ tıklayın → <b>Resmi kopyala</b> (masaüstü uygulamasında <b>Kopyala</b>), sonra buraya yapıştırın. Sürükleyip bırakmak da olur. Telefonda <b>Fotoğraf seç</b> ile galeriden seçin. Her fotoğraf bir araç (çekici + dorse) sayılır.</span></div><input type="file" id="ruhsat-file" accept="image/*" multiple hidden><div id="ruhsat-list">${ruhsatListHTML()}</div></div><div class="modal-footer">${button('ruhsat-clear','Bitenleri temizle','close','text')}${button('close-modal','Kapat')}</div>`);onlineUI();}
 function ruhsatBulkRefresh(){const b=document.getElementById('ruhsat-bulk');if(b)b.innerHTML=ruhsatBulkHTML();}
 function ruhsatRefresh(){const l=document.getElementById('ruhsat-list');if(l)l.innerHTML=ruhsatListHTML();const w=document.getElementById('ruhsat-wa');if(w)w.innerHTML=waListHTML();ruhsatBulkRefresh();onlineUI();}
 function ruhsatUpdateCard(it){const el=document.getElementById(it.id);if(!el)return;el.outerHTML=ruhsatCard(it);ruhsatBulkRefresh();onlineUI();}
@@ -1520,10 +1520,12 @@ const ruhsatQuality=text=>ruhsatRank([text]).strong+Math.min(2,ruhsatWeights(tex
    çalışır. Okumalar arasında birkaç saniye beklenir ki art arda gelen fotoğraflar sınırı hemen doldurmasın; sınır
    dolduğunda bu ara bir süre uzatılır. */
 const ai={state:'?',err:'',pauseUntil:0,last:0,gap:4000,failedAt:0},AI_GAP_MS=4000,AI_TRIES=6;
-const AI_REASON={400:'Gemini bu fotoğrafı kabul etmedi',401:'giriş süresi dolmuş; sayfayı yenileyip tekrar giriş yapın',403:'bu hesabın yetkisi yok',429:'Gemini ücretsiz kullanım sınırı doldu',500:'Gemini hata verdi',502:'Gemini hata verdi',503:'Gemini şu an çok yoğun',504:'Gemini zamanında cevap vermedi',0:'sunucuya bağlanılamadı'};
+const AI_REASON={400:'Yapay zekâ bu fotoğrafı kabul etmedi',401:'giriş süresi dolmuş; sayfayı yenileyip tekrar giriş yapın',403:'bu hesabın yetkisi yok',429:'Yapay zekâ kullanım sınırı doldu',500:'Yapay zekâ hata verdi',502:'Yapay zekâ hata verdi',503:'Yapay zekâ şu an çok yoğun',504:'Yapay zekâ zamanında cevap vermedi',0:'sunucuya bağlanılamadı'};
 /* Gemini'nin hata ayrıntısından (JSON) kısa, okunur bir cümle */
 const aiDetail=d=>{if(!d)return '';let m=String(d);try{m=JSON.parse(m)?.error?.message||m;}catch(_){}return String(m).replace(/\s+/g,' ').slice(0,220);};
-const AI_WAITS={429:[15,30,45,60,90],other:[5,15,30,60,90]},AI_FAIL='Gemini şu an okuyamadı';
+const AI_WAITS={429:[15,30,45,60,90],other:[5,15,30,60,90]},AI_FAIL='Yapay zekâ şu an okuyamadı';
+/* kayıtlı not yapay zekânın okuyamadığını mı söylüyor (eski kayıtlarda "Gemini şu an okuyamadı" yazar) */
+const aiFailNote=n=>{n=String(n||'');return n.startsWith(AI_FAIL)||n.startsWith('Gemini şu an okuyamadı');};
 const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
 /* bekleme süresini saniye saniye gösterir */
 async function aiCountdown(ms,show){const end=Date.now()+ms;for(let left;(left=end-Date.now())>0;){show(Math.ceil(left/1000));await sleep(Math.min(1000,left));}}
@@ -1609,7 +1611,7 @@ async function ruhsatQuickAdd(it){const r=it.reg;if(!r||!r.customer||!canEdit())
 const ruhsatReady=it=>it.status==='tamam'&&!!it.reg?.customer&&!it.fuzzy&&!it.guess&&!ruhsatExisting(it);
 function ruhsatBulkHTML(){const n=ruhsat.items.filter(ruhsatReady).length,f=ruhsat.items.filter(x=>x.aiFail&&x.status==='hata').length;
  return (n?`<div class="rs-bulk">${icon('check')}<span><b>${n}</b> kayıtlı araç panoya eklenmeye hazır. Tek tek bakabilir ya da hepsini birden ekleyebilirsiniz.</span><button type="button" class="btn primary small" data-action="ruhsat-add-all">${icon('plus')}Hepsini panoya ekle (${n})</button></div>`:'')+
-  (f>1?`<div class="rs-bulk warn">${icon('info')}<span>Gemini <b>${f}</b> fotoğrafı şu an okuyamadı.</span><button type="button" class="btn small" data-action="ruhsat-reread-all">${icon('refresh')}Hepsini yeniden oku</button></div>`:'');}
+  (f>1?`<div class="rs-bulk warn">${icon('info')}<span>Yapay zekâ <b>${f}</b> fotoğrafı şu an okuyamadı.</span><button type="button" class="btn small" data-action="ruhsat-reread-all">${icon('refresh')}Hepsini yeniden oku</button></div>`:'');}
 async function ruhsatAddAll(){if(!canEdit())return;const list=ruhsat.items.filter(ruhsatReady);if(!list.length)return;
  /* aynı araç aynı güne iki fotoğrafla geldiyse bir kez eklenir */
  const byKey=new Map(),add=[],dup=[];
@@ -1692,7 +1694,7 @@ function waStop(){wmStop();clearTimeout(wa.timer);if(wa.channel){try{client.remo
 function waFill(it,row){const w=(row.weights||[]).map(Number).filter(Boolean),bad=!!row.note&&!row.tractor;
  const got=!bad&&row.ai?.vehicles?ruhsatFromAi(row.ai):null;
  if(got){Object.assign(it,got,{error:'',status:'tamam',aiFail:false,aiRaw:row.ai});return;}
- Object.assign(it,{tractor:row.tractor||'',trailer:row.trailer||'',weights:w,sum:w.length===2?w[0]+w[1]:null,fuzzy:!!row.fuzzy,error:row.note||'',status:bad?'hata':'tamam',ai:!!row.ai,aiNote:'',aiFail:bad&&String(row.note).startsWith(AI_FAIL)},ruhsatLookup(compactPlate(row.tractor),compactPlate(row.trailer)));}
+ Object.assign(it,{tractor:row.tractor||'',trailer:row.trailer||'',weights:w,sum:w.length===2?w[0]+w[1]:null,fuzzy:!!row.fuzzy,error:row.note||'',status:bad?'hata':'tamam',ai:!!row.ai,aiNote:'',aiFail:bad&&aiFailNote(row.note)},ruhsatLookup(compactPlate(row.tractor),compactPlate(row.trailer)));}
 /* Gemini'nin okuyamadığı WhatsApp fotoğrafı 10 dakikada bir kendiliğinden yeniden denenir (en fazla 12 saat; bu
    ekranda Gemini son 10 dakikada hiç okuyamadıysa beklenir). Hangi ekran önce üstlenirse o okur. */
 const WA_RETRY_MS=10*60000,WA_RETRY_AGE_MS=12*3600000;
@@ -1980,11 +1982,12 @@ function chatMsgHTML(m){if(m.who==='me')return `<div class="chat-msg me"><div cl
   const ask=row?.ask?`<p><b>Mesajda tarih yok.</b> Bu ${row.ai.items.length} aracı hangi güne yazayım?</p><div class="chat-chips chat-days"><button type="button" class="chat-chip" data-action="chat-day" data-row="${esc(row.id)}" data-d="${chatDay(0)}">Bugün · ${esc(fmt(chatDay(0)))}</button><button type="button" class="chat-chip" data-action="chat-day" data-row="${esc(row.id)}" data-d="${chatDay(1)}">Yarın · ${esc(fmt(chatDay(1)))}</button></div>`:'';
   const pend=row&&!row.ask?row.ai.items.filter((_,i)=>!row.applied?.[i]&&wmItem(row,i).go).length:0;
   body=row?`<p>${esc(chatSummary(row))}</p>${ask}${row.ai.items.map((_,i)=>wmItemHTML(row,i)).join('')}${pend>1?`<div class="rs-acts"><button type="button" class="btn primary small" data-action="msg-all" data-row="${esc(row.id)}">${icon('check')}Hepsini uygula (${pend})</button></div>`:''}${row.ai.problem?`<div class="rs-note">${esc(row.ai.problem)}</div>`:''}`:'';}
- else if(m.html)body=m.html+(m.plan&&!m.plan.done?`<div class="rs-acts"><button type="button" class="btn primary small" data-action="chat-plan" data-k="${m.id}">${icon('check')}Uygula (${m.plan.jobs.length} araç)</button><button type="button" class="btn text small" data-action="chat-plan-no" data-k="${m.id}">Vazgeç</button></div>`:'');
+ else if(m.html)body=m.html+(m.plan&&!m.plan.done?`<div class="rs-acts"><button type="button" class="btn primary small" data-action="chat-plan" data-k="${m.id}">${icon('check')}Uygula (${m.plan.jobs.length} araç)</button><button type="button" class="btn text small" data-action="chat-plan-no" data-k="${m.id}">Vazgeç</button></div>`:'')+(m.del&&!m.del.done?`<div class="rs-acts"><button type="button" class="btn danger small" data-action="chat-del" data-k="${m.id}">${icon('trash')}Sil (${m.del.ids.length} araç)</button><button type="button" class="btn text small" data-action="chat-del-no" data-k="${m.id}">Vazgeç</button></div>`:'');
+ else if(m.answer)body=`<p class="chat-answer">${esc(m.text).replace(/\n/g,'<br>')}</p>`;
  else body=`<p>${esc(m.text)}</p>`;
  return `<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub${m.error?' err':''}">${body}</div></div>`;}
 function chatRender(){const log=document.getElementById('chat-log');if(!log)return;
- const hello=`<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub"><p>Merhaba! Gelecek, ertelenen ya da iptal edilen araçları yazın; kayıtları düzeltin (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”) ya da soru sorun (“bugün kaç araç tesiste?”). Müşterinin gönderdiği listenin ekran görüntüsünü de (📎 ile ya da kutuya yapıştırarak) okurum. Yazdıklarınızı panoya işlerim; silme, toplu değişiklik ve emin olamadıklarımı size sorarım.</p><div class="chat-chips">${CHAT_EX.map(t=>`<button type="button" class="chat-chip" data-action="chat-ex" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></div>`;
+ const hello=`<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub"><p>Merhaba! Gelecek, ertelenen ya da iptal edilen araçları yazın; kayıtları düzeltin ya da silin (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”, “CB 1234 AB kaydını sil”) ya da panodaki her şeyi sorun (“bugün kaç araç tesiste?”, “BULTRANS’ın beyanname numaraları ne?”). Müşterinin gönderdiği listenin ekran görüntüsünü de (📎 ile ya da kutuya yapıştırarak) okurum. Yazdıklarınızı panoya işlerim; silme, toplu değişiklik ve emin olamadıklarımı size sorarım.</p><div class="chat-chips">${CHAT_EX.map(t=>`<button type="button" class="chat-chip" data-action="chat-ex" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></div>`;
  const stick=chat.busy||log.scrollHeight-log.scrollTop-log.clientHeight<80;log.innerHTML=hello+chat.msgs.map(chatMsgHTML).join('');if(stick)log.scrollTop=log.scrollHeight;
  /* gün sorusu cevabın en üstündedir; uzun listede kaybolmasın diye cevabın başına kaydırılır */
  const lastM=chat.msgs[chat.msgs.length-1],qa=lastM?.rowId&&chat.rows.find(r=>r.id===lastM.rowId)?.ask?log.querySelector('.chat-msg.ai:last-child'):null;
@@ -2048,6 +2051,19 @@ async function ceRun(plan){const out=[...plan.lines],undo=[];
  return out;}
 const chatUndoBtn=id=>`<div class="rs-acts"><button type="button" class="btn text small" data-action="chat-undo" data-k="${id}">Geri al</button></div>`;
 const ceHTML=out=>`<p>${out.every(x=>x.bad)?'Yapamadım:':out.some(x=>x.bad)?'Kısmen yaptım:':'Düzelttim:'}</p>${out.map(x=>`<div class="rs-note${x.bad?' warn':''}">${x.bad?'⚠':'✓'} ${esc(x.text)}</div>`).join('')}${out.undoId?chatUndoBtn(out.undoId):''}`;
+/* ---- sohbetle silme: hedefler düzeltmedeki gibi bulunur; silinen kayıt "Geri al" ile aynı kimlikle geri yazılır ---- */
+const cdLinesHTML=(head,lines)=>`<p>${head}</p>${lines.map(x=>`<div class="rs-note${x.bad?' warn':''}">${x.bad?'⚠':'✓'} ${esc(x.text)}</div>`).join('')}`;
+function cdPlan(dels){const ids=[],lines=[];
+ for(const e of dels){const t=ceTargets(e);if(t.err){lines.push({bad:true,text:t.err});continue;}for(const v of t.rows)if(!ids.includes(v.id))ids.push(v.id);}
+ return {ids,lines,done:false};}
+function cdPlanHTML(plan){const rows=plan.ids.map(id=>state.visits.find(v=>v.id===id)).filter(Boolean);
+ return `<p><b>${rows.length} araç kaydı silinecek</b> (ana plaka kaydı korunur):</p>${rows.slice(0,8).map(v=>`<div class="rs-note">${esc(v.plate)} · ${esc(v.customer||'Müşterisiz')} · ${esc(fmt(v.date,{day:'numeric',month:'short'}))}</div>`).join('')}${rows.length>8?`<div class="rs-note">… ve ${rows.length-8} araç daha</div>`:''}${plan.lines.map(x=>`<div class="rs-note warn">⚠ ${esc(x.text)}</div>`).join('')}`;}
+async function cdRun(plan){const out=[...plan.lines],gone=[];
+ for(const id of plan.ids){const v=state.visits.find(x=>x.id===id);if(!v){out.push({bad:true,text:'Kayıt bu arada silinmiş.'});continue;}
+  const copy=structuredClone(v),ok=await mutate(s=>{s.visits=s.visits.filter(x=>x.id!==id);});
+  if(ok)gone.push(copy);out.push(ok?{ok:true,text:`${v.plate} · ${fmt(v.date)} silindi`}:{bad:true,text:`${v.plate}: silinemedi.`});}
+ if(gone.length){out.undoId=++chat.seq;chat.undo.push({id:out.undoId,kind:'delete',rows:gone});if(chat.undo.length>20)chat.undo.shift();}
+ return `${cdLinesHTML(out.every(x=>x.bad)?'Silemedim:':out.some(x=>x.bad)?'Kısmen sildim:':'Sildim:',out)}${out.undoId?chatUndoBtn(out.undoId):''}`;}
 function cePlanHTML(plan){const names=plan.jobs.slice(0,8).map(j=>{const v=state.visits.find(x=>x.id===j.id);return v?`${esc(v.plate)} · ${esc(v.customer||'Müşterisiz')}`:'';}).filter(Boolean);
  const what=[...new Set(plan.jobs.flatMap(j=>j.ch.map(([f,val])=>`${FE_TR[f]}: ${f==='onsite'||f==='t1'||f==='done'?(val==='true'?'evet':'hayır'):val}`)))].join('; ');
  return `<p><b>${plan.jobs.length} araç</b> değişecek (${esc(what)}):</p>${names.map(n=>`<div class="rs-note">${n}</div>`).join('')}${plan.jobs.length>8?`<div class="rs-note">… ve ${plan.jobs.length-8} araç daha</div>`:''}${plan.lines.map(x=>`<div class="rs-note warn">⚠ ${esc(x.text)}</div>`).join('')}`;}
@@ -2080,9 +2096,19 @@ async function chatImages(files){for(const f of files.slice(0,3))await chatSendI
    riski küçüktür: emin olunamayan her şey yapay zekâya bırakılır. Dönen nesne sunucunun cevabıyla aynı biçimdedir. */
 const clAscii=t=>String(t||'').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u'}[c])).replace(/[^a-z0-9]+/g,' ').trim();
 /* Sohbetteki yapay zekâya gönderilen pano özeti: seçili günün sıra numaralı araçları ve müşteri adları (araç ya da müşteri adı çözmek için) */
+/* Yapay zekâya giden pano özeti (yalnızca veri): seçili günün sıra numaralı araçları ve ayrıntıları (saat, beyanname, nakliyeci,
+   ruhsat, not), müşteri adları, seçili araç ve haftanın diğer günleri. Soru cevaplama ve "hangi araç" çözümü bununla yapılır. */
 function chatContext(){const day=ui.day!=='all'?ui.day:defaultDate(),rows=sortRows(state.visits.filter(v=>v.date===day)).slice(0,150);
  const names=[...new Set(state.registry.concat(state.visits).map(r=>r.customer).filter(Boolean))].slice(0,80);
- return (`BOARD DAY ${day} (row number. plates | customer | state):\n`+rows.map((v,i)=>`${i+1}. ${v.plate} | ${v.customer||'-'} | ${cqState(v)}`).join('\n')+`\nCUSTOMERS: ${names.join('; ')}`).slice(0,9000);}
+ const cut=(x,n)=>String(x||'').replace(/\s+/g,' ').trim().slice(0,n);
+ const more=v=>[v.time?'saat '+v.time:'',v.declaration?'beyanname '+cut(v.declaration,40):'',v.carrier?'nakliyeci '+cut(v.carrier,30):'',v.registration?'ruhsat '+cut(v.registration,12):'',v.note?'not: '+cut(v.note,60):''].filter(Boolean).join(' | ');
+ const line=(v,i)=>{const m=more(v);return `${i+1}. ${v.plate} | ${v.customer||'-'} | ${cqState(v)}${m?' | '+m:''}`;};
+ const sel=state.visits.find(x=>x.id===(panelId||ui.selected));
+ const other=weekVisits().filter(v=>v.date!==day).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,120);
+ let out=`BOARD DAY ${day} (row number. plates | customer | state | details):\n`+rows.map(line).join('\n')+`\nCUSTOMERS: ${names.join('; ')}`;
+ if(sel)out+=`\nSELECTED VEHICLE: ${sel.plate} | ${sel.customer||'-'} | ${sel.date} | ${cqState(sel)}`;
+ if(other.length)out+=`\nOTHER DAYS OF THIS WEEK (date | plates | customer | state):\n`+other.map(v=>`${v.date} | ${v.plate} | ${v.customer||'-'} | ${cqState(v)}`).join('\n');
+ return out.slice(0,9000);}
 const CL_FILL=new Set('bugun bugunun yarin yarinin dun dunun bu hafta haftada haftanin kac arac araci araclar araclari aracin tane adet var mi mu olan olanlar olani hangi hangileri hangisi listele goster listesi ver bana soyle ne nedir nelerdir neler kadar sayisi toplam su an simdi ve ile icin da de durum durumu durumda ozet ozeti gunun gunluk genel hepsi tum tumu son kayitlari kayitlar gecmisi nerede henuz yazilan yazilanlar yazildi yazilmis un in nin nun dan den yi yu i u ye ya dorse dorsesi cekici cekicisi plaka plakasi plakali tir kamyon lutfen misin misiniz'.split(' '));
 const CL_STAT={tesiste:'onsite',tesisteki:'onsite',tesistekiler:'onsite',girmis:'onsite',girenler:'onsite',iceride:'onsite',icerideki:'onsite',gelecek:'waiting',gelecekler:'waiting',bekleyen:'waiting',bekleyenler:'waiting',gelmeyen:'waiting',gelmemis:'waiting',gelmedi:'waiting',t1:'t1',biten:'done',bitenler:'done',tamamlanan:'done',tamamlananlar:'done',bitmis:'done',bitmeyen:'open',bitmeyenler:'open',acik:'open'};
 /* kayıt düzeltme sözcükleri: durum kutusu (tesiste / T1 / bitti) ve olumsuz hâlleri */
@@ -2192,9 +2218,12 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
    if(lo?.canon)out({who:'ai',html:`<p>Yapay zekâya ulaşamadım (${esc(r.err)}). Şunu mu demek istediniz?</p><div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(lo.canon)}">${esc(lo.canon)}</button></div>${det}`});
    else out({who:'ai',error:true,html:`<p>Okuyamadım: ${esc(r.err)}. Biraz sonra tekrar yazın.</p>${det}`});
    if(inp&&!inp.value){inp.value=text;chatGrow();}}
-  else{const d=r.data,items=d.items||[],edits=d.edits||[],queries=d.queries||[];
-   if(d.nav){ui.page=d.nav;render();out({who:'ai',text:`${CL_NAVT[d.nav]} sayfasını açtım.`});return;}
+  else{const d=r.data,items=d.items||[],edits=d.edits||[],queries=d.queries||[],dels=d.deletes||[],ans=String(d.answer||'').trim(),nav=CL_NAVT[d.nav]?d.nav:'';
+   const acts=items.length||edits.length||queries.length||dels.length||(d.sorts||[]).length;
+   if(nav&&!acts){ui.page=nav;render();out({who:'ai',text:`${CL_NAVT[nav]} sayfasını açtım.`});return;}
    if(d.undo){out({who:'ai',html:await chatUndoLast()});return;}
+   /* yapay zekânın serbest cevabı (soru, açıklama): yalnızca bilgi; değişiklikler aşağıdaki adımlarla yapılır */
+   if(ans)out({who:'ai',answer:true,text:ans});
    for(const sx of (d.sorts||[]).slice(0,1))out({who:'ai',html:await chatSortRun(sx.reset?[]:sx.order||[])});
    /* 1) sorular: yalnızca okur */
    for(const q of queries)out({who:'ai',html:chatQuery(q)});
@@ -2208,7 +2237,10 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
     /* iki ya da daha fazla araçta hiç tarih yazmıyorsa yanlış güne toplu kayıt açmamak için önce gün sorulur */
     row.ask=items.filter(v=>v.action!=='cancel'&&!v.date).length>=2;
     out({who:'ai',rowId:row.id});chatRender();if(!row.ask)await chatAuto(row);}
-   if(!items.length&&!edits.length&&!queries.length&&!(d.sorts||[]).length)out({who:'ai',text:'Bunu anlayamadım'+(d.problem?' ('+String(d.problem).replace(/[.\s]+$/,'')+')':'')+'. Şunları yazabilirsiniz: gelecek / ertelenen / iptal edilen araçlar (plaka ve gün), kayıt düzeltme (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”), sıralama (“sıralamayı biten, tesiste, T1 olarak düzenle”), geri alma (“geri al”), soru (“bugün kaç araç tesiste?”).'});}}
+   /* 4) silme: her zaman önce onay sorulur; "Geri al" ile kayıt geri gelir */
+   if(dels.length){const plan=cdPlan(dels);out(plan.ids.length?{who:'ai',id:++chat.seq,del:plan,html:cdPlanHTML(plan)}:{who:'ai',html:cdLinesHTML('Silemedim:',plan.lines)});}
+   if(nav&&acts){ui.page=nav;render();out({who:'ai',text:`${CL_NAVT[nav]} sayfasını açtım.`});}
+   if(!acts&&!ans)out({who:'ai',text:'Bunu anlayamadım'+(d.problem?' ('+String(d.problem).replace(/[.\s]+$/,'')+')':'')+'. Şunları yazabilirsiniz: gelecek / ertelenen / iptal edilen araçlar (plaka ve gün), kayıt düzeltme (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”), sıralama (“sıralamayı biten, tesiste, T1 olarak düzenle”), geri alma (“geri al”), soru (“bugün kaç araç tesiste?”).'});}}
  catch(e){out({who:'ai',error:true,text:'Bir sorun oldu: '+(e?.message||e)});}
  finally{clearInterval(tick);chat.busy=false;chatRender();}}
 /* ---- sıralama ve geri alma ---- */
@@ -2237,6 +2269,11 @@ async function chatUndoEntry(id){const k=chat.undo.findIndex(x=>x.id===id);if(k<
   catch(err){busy=false;return `<p>Geri alamadım: ${esc(friendly(err))}</p>`;}
   finally{busy=false;onlineUI();}
   return `<p>Sıralamayı geri aldım: <b>${esc(stLine(e.prev))}</b></p>`;}
+ if(e.kind==='delete'){const lines=[];
+  for(const r of e.rows){if(state.visits.some(v=>v.id===r.id)){lines.push({bad:true,text:`${r.plate}: kayıt zaten panoda.`});continue;}
+   const ok=await mutate(s=>{s.visits.push(structuredClone(r));});if(ok)justChangedMap.set(r.id,Date.now());
+   lines.push(ok?{ok:true,text:`${r.plate} · ${fmt(r.date)} geri geldi`}:{bad:true,text:`${r.plate}: geri getirilemedi.`});}
+  return cdLinesHTML(lines.every(x=>x.bad)?'Geri alamadım:':'Geri aldım:',lines);}
  const lines=[];
  for(const j of e.jobs){const v=state.visits.find(x=>x.id===j.id);if(!v){lines.push({bad:true,text:'Kayıt bu arada silinmiş.'});continue;}
   const back=j.ch.filter(([f,,nv])=>v[f]===nv);if(!back.length){lines.push({bad:true,text:`${v.plate}: bu arada değişmiş, dokunmadım.`});continue;}
@@ -2256,6 +2293,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action^="c
   if(a==='chat-plan-no'){m.plan.done=true;m.html='<p>Vazgeçtim, bir şey değiştirmedim.</p>';chatRender();return;}
   if(!canEdit())return;chat.busy=true;m.plan.done=true;m.html='<p>Uygulanıyor…</p>';chatRender();
   ceRun(m.plan).then(o=>{m.html=ceHTML(o);}).finally(()=>{chat.busy=false;chatRender();});return;}
+ if(a==='chat-del'||a==='chat-del-no'){const m=chat.msgs.find(x=>x.id===+b.dataset.k);if(!m||!m.del||m.del.done||chat.busy)return;
+  if(a==='chat-del-no'){m.del.done=true;m.html='<p>Vazgeçtim, hiçbir kaydı silmedim.</p>';chatRender();return;}
+  if(!canEdit())return;chat.busy=true;m.del.done=true;m.html='<p>Siliniyor…</p>';chatRender();
+  cdRun(m.del).then(h=>{m.html=h;}).finally(()=>{chat.busy=false;chatRender();});return;}
  if(a==='chat-say'){if(!chat.busy)chatSend(b.dataset.t);return;}
  if(a==='chat-ex'){const i=document.getElementById('chat-input');if(i){i.value=b.dataset.t;chatGrow();i.focus();}}});
 document.addEventListener('change',e=>{if(e.target.id!=='chat-file')return;const f=ruhsatFiles(e.target.files);e.target.value='';if(f.length)chatImages(f);});
