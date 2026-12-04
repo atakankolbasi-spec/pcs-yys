@@ -2411,3 +2411,146 @@ html[data-theme="dark"] .guard-sel.on{background:#123d2a;border-color:#22c55e;co
 .guard-selrow{align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .guard-selhint{color:#5b6b82;font-size:13px;font-weight:600}
 html[data-theme="dark"] .guard-tohint{color:#86efac;border-color:#166534}html[data-theme="dark"] .guard-selhint{color:#9aa6b8}
+
+/* ===== Parlak (premium) pencereler: Ruhsattan ekle ve Araç ekle =====
+   Her iki pencere de gece mavisi cam zemin, altın vurgu ve ışıltılı efektlerle açılır (tema ne olursa olsun).
+   Yalnız #modal.pm içinde geçerlidir; diğer pencereler değişmez. Hareket istemeyenlerde efektler durur. */
+@property --pm-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes pmIn{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes pmShine{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes pmPulse{0%,100%{box-shadow:0 14px 34px -10px #f5a524cc,inset 0 1px 0 #fff9,inset 0 -6px 12px #a9650855}50%{box-shadow:0 14px 48px -6px #f5a524ff,inset 0 1px 0 #fff9,inset 0 -6px 12px #a9650855}}
+@keyframes pmSweep{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes pmSpin{to{--pm-a:360deg}}
+@keyframes pmScan{0%{top:-34px}100%{top:100%}}
+@keyframes pmDot{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+#modal.pm{--ink:#eef3fc;--muted:#a8b6cf;--line:#ffffff1f;--surface:#101b30;--bg:#0a1220;--teal:#f5b94a;--teal-pale:#f5b94a1f;--c-accent:#f5b94a;--c-accent-fg:#241600;color-scheme:dark;
+ width:min(780px,calc(100% - 24px));max-height:92vh;color:var(--ink);scrollbar-width:thin;scrollbar-color:#f5b94a66 transparent;
+ /* kule.css bütün pencerelere renkli çerçeve ve açık zemin verir; bu pencerelerde parlak tasarım onun yerine geçer */
+ border:0!important;border-radius:26px!important;
+ background:radial-gradient(560px 280px at 6% -8%,#2b4fa866,transparent 70%),radial-gradient(460px 260px at 104% 2%,#f5a52428,transparent 66%),linear-gradient(180deg,#111d35,#0a1220)!important;
+ box-shadow:0 50px 140px -24px #000d,0 0 0 1px #ffffff24,0 0 90px -30px #f5a524b0!important}
+#modal.pm[open]{animation:pmIn .45s cubic-bezier(.2,.85,.25,1) both}
+#modal.pm::backdrop{background:radial-gradient(900px 520px at 50% 28%,#1b2f6a70,#050a14dd)!important;backdrop-filter:blur(8px) saturate(1.25)!important}
+#modal.pm *:not(input):not(textarea):not(option){text-transform:none}
+#modal.pm .pm-head{position:relative;display:flex;align-items:center;gap:16px;padding:26px 28px 22px;border-bottom:1px solid #ffffff17;background:linear-gradient(180deg,#ffffff0b,transparent)}
+#modal.pm .pm-head::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f9cd78,#fff6dc,#f9cd78,transparent);background-size:200% 100%;animation:pmShine 3.6s linear infinite}
+#modal.pm .pm-ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none;color:#2a1a02;background:linear-gradient(145deg,#fbd88c,#f0a62c 60%,#dc8f1f);animation:pmPulse 3.6s ease-in-out infinite}
+#modal.pm .pm-ico svg{width:27px;height:27px;stroke:#2a1a02;stroke-width:2}
+#modal.pm .pm-ttl{flex:1;min-width:0}
+#modal.pm .pm-eye{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;color:#f5b94a;text-transform:uppercase}
+#modal.pm .pm-head h2{margin:6px 0 0;font-size:27px;font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 24px #f5a52455}
+#modal.pm .pm-head p{margin:6px 0 0;font-size:13px;line-height:1.55;color:#a8b6cf}
+#modal.pm .icon-btn{background:#ffffff10;border:1px solid #ffffff24;color:#dbe5f7;border-radius:12px;align-self:flex-start;transition:background .2s,border-color .2s,transform .2s}
+#modal.pm .icon-btn:hover{background:#ffffff1f;border-color:#f5b94a99;color:#fff;transform:rotate(90deg)}
+#modal.pm .modal-body{padding:24px 28px}
+#modal.pm .modal-footer{position:sticky;bottom:0;z-index:2;gap:10px;padding:18px 28px;background:#08101ecc;backdrop-filter:blur(12px);border-top:1px solid #ffffff17}
+/* düğmeler */
+#modal.pm .btn{position:relative;overflow:hidden;min-height:44px;padding:0 18px;border-radius:13px;border:1px solid #ffffff2b;background:#ffffff0f;color:#eef3fc;font-weight:700;box-shadow:none;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+#modal.pm .btn.small{min-height:36px;padding:0 14px;border-radius:11px}
+#modal.pm .btn:hover{background:#ffffff1c;border-color:#f5b94a99;transform:translateY(-1px)}
+#modal.pm .btn.text{background:none;border-color:transparent;color:#cdd8ec}
+#modal.pm .btn.text:hover{background:#ffffff12;border-color:transparent}
+#modal.pm .btn.danger{color:#ffb4b4;border-color:#ef444477;background:#ef444414}
+#modal.pm .btn.primary{border:0;color:#241600;font-weight:800;background:linear-gradient(145deg,#fbd88c,#f0a62c 55%,#dc8f1f);box-shadow:0 14px 34px -12px #f5a524d9,inset 0 1px 0 #fff9}
+#modal.pm .btn.primary:hover{transform:translateY(-2px);box-shadow:0 20px 42px -12px #f5a524ff,inset 0 1px 0 #fff9}
+#modal.pm .btn.primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#ffffffa6 50%,transparent 65%);transform:translateX(-130%);animation:pmSweep 3.8s ease-in-out infinite}
+#modal.pm .btn svg{stroke-width:2}
+#modal.pm .btn:focus-visible,#modal.pm .icon-btn:focus-visible{outline:3px solid #f9cd78;outline-offset:2px}
+/* alanlar */
+#modal.pm .form-grid{gap:18px 18px}
+#modal.pm .field label{font-size:11px;font-weight:800;letter-spacing:.14em;color:#b8c6de;text-transform:uppercase}
+#modal.pm .field .optional{color:#7f90ad;font-weight:600;letter-spacing:.06em}
+#modal.pm .field small{color:#8d9db8;font-size:12px;line-height:1.5}
+#modal.pm input:not([type=checkbox]):not([type=file]),#modal.pm select,#modal.pm textarea{background:#08111f;border:1px solid #ffffff26;border-radius:13px;color:#f4f7fd;box-shadow:inset 0 1px 3px #0007;transition:border-color .2s,box-shadow .2s}
+#modal.pm input::placeholder,#modal.pm textarea::placeholder{color:#7587a3}
+#modal.pm input:not([type=checkbox]):not([type=file]):focus,#modal.pm select:focus,#modal.pm textarea:focus{outline:none;border-color:#f5b94a;box-shadow:0 0 0 4px #f5b94a26,0 0 28px -8px #f5b94acc}
+#modal.pm .plate-input{font-size:21px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#modal.pm .input-suffix span{background:#f5b94a22;color:#f9cd78;border-radius:8px}
+#modal.pm .plate-preview{display:flex;justify-content:center;margin-top:12px;padding:20px 16px;border-radius:18px;background:radial-gradient(260px 90px at 50% 0%,#f5b94a26,transparent 70%),#ffffff08;border:1px solid #f5b94a47;box-shadow:inset 0 0 36px -12px #f5b94a66}
+#modal.pm .plate-preview>*{zoom:1.35;filter:drop-shadow(0 8px 14px #0009)}
+#modal.pm .plate-preview:empty{display:none}
+#modal.pm .match-hint{margin-top:2px;color:#a8b6cf;font-weight:600}
+#modal.pm .match-hint.matched{color:#6fe3b9}
+#modal.pm .match-hint.unmatched{color:#f7c070}
+#modal.pm .pm-sec{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.2em;color:#f5b94a;text-transform:uppercase}
+#modal.pm .pm-sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#f5b94a77,transparent)}
+#modal.pm .pm-sec-status{margin:22px 0 12px}
+/* durum düğmeleri: Tesiste altın, T1 mavi, Bitti yeşil */
+#modal.pm .form-chip span{min-height:74px;border-radius:15px;border:1.5px solid #ffffff24;background:#ffffff0a;color:#cdd8ec;letter-spacing:.1em;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+#modal.pm .form-chip:hover span{border-color:#f5b94a99;color:#fff;transform:translateY(-2px)}
+#modal.pm .form-chip.onsite input:checked+span{border-color:transparent;color:#2a1a02;background:linear-gradient(145deg,#fbd88c,#e9a22f);box-shadow:0 14px 32px -10px #f5a524e0,inset 0 1px 0 #fff9}
+#modal.pm .form-chip.t1 input:checked+span{border-color:transparent;color:#081a3a;background:linear-gradient(145deg,#a9caff,#5f95ec);box-shadow:0 14px 32px -10px #5f95ecd9,inset 0 1px 0 #fff9}
+#modal.pm .form-chip.done input:checked+span{border-color:transparent;color:#042a1d;background:linear-gradient(145deg,#79e4c2,#2fb48a);box-shadow:0 14px 32px -10px #2fb48ad9,inset 0 1px 0 #fff9}
+#modal.pm .form-note{padding:13px 15px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff14;color:#9fb0c9;font-size:12.5px;line-height:1.6}
+#modal.pm #form-error{padding:12px 14px;border-radius:13px;background:#ef44441f;border:1px solid #ef444477;color:#ffc0c0;font-weight:600}
+/* Ruhsattan ekle: tarama alanı */
+#modal.pm .rs-drop{position:relative;overflow:hidden;gap:10px;padding:28px 18px 22px;border:1.5px dashed #f5b94a66;border-radius:22px;color:#a8b6cf;background:radial-gradient(420px 170px at 50% 0%,#f5b94a24,transparent 70%),#ffffff06;transition:border-color .25s,background .25s,box-shadow .25s}
+#modal.pm .rs-drop::before{content:"";position:absolute;inset:-1px;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--pm-a),transparent 0 66%,#f9cd78 84%,#fff6dc 90%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:pmSpin 5.5s linear infinite}
+#modal.pm .rs-drop:hover,html.rs-dragging #modal.pm .rs-drop{border-color:#f5b94a;box-shadow:0 0 60px -14px #f5b94acc,inset 0 0 50px -20px #f5b94a99}
+#modal.pm .rs-drop>svg{display:none}
+#modal.pm .rs-drop>b{color:#fff;font-size:17px;font-weight:800;letter-spacing:-.01em}
+#modal.pm .rs-drop span{color:#9fb0c9;font-size:12.5px}
+#modal.pm .rs-drop span b{color:#f9cd78}
+#modal.pm .rs-doc{position:relative;display:block;width:124px;height:80px;margin:0 0 6px;border-radius:11px;overflow:hidden;transform:rotate(-3deg);background:linear-gradient(160deg,#f4eddc,#d8cfb8);box-shadow:0 22px 40px -14px #000b,0 0 0 1px #ffffff66,0 0 48px -10px #f5a524aa}
+#modal.pm .rs-doc i{position:absolute;left:13px;height:5px;border-radius:3px;background:#4b5468;opacity:.55}
+#modal.pm .rs-doc i:nth-child(1){top:14px;width:42%;opacity:.85}
+#modal.pm .rs-doc i:nth-child(2){top:28px;width:70%}
+#modal.pm .rs-doc i:nth-child(3){top:40px;width:56%}
+#modal.pm .rs-doc b{position:absolute;left:13px;bottom:11px;width:50%;height:15px;border-radius:5px;border:2px solid #e19b2a;background:#f5a52433}
+#modal.pm .rs-doc::after{content:"";position:absolute;left:0;right:0;top:-34px;height:32px;background:linear-gradient(180deg,transparent,#f5b94a99);border-bottom:2px solid #f5b94a;animation:pmScan 2.6s ease-in-out infinite}
+#modal.pm .rs-paste{min-height:58px;border:1.5px solid #ffffff2b;border-radius:14px;background:#08111f;color:#f4f7fd;box-shadow:inset 0 1px 3px #0007}
+#modal.pm .rs-paste:empty::before{color:#8394b0}
+#modal.pm .rs-paste:focus{border-color:#f5b94a;box-shadow:0 0 0 4px #f5b94a26,0 0 28px -8px #f5b94acc}
+#modal.pm .rs-paste:focus:empty::before{color:#f9cd78}
+#modal.pm .rs-day{font-size:12.5px;color:#a8b6cf}
+#modal.pm .rs-day b{color:#f9cd78}
+/* Ruhsattan ekle: okunan araç kartları */
+#modal.pm .rs-item{padding:16px;margin-top:14px;border:1px solid #ffffff1c;border-radius:20px;background:linear-gradient(180deg,#ffffff0e,#ffffff05);box-shadow:0 22px 44px -26px #000d}
+#modal.pm .rs-thumb{border-radius:15px;border:1px solid #f5b94a66;background:#050a14;box-shadow:0 0 0 4px #f5b94a14,0 14px 30px -12px #000}
+#modal.pm .rs-thumb-empty{background:#ffffff0a;color:#a8b6cf}
+#modal.pm .rs-status{display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:99px;border:1px solid #ffffff24;background:#ffffff10;color:#eef3fc;font-weight:700}
+#modal.pm .rs-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#modal.pm .rs-status.sirada::before,#modal.pm .rs-status.okunuyor::before{animation:pmDot 1.2s ease-in-out infinite}
+#modal.pm .rs-status.okunuyor,#modal.pm .rs-status.sirada{color:#f9cd78;border-color:#f5b94a55;background:#f5b94a1c}
+#modal.pm .rs-status.tamam,#modal.pm .rs-status.eklendi{color:#79e4c2;border-color:#2fb48a66;background:#2fb48a1f}
+#modal.pm .rs-status.hata{color:#ffb4b4;border-color:#ef444477;background:#ef444418}
+#modal.pm .rs-status.uzakta{color:#a8b6cf}
+#modal.pm .rs-fields label{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#b8c6de;text-transform:uppercase}
+#modal.pm .rs-fields input{font-size:16px;letter-spacing:.06em}
+#modal.pm .rs-match{border:1px solid transparent;border-radius:13px;padding:10px 12px;color:#eef3fc}
+#modal.pm .rs-match.ok{background:#2fb48a1c;border-color:#2fb48a55}
+#modal.pm .rs-match.ok svg{color:#79e4c2}
+#modal.pm .rs-match.warn,#modal.pm .rs-match.new{background:#f5b94a1a;border-color:#f5b94a55}
+#modal.pm .rs-match.warn svg,#modal.pm .rs-match.new svg{color:#f9cd78}
+#modal.pm .rs-match.bad{background:#ef44441a;border-color:#ef444466}
+#modal.pm .rs-note{color:#a8b6cf}
+#modal.pm .rs-note.warn{color:#fbbf24}
+#modal.pm .rs-src{color:#a8b6cf}
+#modal.pm .rs-src i,#modal.pm .rs-src b{color:#fff}
+#modal.pm .rs-bulk{border:1px solid #2fb48a55;border-radius:15px;background:#2fb48a1a;color:#eef3fc}
+#modal.pm .rs-bulk.warn{border-color:#f5b94a55;background:#f5b94a1a}
+#modal.pm .rs-bulk.warn>svg{color:#f9cd78}
+#modal.pm .rs-bulk>svg{color:#79e4c2}
+/* Ruhsattan ekle: gelen mesajlar */
+#modal.pm .msg-card{margin-top:14px;padding:16px;border:1px solid #ffffff1c;border-radius:20px;background:linear-gradient(180deg,#ffffff0e,#ffffff05)}
+#modal.pm .msg-text{color:#a8b6cf}
+#modal.pm .msg-text pre{background:#050c18;color:#dbe5f7;border:1px solid #ffffff14}
+#modal.pm .msg-item{border-top:1px dashed #ffffff22}
+#modal.pm .msg-paste{border:1.5px dashed #f5b94a55;border-radius:16px;background:#ffffff06;color:#eef3fc}
+#modal.pm .msg-paste summary b{color:#f9cd78}
+#modal.pm .msg-date{color:#b8c6de}
+#modal.pm .msg-nocome{border-top:1px dashed #ffffff22;color:#a8b6cf}
+#modal.pm .msg-thumb img{border:1px solid #f5b94a55}
+@media(max-width:700px){
+ #modal.pm{width:calc(100% - 16px);border-radius:22px}
+ #modal.pm .pm-head{gap:12px;padding:20px 18px 16px}
+ #modal.pm .pm-ico{width:46px;height:46px;border-radius:15px}
+ #modal.pm .pm-ico svg{width:23px;height:23px}
+ #modal.pm .pm-head h2{font-size:22px}
+ #modal.pm .pm-eye{letter-spacing:.14em}
+ #modal.pm .modal-body{padding:18px}
+ #modal.pm .modal-footer{padding:14px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal.pm,#modal.pm *,#modal.pm *::before,#modal.pm *::after{animation:none!important;transition:none!important}
+}
