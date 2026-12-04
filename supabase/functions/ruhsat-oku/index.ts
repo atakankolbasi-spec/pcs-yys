@@ -223,7 +223,7 @@ const chatSchema = () => {
       properties: { plate: { type: 'STRING' }, position: { type: 'INTEGER' }, selected: { type: 'BOOLEAN' }, customer: { type: 'STRING' }, date: { type: 'STRING' } }
     }
   };
-  s.properties.nav = { type: 'STRING', enum: ['', ...NAV_PAGES] };
+  s.properties.nav = { type: 'STRING', enum: NAV_PAGES }; // boş değer ("") şemada enum olarak geçersiz: sayfa istenmiyorsa alan boş bırakılır
   s.properties.answer = { type: 'STRING' };
   return s;
 };
@@ -332,7 +332,7 @@ const THINK_SETS = {
   zero: [{ thinkingBudget: 0 }, { thinkingLevel: 'minimal' }, null],
   low: [{ thinkingBudget: 1024 }, { thinkingLevel: 'low' }, null]
 };
-const thinkVariant = new Map();
+const cfgPos = new Map(); // model + küme -> çalışan yöntemin sıra numarası (ask içindeki plan)
 // Zaman aşımına uğrayan model 10 dakika boyunca sıranın sonuna alınır: takılan bir takma ad (örn. gemini-flash-latest) her istekte
 // 40-60 saniye kaybettirmesin.
 const yavasModel = new Map();
@@ -459,37 +459,39 @@ async function ask(parts, schema, clean, opt = {}) {
   let last = null, busy = false;
   for (const model of models) {
     const key = `${model}|${set}`;
-    let vi = set ? thinkVariant.get(key) ?? 0 : 0;
-    let noSchema = false; // 400: şema reddedildiyse aynı model şemasız (JSON biçimi isteme eklenerek) denenir
-    for (let again = 0; again < 2 && left() > minLeft; again++) {
+    // Deneme sırası: (şemalı, şemasız) x (düşünme yöntemleri). Google 400 verirse (şema ya da düşünme ayarı reddedildi; mesaj
+    // her zaman nedenini söylemez) sıradaki yönteme hemen geçilir; çalışan yöntem bu model + küme için hatırlanır.
+    const plan = [];
+    for (let v = 0; v < V.length; v++) for (const ns of [false, true]) plan.push([ns, v]);
+    let c = Math.min(cfgPos.get(key) ?? 0, plan.length - 1), retried = false;
+    while (c < plan.length && left() > minLeft) {
+      const [noSchema, vi] = plan[c];
       const t0 = Date.now();
       const res = await gemini(model, noSchema ? [...parts, { text: `Return ONLY one JSON object (no markdown) that matches this schema: ${JSON.stringify(schema)}` }] : parts, noSchema ? null : schema, Math.min(tryMs, left()), V[vi]);
       if (res.ok) {
-        if (set) thinkVariant.set(key, vi);
+        cfgPos.set(key, c);
         const out = await parse(res, model, clean);
-        console.log(`ruhsat-oku: ${model} ${Date.now() - t0} ms${set ? ` (düşünme ${set}: ${JSON.stringify(V[vi])})` : ''}`);
+        console.log(`ruhsat-oku: ${model} ${Date.now() - t0} ms${set ? ` (düşünme ${set}: ${JSON.stringify(V[vi])})` : ''}${noSchema ? ' (şemasız)' : ''}`);
         if (out) return json(200, out);
         last = { status: 502, error: 'Gemini cevabı anlaşılamadı' };
         busy = true;
         break; // başka modelle dene
       }
       const text = await res.text().catch(() => '');
-      console.error('Gemini hatası', model, res.status, text.slice(0, 400));
+      console.error('Gemini hatası', model, res.status, noSchema ? '(şemasız)' : '', JSON.stringify(V[vi]), text.slice(0, 400));
       last = { status: res.status, error: `Gemini ${res.status}`, detail: text.slice(0, 400) };
-      // model bu düşünme ayarını kabul etmedi: sıradaki yöntemle hemen yeniden dene (deneme hakkı harcanmaz)
-      if (res.status === 400 && set && vi < V.length - 1 && /think|budget/i.test(text)) { vi++; thinkVariant.set(key, vi); again--; continue; }
       if (res.status === 429) { limits.push({ after: retryAfter(res, text), daily: /PerDay/i.test(text) }); break; }
       // zaman aşımı (Google bu modelden cevap vermedi): aynı modeli bir daha beklemeden sıradakine geç, modeli bir süre sona al
       if (res.status === 504 && /Timeout|Abort/i.test(text)) { busy = true; yavasModel.set(model, Date.now()); break; }
-      if (res.status >= 500) { busy = true; if (!again && !fast) { await sleep(1500); continue; } break; } // hızlı yolda beklemeden sıradaki modele
+      if (res.status >= 500) { busy = true; if (!retried && !fast) { retried = true; await sleep(1500); continue; } break; } // hızlı yolda beklemeden sıradaki modele
       if (res.status === 404) break; // bu adla model yok
       // geçersiz anahtar: beklemekle düzelmez. 403 anahtardan değilse (model bu projeye kapalı) sıradaki modele geçilir.
       const anahtar = /API_KEY|API key/i.test(text) || res.status === 401;
       if (res.status === 403 && !anahtar) break;
       if (anahtar) return json(502, { ...last, fatal: true, reason: 'Gemini anahtarı (GEMINI_API_KEY) geçersiz ya da yetkisiz' });
-      // 400: önce şemasız, olmazsa sıradaki modelle denenir (bir modelin şema ya da ayar sınırı yüzünden iş durmasın)
-      if (!noSchema) { noSchema = true; again--; continue; }
-      break;
+      // 400: mesaj düşünme ayarını suçluyorsa aynı şemayla sıradaki düşünme ayarı, yoksa sıradaki yöntem (şemasız ya da başka ayar).
+      // Hepsi reddedilirse sıradaki modele geçilir.
+      c += V[vi] && /think|budget/i.test(text) ? 2 : 1;
     }
   }
   if (limits.length) {
@@ -548,7 +550,8 @@ export async function handle(req) {
     const weekday = WEEKDAYS[new Date(today + 'T12:00:00Z').getUTCDay()];
     return ask([{ inlineData: { mimeType: type, data } }, { text: TEXT_PROMPT(today, weekday, true) }], TEXT_SCHEMA, cleanText(today));
   }
-  return ask([{ inlineData: { mimeType: type, data } }, { text: PROMPT }], SCHEMA, cleanPhoto);
+  // ruhsat fotoğrafı: kısa düşünme (varsayılan uzun düşünme her fotoğrafı onlarca saniye geciktiriyordu); model reddederse ayarsıza geçilir
+  return ask([{ inlineData: { mimeType: type, data } }, { text: PROMPT }], SCHEMA, cleanPhoto, { think: 'low' });
 }
 
 if (globalThis.Deno?.serve) globalThis.Deno.serve(handle);
