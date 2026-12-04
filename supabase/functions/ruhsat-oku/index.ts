@@ -96,6 +96,8 @@ const FAST_BUDGET_MS = 40000;
 // Mail okuma betiği 90 sn sonra bıraktığı için sunucu bundan önce cevap (ya da net hata) vermelidir.
 const TEXT_OPT = { think: 'low', tryMs: Number(env('GEMINI_TRY_MS')) || 40000, budgetMs: 80000 };
 // Beyanname (PDF / resim) okuma: düşünme kapalı; taranmış sayfalar için bir deneme en çok 45 sn.
+// Ruhsat fotoğrafı: kısa düşünme; bir deneme en çok 25 sn (Google takılırsa 60 sn beklenmez), toplam 70 sn.
+const PHOTO_OPT = { think: 'low', tryMs: Number(env('GEMINI_TRY_MS')) || 25000, budgetMs: 70000 };
 const DECL_OPT = { think: 'zero', tryMs: Number(env('GEMINI_TRY_MS')) || 45000, budgetMs: 80000 };   // beyanname okuma
 const TEXT_PROMPT = (today, weekday, image = false) => `${image ? `The input is an IMAGE (a screenshot or photo): a message or a printed / handwritten list that a customer sent. Read all the text in the image first, then treat that text exactly like the message described below. If the image is a vehicle registration certificate (ruhsat) or has no vehicle list or announcement at all, return an empty "items" list and say so in "problem".\n\n` : ''}You are reading ONE message that a trucking / forwarding customer sent by WhatsApp or e-mail to a customs
 warehouse. It usually announces trucks that will arrive (a tractor unit plus its semi-trailer, or a single vehicle) and sometimes
@@ -337,6 +339,8 @@ const cfgPos = new Map(); // model + küme -> çalışan yöntemin sıra numaras
 // 40-60 saniye kaybettirmesin.
 const yavasModel = new Map();
 const YAVAS_MS = 10 * 60000;
+// "Yüksek talep" (503 UNAVAILABLE) alan model 2 dakika sıranın sonuna alınır: sonraki fotoğraflar yoğun modeli beklemeden diğer modelle okunur.
+const YOGUN_MS = 2 * 60000;
 
 async function gemini(model, parts, schema, ms, think = null) {
   try {
@@ -483,6 +487,8 @@ async function ask(parts, schema, clean, opt = {}) {
       if (res.status === 429) { limits.push({ after: retryAfter(res, text), daily: /PerDay/i.test(text) }); break; }
       // zaman aşımı (Google bu modelden cevap vermedi): aynı modeli bir daha beklemeden sıradakine geç, modeli bir süre sona al
       if (res.status === 504 && /Timeout|Abort/i.test(text)) { busy = true; yavasModel.set(model, Date.now()); break; }
+      // Google "bu model şu an çok yoğun" derse aynı modeli bir daha denemek vakit kaybettirir: hemen sıradaki modele geçilir
+      if (res.status === 503 && /high demand|overloaded|UNAVAILABLE/i.test(text)) { busy = true; yavasModel.set(model, Date.now() - YAVAS_MS + YOGUN_MS); break; }
       if (res.status >= 500) { busy = true; if (!retried && !fast) { retried = true; await sleep(1500); continue; } break; } // hızlı yolda beklemeden sıradaki modele
       if (res.status === 404) break; // bu adla model yok
       // geçersiz anahtar: beklemekle düzelmez. 403 anahtardan değilse (model bu projeye kapalı) sıradaki modele geçilir.
@@ -551,7 +557,7 @@ export async function handle(req) {
     return ask([{ inlineData: { mimeType: type, data } }, { text: TEXT_PROMPT(today, weekday, true) }], TEXT_SCHEMA, cleanText(today));
   }
   // ruhsat fotoğrafı: kısa düşünme (varsayılan uzun düşünme her fotoğrafı onlarca saniye geciktiriyordu); model reddederse ayarsıza geçilir
-  return ask([{ inlineData: { mimeType: type, data } }, { text: PROMPT }], SCHEMA, cleanPhoto, { think: 'low' });
+  return ask([{ inlineData: { mimeType: type, data } }, { text: PROMPT }], SCHEMA, cleanPhoto, PHOTO_OPT);
 }
 
 if (globalThis.Deno?.serve) globalThis.Deno.serve(handle);

@@ -129,14 +129,17 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     expect(n).toBe(1);
   });
 
-  test('Google yoğunken (503) önce aynı modelle bir kez daha, sonra yedek modelle dener', async () => {
+  test('Google "bu model yoğun" (503 UNAVAILABLE) derse aynı model beklenmeden yedeğe geçilir ve yoğun model 2 dakika sona alınır; nedeni söylemeyen 503 önce aynı modelle bir kez daha denenir', async () => {
     const urls = [];
     const busy = await setup({ gemini: url => { urls.push(url.split('/models/')[1]); return url.includes('gemini-flash-latest') ? new Response('{"error":{"code":503,"status":"UNAVAILABLE"}}', { status: 503 }) : answer({ vehicles: [{ plate: '34ABC123', kind: 'tractor', empty_weight_kg: 8000 }] }); } });
     const res = await busy.post();
     expect(res.status).toBe(200);
     expect((await res.json()).vehicles[0].plate).toBe('34ABC123');
-    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);
-    // yedek modeller de yoğunsa (her biri iki kez denenir) hata kodu siteye iletilir
+    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);   // yoğun model tekrar denenmez
+    urls.length = 0;
+    expect((await (await busy.post()).json()).vehicles[0].plate).toBe('34ABC123');
+    expect(urls).toEqual(['gemini-flash-lite-latest:generateContent']);                                         // yoğun model sona alındı: doğrudan çalışan model
+    // nedeni söylemeyen 503: her model iki kez denenir, hata kodu siteye iletilir
     const tried = [];
     const down = await setup({ gemini: url => { tried.push(url.split('/models/')[1]); return new Response('{"error":{"code":503}}', { status: 503 }); } });
     const bad = await down.post();
