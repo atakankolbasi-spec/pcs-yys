@@ -842,6 +842,61 @@ async function rotateImage(browser, buf, deg) {
   return Buffer.from(b64, 'base64');
 }
 
+test('durum düğmeleri canlı: işaretliyken parlak geçişli renk ve ışık, güncel aşamada nabız halkası', async ({ page }) => {
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const chip = (k, row) => page.locator(`tr[data-row-id="${row}"] .check-native[data-check="${k}"] + .chk-toggle`);
+  // v5 (34 ABC 123): yalnız Tesiste işaretli → güncel aşama
+  const on = chip('onsite', 'v5');
+  const st = await on.evaluate(e => { const c = getComputedStyle(e); return { bg: c.backgroundImage, shadow: c.boxShadow, ring: getComputedStyle(e, '::after').animationName }; });
+  expect(st.bg).toContain('linear-gradient');
+  expect(st.shadow).not.toBe('none');
+  expect(st.ring).toBe('chipRing');
+  // işaretli olmayan düğme sade kalır, halka çizmez
+  const off = await chip('t1', 'v5').evaluate(e => ({ shadow: getComputedStyle(e).boxShadow, ring: getComputedStyle(e, '::after').animationName }));
+  expect(off.shadow).toBe('none');
+  expect(off.ring).toBe('none');
+  // tamamlanmış aşamalar halka çizmez
+  const done = await chip('done', 'v1').count();
+  if (done) expect(await chip('done', 'v1').evaluate(e => getComputedStyle(e, '::after').animationName)).toBe('none');
+  // tıklayınca işaretlenir ve geçiş animasyonu çalışır
+  await chip('onsite', 'v6').click();
+  await expect(page.locator('tr[data-row-id="v6"] .check-native[data-check="onsite"]')).toBeChecked();
+  expect(await chip('onsite', 'v6').evaluate(e => getComputedStyle(e).backgroundImage)).toContain('linear-gradient');
+  expect(problems).toEqual([]);
+});
+
+test('Ruhsattan ekle ve Araç ekle pencereleri parlak tasarımla açılır; diğer pencereler değişmez', async ({ page }) => {
+  const problems = await openApp(page);
+  const modal = page.locator('#modal');
+  // Ruhsattan ekle: koyu cam zemin, altın başlık simgesi ve tarama alanı
+  await page.locator('.heading [data-action="ruhsat-open"]').click();
+  await expect(modal).toHaveClass(/pm-ruhsat/);
+  await expect(modal.locator('.pm-head h2')).toHaveText('Ruhsattan ekle');
+  await expect(modal.locator('.pm-head')).toContainText('Araçlar panoya siz onaylayınca eklenir');
+  await expect(modal.locator('.rs-doc')).toBeVisible();
+  expect(await modal.evaluate(e => getComputedStyle(e).backgroundImage)).toContain('radial-gradient');
+  expect(await modal.evaluate(e => getComputedStyle(e).borderTopWidth)).toBe('0px');
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  // Araç ekle: büyük plaka kartı ve altın "Tesiste" düğmesi
+  await page.locator('[data-action="add-visit"]').first().click();
+  await expect(modal).toHaveClass(/pm-arac/);
+  await expect(modal.locator('.pm-head h2')).toHaveText('Araç ekle');
+  await modal.locator('[name="plate"]').fill('34 ABC 123');
+  await expect(modal.locator('#plate-preview .lp').first()).toBeVisible();
+  await modal.locator('.form-chip.onsite').click();
+  const chipBg = await modal.locator('.form-chip.onsite span').evaluate(e => getComputedStyle(e).backgroundImage);
+  expect(chipBg).toContain('linear-gradient');
+  expect(chipBg).toContain('rgb(251, 216, 140)');
+  await page.keyboard.press('Escape');
+  // başka bir pencere parlak sınıfı taşımaz
+  await page.locator('.heading [data-action="export"]').first().click();
+  await expect(modal).toBeVisible();
+  await expect(modal).not.toHaveClass(/pm/);
+  expect(problems).toEqual([]);
+});
+
 test('araç o gün panodaysa ruhsattan yeni kayıt açılmaz, ruhsat kilosu mevcut kayda işlenir', async ({ page, browser }) => {
   test.setTimeout(150000);
   const data = sampleData();
