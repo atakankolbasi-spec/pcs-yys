@@ -842,6 +842,30 @@ async function rotateImage(browser, buf, deg) {
   return Buffer.from(b64, 'base64');
 }
 
+test('durum düğmeleri canlı: işaretliyken parlak geçişli renk ve ışık, güncel aşamada nabız halkası', async ({ page }) => {
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const chip = (k, row) => page.locator(`tr[data-row-id="${row}"] .check-native[data-check="${k}"] + .chk-toggle`);
+  // v5 (34 ABC 123): yalnız Tesiste işaretli → güncel aşama
+  const on = chip('onsite', 'v5');
+  const st = await on.evaluate(e => { const c = getComputedStyle(e); return { bg: c.backgroundImage, shadow: c.boxShadow, ring: getComputedStyle(e, '::after').animationName }; });
+  expect(st.bg).toContain('linear-gradient');
+  expect(st.shadow).not.toBe('none');
+  expect(st.ring).toBe('chipRing');
+  // işaretli olmayan düğme sade kalır, halka çizmez
+  const off = await chip('t1', 'v5').evaluate(e => ({ shadow: getComputedStyle(e).boxShadow, ring: getComputedStyle(e, '::after').animationName }));
+  expect(off.shadow).toBe('none');
+  expect(off.ring).toBe('none');
+  // tamamlanmış aşamalar halka çizmez
+  const done = await chip('done', 'v1').count();
+  if (done) expect(await chip('done', 'v1').evaluate(e => getComputedStyle(e, '::after').animationName)).toBe('none');
+  // tıklayınca işaretlenir ve geçiş animasyonu çalışır
+  await chip('onsite', 'v6').click();
+  await expect(page.locator('tr[data-row-id="v6"] .check-native[data-check="onsite"]')).toBeChecked();
+  expect(await chip('onsite', 'v6').evaluate(e => getComputedStyle(e).backgroundImage)).toContain('linear-gradient');
+  expect(problems).toEqual([]);
+});
+
 test('Ruhsattan ekle ve Araç ekle pencereleri parlak tasarımla açılır; diğer pencereler değişmez', async ({ page }) => {
   const problems = await openApp(page);
   const modal = page.locator('#modal');
