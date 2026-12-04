@@ -5,7 +5,7 @@
 //   1. İsteğin gerçekten Meta'dan geldiğini imzadan doğrular (WA_APP_SECRET).
 //   2. Fotoğrafı WhatsApp'tan indirip "ruhsat-gelen" deposuna koyar.
 //   3. incoming_ruhsat tablosuna bir satır ekler ve fotoğrafa ✅ ile tepki verir.
-//   4. Google Gemini kuruluysa (GEMINI_API_KEY, supabase/GEMINI.md) fotoğrafı hemen, arka planda ruhsat-oku
+//   4. Yapay zekâ kuruluysa (ANTHROPIC_API_KEY ya da GEMINI_API_KEY; supabase/CLAUDE-AI.md, supabase/GEMINI.md) fotoğrafı hemen, arka planda ruhsat-oku
 //      fonksiyonuna okutur; okunan plaka ve ağırlıkları satıra yazar. Panonun açık olmasını beklemez.
 //      Fotoğrafta ruhsat çıkmadıysa ama araç listesi varsa (müşterinin gönderdiği liste ekran görüntüsü) liste
 //      yazı mesajı gibi okunur ve onay bekleyen mesaj olarak kaydedilir (incoming_messages). Ne ruhsat ne liste
@@ -31,7 +31,7 @@
 //   WA_VERIFY_TOKEN  Meta'da webhook tanımlarken yazacağınız, kendi belirlediğiniz parola
 //   WA_APP_SECRET    Meta uygulamasının "App secret" değeri
 //   WA_TOKEN         WhatsApp'a erişim anahtarı (kalıcı "System user" anahtarı)
-//   GEMINI_API_KEY   İsteğe bağlı. Varsa fotoğraflar burada hemen okunur (ruhsat-oku fonksiyonu da kurulu olmalı)
+//   ANTHROPIC_API_KEY / GEMINI_API_KEY   İsteğe bağlı. Biri varsa fotoğraflar burada hemen okunur (ruhsat-oku fonksiyonu da kurulu olmalı)
 // SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY Supabase tarafından kendiliğinden verilir.
 
 const BUCKET = 'ruhsat-gelen';
@@ -51,6 +51,8 @@ const RETAKE = problem => `⚠️ Bu fotoğraftaki ruhsat okunamadı${problem ? 
 const READ_BUDGET_MS = 110000;
 
 const env = k => String(globalThis.Deno?.env.get(k) ?? '').trim();
+// ruhsat-oku'nun kullandığı yapay zekâ anahtarlarından biri (Claude ya da Gemini) bu projede tanımlı mı
+const aiKey = () => !!(env('ANTHROPIC_API_KEY') || env('GEMINI_API_KEY'));
 const graph = path => `https://graph.facebook.com/${env('WA_GRAPH_VERSION') || 'v23.0'}/${path}`;
 const repliesOff = () => /^(0|hayir|hayır|kapali|kapalı|off|false|no)$/i.test(env('WA_REPLY'));
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
@@ -121,7 +123,7 @@ async function saveImage(msg, media, contact, phoneId) {
   }), 'Fotoğraf depoya kaydedilemedi');
 
   // Gemini kuruluysa satır "sunucuda okunuyor" diye açılır (claimed_by boş); açık ekranlar dokunmaz.
-  const readHere = !!env('GEMINI_API_KEY');
+  const readHere = aiKey();
   await must(await supabase(`/rest/v1/${TABLE}?on_conflict=wa_message_id`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
@@ -286,7 +288,7 @@ async function handleMessage(msg, contact, phoneId) {
   const media = msg.type === 'image' ? msg.image
     : msg.type === 'document' && /^image\//i.test(msg.document?.mime_type || '') ? msg.document : null;
   if (media?.id) return saveImage(msg, media, contact, phoneId);
-  if (msg.type === 'text' && env('GEMINI_API_KEY') && await saveText(msg, contact, phoneId)) return;
+  if (msg.type === 'text' && aiKey() && await saveText(msg, contact, phoneId)) return;
   if (msg.type === 'text' || msg.type === 'video' || msg.type === 'audio') await send(phoneId, { to: msg.from, type: 'text', text: { body: HELP } });
   else if (msg.type === 'document') await send(phoneId, { to: msg.from, type: 'text', text: { body: HELP_FILE } });
 }
@@ -343,7 +345,7 @@ export async function handle(req) {
     }
   }
   if (messages) await cleanup().catch(e => console.error(e?.message || e));
-  if (messages && env('GEMINI_API_KEY')) await cleanupMessages().catch(e => console.error(e?.message || e));
+  if (messages && aiKey()) await cleanupMessages().catch(e => console.error(e?.message || e));
   // Hata olursa 500 döneriz; Meta aynı bildirimi bir süre sonra yeniden gönderir.
   return failed ? new Response('Bazı mesajlar işlenemedi', { status: 500 }) : new Response('ok');
 }

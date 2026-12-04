@@ -1,5 +1,7 @@
 # Ruhsatları yapay zekâyla okuma (Google Gemini): kurulum
 
+> Claude (Anthropic) de kurulabilir: kuruluysa önce Claude denenir, Gemini yedek olur. Kurulum: `supabase/CLAUDE-AI.md`.
+
 Kurulunca "Ruhsattan ekle"ye eklenen ve WhatsApp'tan gelen ruhsat fotoğrafları Google Gemini'ye okutulur.
 Gemini fotoğraftaki her ruhsat kartı için plakayı, cinsini (çekici / dorse) ve boş ağırlığı çıkarır. Parlama,
 eğik çekim, Kiril harf ve farklı ülke ruhsatlarında bilgisayardaki okuma programından çok daha iyi okur.
