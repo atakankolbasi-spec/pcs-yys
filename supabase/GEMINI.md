@@ -141,3 +141,6 @@ Sağ alttaki sohbet kutusu panoda her şeyi yapabilir (yalnızca giriş yapmış
   Sohbet şemasındaki `nav` alanından boş değer (`""`) çıkarıldı; Gemini şemada boş enum değerini geçersiz sayar.
 - Ruhsat fotoğrafı artık kısa düşünmeyle okunur (varsayılan uzun düşünme her fotoğrafı onlarca saniye geciktiriyordu).
   Hâlâ yavaşsa Edge Functions → ruhsat-oku → **Logs** sayfasında `ruhsat-oku: <model> <süre> ms` satırına bakın.
+- Google "This model is currently experiencing high demand" (503) derse sunucu aynı modeli beklemeden diğer modele geçer ve yoğun modeli
+  2 dakika sıranın sonuna alır; ruhsat fotoğrafında bir deneme en çok 25 saniye bekler (eskiden 60). Ücretsiz Gemini'de yoğunluk Google tarafındadır:
+  yoğun saatlerde okuma yine birkaç saniye sürebilir; bu durumda site kendiliğinden bekleyip yeniden dener.

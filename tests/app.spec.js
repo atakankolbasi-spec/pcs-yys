@@ -842,6 +842,35 @@ async function rotateImage(browser, buf, deg) {
   return Buffer.from(b64, 'base64');
 }
 
+test('plaka yazılınca beyanname boş kalır: formda ve hızlı eklemede kayıttan getirilmez; müşteri, nakliyeci ve ruhsat yine gelir', async ({ page }) => {
+  const data = sampleData();
+  data.registry.push({ id: 'r5', plate: '41 DEN 505', customer: 'NOVA LOJ', declaration: 'KAYIT-BYN-1', carrier: 'ATLAS', registration: '12000 KG', updated_at: '2026-09-01T08:00:00Z' });
+  const problems = await openApp(page, { data });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  // Araç ekle formu: kayıtlı plaka (kayıtta beyanname var) yazılınca müşteri/nakliyeci/ruhsat gelir, beyanname boş kalır
+  await page.locator('[data-action="add-visit"]').first().click();
+  const form = page.locator('#visit-form');
+  await form.locator('[name="plate"]').fill('41 DEN 505');
+  await expect(form.locator('[name="customer"]')).toHaveValue('NOVA LOJ');
+  await expect(form.locator('[name="carrier"]')).toHaveValue('ATLAS');
+  await expect(form.locator('[name="registration"]')).toHaveValue('12000');
+  await expect(form.locator('[name="declaration"]')).toHaveValue('');
+  await expect(page.locator('#plate-hint')).toContainText('beyanname boş kalır');
+  // elle yazılan beyanname, plaka değişse de silinmez
+  await form.locator('[name="declaration"]').fill('26TR0000000000');
+  await form.locator('[name="plate"]').fill('CB 1234 AB');
+  await expect(form.locator('[name="declaration"]')).toHaveValue('26TR0000000000');
+  await page.keyboard.press('Escape');
+  // hızlı plaka ekleme (Kontrol Kulesi paneli): araç eklenir, beyanname boş
+  await page.locator('[data-action="k-panel"]').click();
+  await page.locator('#quick-plate').fill('41 DEN 505');
+  await page.locator('#quick-plate').press('Enter');
+  await expect(page.locator('#toast')).toContainText('41 DEN 505 · NOVA LOJ');
+  const added = await page.evaluate(() => window.__db.visits.filter(v => v.plate === '41 DEN 505').map(v => ({ customer: v.customer, declaration: v.declaration, carrier: v.carrier, registration: v.registration })));
+  expect(added).toEqual([{ customer: 'NOVA LOJ', declaration: '', carrier: 'ATLAS', registration: '12000 KG' }]);
+  expect(problems).toEqual([]);
+});
+
 test('durum düğmeleri canlı: işaretliyken parlak geçişli renk ve ışık, güncel aşamada nabız halkası', async ({ page }) => {
   const problems = await openApp(page);
   await expect(page.locator('#app')).toContainText('34 ABC 123');
