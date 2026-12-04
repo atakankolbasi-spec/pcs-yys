@@ -20,18 +20,12 @@
 // doluysa 429 ile Gemini'nin "şu kadar saniye sonra dene" süresini (retry_after) siteye iletir; site o kadar
 // bekleyip yeniden dener.
 //
-// Claude (Anthropic) kuruluysa (ANTHROPIC_API_KEY) her okuma ÖNCE Claude ile yapılır; Claude okuyamazsa (sınır, yoğunluk,
-// bağlantı) ve Gemini de kuruluysa aynı istek Gemini'ye gider. Yalnızca biri kuruluysa yalnızca o kullanılır. Site ve diğer
-// fonksiyonlar için hiçbir şey değişmez: cevabın biçimi aynıdır. Kurulum: supabase/CLAUDE-AI.md.
-//
 // Yalnızca siteye giriş yapmış DÜZENLEYİCİ (kullanıcının oturumu Supabase'e sorularak denetlenir) ya da
 // Supabase'in kendi gizli anahtarıyla gelen sunucu çağrısı kullanabilir.
-// Gizli ayarlar (Edge Functions > Secrets) — ikisinden en az biri gerekir:
-//   ANTHROPIC_API_KEY  Claude anahtarı (console.anthropic.com); varsa önce Claude denenir
-//   CLAUDE_MODEL       İsteğe bağlı Claude model adı; boşsa "claude-sonnet-5-5"
-//   GEMINI_API_KEY     Google AI Studio'dan alınan anahtar
-//   GEMINI_MODEL       İsteğe bağlı model adı; boşsa "gemini-flash-latest"
-// Kurulum: supabase/CLAUDE-AI.md ve supabase/GEMINI.md. Tek dosyadır; Supabase panelinde düzenleyiciye yapıştırılarak kurulabilir.
+// Gizli ayarlar (Edge Functions > Secrets):
+//   GEMINI_API_KEY  Google AI Studio'dan alınan anahtar (zorunlu)
+//   GEMINI_MODEL    İsteğe bağlı model adı; boşsa "gemini-flash-latest"
+// Kurulum: supabase/GEMINI.md. Tek dosyadır; Supabase panelinde düzenleyiciye yapıştırılarak kurulabilir.
 
 const env = k => String(globalThis.Deno?.env.get(k) ?? '').trim();
 const CORS = {
@@ -42,8 +36,11 @@ const CORS = {
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const MAX_BYTES = 10 * 1024 * 1024;
-// İstenen model olmazsa sırayla denenen yedekler. Adı artık olmayan model (404) atlanır.
-const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-lite-latest'];
+// İstenen model olmazsa denenen yedek. Adı artık olmayan ya da bu projeye kapalı model (404 / 403) atlanır.
+// Takma adlar (…-latest) Google'ın güncel ücretsiz Flash / Flash-Lite modeline gider: Google eski modelleri kapatınca
+// (2.5 modelleri yeni projelere kapatıldı) kod değişmeden çalışmaya devam eder. Flash-Lite'ın ücretsiz sınırı daha geniştir.
+const DEFAULT_MODEL = 'gemini-flash-latest';
+const FALLBACK_MODELS = ['gemini-flash-lite-latest'];
 // Supabase bir çağrıya 150 sn tanır; son deneme bunun içinde bitsin.
 const BUDGET_MS = 120000;
 const sleep = ms => new Promise(ok => setTimeout(ok, ms));
@@ -98,8 +95,8 @@ const FAST_BUDGET_MS = 40000;
 // Arka planda çalışan okumalar (müşteri maili, WhatsApp, yapıştırılan mesaj, liste): kısa düşünme, bir deneme en çok 40 sn, toplam 80 sn.
 // Mail okuma betiği 90 sn sonra bıraktığı için sunucu bundan önce cevap (ya da net hata) vermelidir.
 const TEXT_OPT = { think: 'low', tryMs: Number(env('GEMINI_TRY_MS')) || 40000, budgetMs: 80000 };
-// Beyanname (PDF / resim) okuma: düşünme kapalı, önce kararlı gemini-2.5-flash; taranmış sayfalar için bir deneme en çok 45 sn.
-const DECL_OPT = { think: 'zero', stable: true, tryMs: Number(env('GEMINI_TRY_MS')) || 45000, budgetMs: 80000 };   // beyanname okuma
+// Beyanname (PDF / resim) okuma: düşünme kapalı; taranmış sayfalar için bir deneme en çok 45 sn.
+const DECL_OPT = { think: 'zero', tryMs: Number(env('GEMINI_TRY_MS')) || 45000, budgetMs: 80000 };   // beyanname okuma
 const TEXT_PROMPT = (today, weekday, image = false) => `${image ? `The input is an IMAGE (a screenshot or photo): a message or a printed / handwritten list that a customer sent. Read all the text in the image first, then treat that text exactly like the message described below. If the image is a vehicle registration certificate (ruhsat) or has no vehicle list or announcement at all, return an empty "items" list and say so in "problem".\n\n` : ''}You are reading ONE message that a trucking / forwarding customer sent by WhatsApp or e-mail to a customs
 warehouse. It usually announces trucks that will arrive (a tractor unit plus its semi-trailer, or a single vehicle) and sometimes
 postpones or cancels them. The message may be Turkish, English, Bulgarian, Romanian, Serbian, Hungarian, etc.
@@ -445,118 +442,17 @@ const cleanChat = today => (parsed, model) => {
   return { ...base, edits, queries, sorts, undo: parsed?.undo === true, deletes, nav, answer };
 };
 
-// ---- Claude (Anthropic) ----
-// Gemini şeması (OBJECT, STRING, nullable) Claude'un istediği JSON şemasına çevrilir.
-function jsonSchema(s) {
-  if (!s || typeof s !== 'object') return s;
-  if (Array.isArray(s)) return s.map(jsonSchema);
-  const out = {};
-  for (const [k, v] of Object.entries(s)) {
-    if (k === 'nullable') continue;
-    if (k === 'type') out.type = s.nullable ? [String(v).toLowerCase(), 'null'] : String(v).toLowerCase();
-    else if (k === 'properties') out.properties = Object.fromEntries(Object.entries(v).map(([n, x]) => [n, jsonSchema(x)]));
-    else if (k === 'items') out.items = jsonSchema(v);
-    else out[k] = v;
-  }
-  return out;
-}
-// Gemini biçimindeki parçalar (yazı, inlineData) Claude mesaj bloklarına çevrilir. Claude'un okuyamadığı dosya türü (HEIC) varsa null.
-function claudeContent(parts) {
-  const out = [];
-  for (const p of parts) {
-    if (p.text) { out.push({ type: 'text', text: p.text }); continue; }
-    const t = p.inlineData?.mimeType || '', data = p.inlineData?.data || '';
-    if (t === 'application/pdf') out.push({ type: 'document', source: { type: 'base64', media_type: t, data } });
-    else if (/^image\/(jpeg|png|webp|gif)$/.test(t)) out.push({ type: 'image', source: { type: 'base64', media_type: t, data } });
-    else return null;
-  }
-  return out;
-}
-const CLAUDE_FALLBACK = ['claude-sonnet-5-5', 'claude-haiku-5-5'];
-async function claude(model, content, schema, ms, temp = true) {
-  try {
-    return await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({
-        model, max_tokens: 8192, ...(temp ? { temperature: 0 } : {}),
-        // Sonuç tek bir araç çağrısı olarak istenir: cevap her zaman şemaya uygun JSON olur.
-        tools: [{ name: 'sonuc', description: 'Return the result. Always call this tool exactly once.', input_schema: jsonSchema(schema) }],
-        tool_choice: { type: 'tool', name: 'sonuc' },
-        messages: [{ role: 'user', content }]
-      }),
-      signal: AbortSignal.timeout(ms)
-    });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: { message: String(e?.name || e) } }), { status: 504 });
-  }
-}
-// Claude'a sorar. Sonuç: {res} (başarılı cevap ya da beklemekle düzelmeyecek hata) · {fail} (Gemini'ye geçilebilir hata)
-async function askClaude(parts, schema, clean, opt, start) {
-  const content = claudeContent(parts);
-  if (!content) return { fail: json(400, { error: 'Claude bu dosya türünü okuyamıyor', fatal: true }) };
-  const fast = !!opt.fast, tryMs = fast ? 25000 : Math.max(opt.tryMs || 60000, 45000);
-  const budget = (fast ? FAST_BUDGET_MS : opt.budgetMs || BUDGET_MS) * (env('GEMINI_API_KEY') ? 0.65 : 1);
-  const left = () => budget - (Date.now() - start);
-  const models = [...new Set([env(fast ? 'CLAUDE_CHAT_MODEL' : '') || env('CLAUDE_MODEL'), ...CLAUDE_FALLBACK].filter(Boolean))];
-  let last = null, wait = 0;
-  for (const model of models) {
-    let temp = true;
-    for (let again = 0; again < 2 && left() > 3000; again++) {
-      const t0 = Date.now(), res = await claude(model, content, schema, Math.min(tryMs, left()), temp);
-      if (res.ok) {
-        const out = await res.json().catch(() => null), use = out?.content?.find(b => b?.type === 'tool_use');
-        console.log(`ruhsat-oku: ${out?.model || model} ${Date.now() - t0} ms`);
-        if (use?.input && out?.stop_reason !== 'max_tokens') {
-          const r = clean(use.input, out?.model || model);
-          if (r) return { res: json(200, r) };
-        }
-        console.error('Claude cevabı anlaşılamadı', model, out?.stop_reason || '');
-        last = { status: 502, error: 'Claude cevabı anlaşılamadı' };
-        break;
-      }
-      const text = await res.text().catch(() => '');
-      console.error('Claude hatası', model, res.status, text.slice(0, 400));
-      last = { status: res.status, error: `Claude ${res.status}`, detail: text.slice(0, 400) };
-      if (res.status === 401 || res.status === 403) return { fail: json(502, { ...last, fatal: true, reason: 'Claude anahtarı (ANTHROPIC_API_KEY) geçersiz ya da yetkisiz' }) };
-      if (res.status === 400 && temp && /temperature/i.test(text)) { temp = false; again--; continue; } // model bu ayarı kabul etmiyor
-      if (res.status === 400 && /credit|billing|balance/i.test(text)) return { fail: json(502, { ...last, fatal: true, reason: 'Claude hesabında kredi yok (console.anthropic.com > Billing)' }) };
-      if (res.status === 404 || res.status === 400) break; // model yok ya da bu modelle olmadı: sıradaki model
-      if (res.status === 429) { wait = Math.max(wait, Number(res.headers.get('retry-after')) || 30); break; }
-      if (res.status === 504) break; // zaman aşımı: aynı modeli bir daha bekleme
-      if (!again && !fast) { await sleep(1500); continue; } // 500 / 529 (yoğun): bir kez daha, sonra sıradaki model
-      break;
-    }
-    if (left() <= 3000) break;
-  }
-  if (wait && last?.status === 429) return { fail: json(429, { ...last, retry_after: wait, reason: 'Claude kullanım sınırı doldu' }) };
-  return { fail: json(502, { ...(last || { error: 'Claude okuyamadı' }), reason: last?.status === 504 ? 'Claude zamanında cevap vermedi' : 'Claude okuyamadı' }) };
-}
-
-// Önce Claude (kuruluysa), olmazsa Gemini (kuruluysa). İkisi de ortak süre sınırını paylaşır.
-async function ask(parts, schema, clean, opt = {}) {
-  const start = Date.now();
-  if (env('ANTHROPIC_API_KEY')) {
-    const r = await askClaude(parts, schema, clean, opt, start);
-    if (r.res) return r.res;
-    if (!env('GEMINI_API_KEY')) return r.fail;
-    const budget = opt.fast ? FAST_BUDGET_MS : opt.budgetMs || BUDGET_MS;
-    if (budget - (Date.now() - start) < (opt.fast ? 6000 : 20000)) return r.fail; // Gemini'ye yetecek süre kalmadı
-  }
-  return askGemini(parts, schema, clean, opt, start);
-}
-
 // Gemini'ye sorar: istenen model olmazsa sırayla yedek modelleri dener (ayrıntı dosyanın başındaki açıklamada).
-// Seçenekler: fast = kısa sohbet komutu (düşünme kapalı, GEMINI_CHAT_MODEL / gemini-2.5-flash önce, kısa bekleme);
+// Seçenekler: fast = kısa sohbet komutu (düşünme kapalı, GEMINI_CHAT_MODEL varsa önce o, kısa bekleme);
 //   think = 'zero' | 'low' (düşünme ayarı; model reddederse sıradaki yönteme, olmazsa ayarsıza geçilir);
-//   stable = önce kararlı gemini-2.5-flash (GEMINI_MODEL elle seçilmediyse); tryMs / budgetMs = deneme ve toplam bekleme sınırı.
-async function askGemini(parts, schema, clean, opt = {}, start = Date.now()) {
+//   tryMs / budgetMs = deneme ve toplam bekleme sınırı.
+async function ask(parts, schema, clean, opt = {}) {
   const fast = !!opt.fast, set = fast ? 'zero' : opt.think || '', V = set ? THINK_SETS[set] : [null];
   const tryMs = fast ? FAST_TRY_MS : opt.tryMs || 60000, budget = fast ? FAST_BUDGET_MS : opt.budgetMs || BUDGET_MS, minLeft = fast ? 4000 : 15000;
-  const left = () => budget - (Date.now() - start);
-  // Hızlı yolda (ve stable istenince) önce hızlı ve kararlı model: "gemini-flash-latest" gibi takma adlar yeni / yoğun bir modele işaret edip yavaş kalabilir.
-  const first = fast ? env('GEMINI_CHAT_MODEL') || (env('GEMINI_MODEL') ? '' : 'gemini-2.5-flash') : opt.stable && !env('GEMINI_MODEL') ? 'gemini-2.5-flash' : '';
-  const all = [...new Set([first, env('GEMINI_MODEL') || 'gemini-flash-latest', ...FALLBACK_MODELS].filter(Boolean))];
+  const start = Date.now(), left = () => budget - (Date.now() - start);
+  // Hızlı yolda GEMINI_CHAT_MODEL tanımlıysa önce o denenir (örn. daha hızlı gemini-flash-lite-latest).
+  const first = fast ? env('GEMINI_CHAT_MODEL') : '';
+  const all = [...new Set([first, env('GEMINI_MODEL') || DEFAULT_MODEL, DEFAULT_MODEL, ...FALLBACK_MODELS].filter(Boolean))];
   const yavas = m => (yavasModel.get(m) || 0) > Date.now() - YAVAS_MS;
   const models = [...all.filter(m => !yavas(m)), ...all.filter(yavas)];
   const limits = [];
@@ -587,8 +483,9 @@ async function askGemini(parts, schema, clean, opt = {}, start = Date.now()) {
       if (res.status === 504 && /Timeout|Abort/i.test(text)) { busy = true; yavasModel.set(model, Date.now()); break; }
       if (res.status >= 500) { busy = true; if (!again && !fast) { await sleep(1500); continue; } break; } // hızlı yolda beklemeden sıradaki modele
       if (res.status === 404) break; // bu adla model yok
-      // 401 / 403 ya da geçersiz anahtar: beklemekle düzelmez
-      const anahtar = /API_KEY|API key/i.test(text) || res.status === 401 || res.status === 403;
+      // geçersiz anahtar: beklemekle düzelmez. 403 anahtardan değilse (model bu projeye kapalı) sıradaki modele geçilir.
+      const anahtar = /API_KEY|API key/i.test(text) || res.status === 401;
+      if (res.status === 403 && !anahtar) break;
       if (anahtar) return json(502, { ...last, fatal: true, reason: 'Gemini anahtarı (GEMINI_API_KEY) geçersiz ya da yetkisiz' });
       // 400: önce şemasız, olmazsa sıradaki modelle denenir (bir modelin şema ya da ayar sınırı yüzünden iş durmasın)
       if (!noSchema) { noSchema = true; again--; continue; }
@@ -611,7 +508,7 @@ async function askGemini(parts, schema, clean, opt = {}, start = Date.now()) {
 export async function handle(req) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json(405, { error: 'POST gerekli' });
-  if (!env('GEMINI_API_KEY') && !env('ANTHROPIC_API_KEY')) return json(501, { error: 'ANTHROPIC_API_KEY ya da GEMINI_API_KEY tanımlı değil' });
+  if (!env('GEMINI_API_KEY')) return json(501, { error: 'GEMINI_API_KEY tanımlı değil' });
   const who = await caller(req);
   if (who === 'suresi-doldu') return json(401, { error: 'Oturum süresi dolmuş' });
   if (who === 'hata') return json(503, { error: 'Yetki kontrol edilemedi', reason: 'Supabase şu an cevap vermedi' });

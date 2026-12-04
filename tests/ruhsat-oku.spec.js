@@ -11,7 +11,7 @@ const ENV = { SUPABASE_URL: 'https://proje.supabase.co', GEMINI_API_KEY: 'gemini
 const importFresh = new Function('u', 'return import(u)'); // derleyici dokunmasın diye
 const realConsoleError = console.error, realConsoleLog = console.log;
 
-async function setup({ env = {}, role = 'editor', gemini, claude } = {}) {
+async function setup({ env = {}, role = 'editor', gemini } = {}) {
   globalThis.Deno = { env: { get: k => ({ ...ENV, ...env })[k] } };
   const log = [];
   console.error = () => {};
@@ -23,7 +23,6 @@ async function setup({ env = {}, role = 'editor', gemini, claude } = {}) {
     if (url === ENV.SUPABASE_URL + '/rest/v1/rpc/current_app_role') return headers.Authorization === 'Bearer kullanici' ? json(role) : json({ message: 'JWT' }, 401);
     if (url.startsWith(ENV.SUPABASE_URL + '/auth/v1/admin/users')) return headers.Authorization === 'Bearer sb_secret_gercek' ? json({ users: [] }) : json({ msg: 'not admin' }, 403);
     if (url.startsWith('https://generativelanguage.googleapis.com/')) return gemini(url, JSON.parse(init.body), headers, init.signal);
-    if (url === 'https://api.anthropic.com/v1/messages') return claude(JSON.parse(init.body), headers);
     return json({ error: 'beklenmeyen istek ' + url }, 500);
   };
   const file = path.join(os.tmpdir(), `ruhsat-oku-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.mjs`);
@@ -99,7 +98,7 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const renamed = await setup({ env: { GEMINI_MODEL: 'gemini-eski' }, gemini: url => { urls.push(url); return url.includes('gemini-eski') ? new Response('{}', { status: 404 }) : answer({ vehicles: [] }); } });
     const res = await renamed.post();
     expect(res.status).toBe(200);
-    expect(urls.map(u => u.split('/models/')[1])).toEqual(['gemini-eski:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls.map(u => u.split('/models/')[1])).toEqual(['gemini-eski:generateContent', 'gemini-flash-latest:generateContent']);
   });
 
   test('dakikalık sınır dolunca yedek modelleri dener; hepsi doluysa Gemini’nin bekleme süresini iletir', async () => {
@@ -110,7 +109,7 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const urls = [];
     const one = await setup({ gemini: url => { urls.push(url.split('/models/')[1]); return url.includes('gemini-flash-latest') ? quota(31) : answer({ vehicles: [{ plate: 'PB1234AB', kind: 'tractor' }] }); } });
     expect((await one.post()).status).toBe(200);
-    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);
     // hepsi dolu: 429 ve en kısa bekleme süresi
     const all = await setup({ gemini: url => quota(url.includes('lite') ? 12.4 : 40) });
     const res = await all.post();
@@ -136,14 +135,14 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const res = await busy.post();
     expect(res.status).toBe(200);
     expect((await res.json()).vehicles[0].plate).toBe('34ABC123');
-    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-latest:generateContent', 'gemini-2.5-flash:generateContent']);
+    expect(urls).toEqual(['gemini-flash-latest:generateContent', 'gemini-flash-latest:generateContent', 'gemini-flash-lite-latest:generateContent']);
     // yedek modeller de yoğunsa (her biri iki kez denenir) hata kodu siteye iletilir
     const tried = [];
     const down = await setup({ gemini: url => { tried.push(url.split('/models/')[1]); return new Response('{"error":{"code":503}}', { status: 503 }); } });
     const bad = await down.post();
     expect(bad.status).toBe(502);
     expect((await bad.json()).error).toBe('Gemini 503');
-    expect(tried.map(u => u.split(':')[0])).toEqual(['gemini-flash-latest', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-flash-lite-latest']);
+    expect(tried.map(u => u.split(':')[0])).toEqual(['gemini-flash-latest', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-flash-lite-latest']);
   });
 
   test('tarayıcının ön kontrol isteğine (OPTIONS) izin verir; resim olmayan dosyayı reddeder', async () => {
@@ -354,20 +353,20 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     expect(seen).toEqual([{ thinkingBudget: 0 }, { thinkingLevel: 'minimal' }, null]);
   });
 
-  test('sohbet hızlı yolu: Google takılırsa 60 saniye beklenmez, yavaş model zaman aşımıyla bırakılıp sıradaki modelle cevap alınır; sıra gemini-2.5-flash ile başlar', async () => {
+  test('sohbet hızlı yolu: Google takılırsa 60 saniye beklenmez, yavaş model zaman aşımıyla bırakılıp sıradaki modelle cevap alınır; kapatılan 2.5 modelleri denenmez', async () => {
     const tried = [];
     const hang = signal => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('zaman aşımı', 'TimeoutError'))));
     const { post } = await setup({ env: { GEMINI_FAST_MS: '60' }, gemini: (url, body, headers, signal) => {
       const model = /models\/([^:]+):/.exec(url)[1];
       tried.push(model);
-      if (model === 'gemini-2.5-flash') return hang(signal);                       // ilk model cevap vermiyor
+      if (model === 'gemini-flash-latest') return hang(signal);                    // ilk model cevap vermiyor
       return answer({ items: [], customer: '', problem: '', edits: [], queries: [{ kind: 'count', status: 'onsite' }] });
     } });
     const t0 = Date.now();
     const res = await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'tesiste kaç araç var', today: '2026-10-22', chat: true }));
     expect(res.status).toBe(200);
     expect((await res.json()).queries).toEqual([{ kind: 'count', status: 'onsite', customer: '', plate: '', date: '', week: false }]);
-    expect(tried).toEqual(['gemini-2.5-flash', 'gemini-flash-latest']);            // takılan modelden hemen sonrakine geçildi (aynı model tekrarlanmadı)
+    expect(tried).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']);    // takılan modelden hemen sonrakine geçildi (aynı model tekrarlanmadı)
     expect(Date.now() - t0).toBeLessThan(4000);
     // elle seçilmiş GEMINI_MODEL varsa hızlı yolda de önce o denenir; müşteri mesajı yolu hiç değişmez
     const seen = [];
@@ -447,19 +446,19 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     const t0 = Date.now();
     let res = await text();
     expect(res.status).toBe(200);
-    expect(tried.map(x => x.model)).toEqual(['gemini-flash-latest', 'gemini-2.5-flash']);        // takılan model tekrarlanmadan sıradakine geçildi
+    expect(tried.map(x => x.model)).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']); // takılan model tekrarlanmadan sıradakine geçildi
     expect(tried[0].think).toEqual({ thinkingBudget: 1024 });                                    // mesaj okuma: kısa düşünme
     expect(Date.now() - t0).toBeLessThan(3000);
     // takılan model 10 dakika sona alınır: sonraki istek doğrudan çalışan modelle başlar
     tried.length = 0;
     res = await text();
     expect(res.status).toBe(200);
-    expect(tried.map(x => x.model)).toEqual(['gemini-2.5-flash']);
-    // beyanname: düşünme kapalı, önce kararlı model (GEMINI_MODEL elle seçilmediyse)
+    expect(tried.map(x => x.model)).toEqual(['gemini-flash-lite-latest']);
+    // beyanname: düşünme kapalı; takılan model hâlâ sonda
     tried.length = 0;
     res = await post({ 'Content-Type': 'application/pdf', 'x-pcs-mode': 'beyanname' }, new Uint8Array([0x25, 0x50, 0x44, 0x46, 1, 2, 3]));
     expect(res.status).toBe(200);
-    expect(tried).toEqual([{ model: 'gemini-2.5-flash', think: { thinkingBudget: 0 }, decl: true }]);
+    expect(tried).toEqual([{ model: 'gemini-flash-lite-latest', think: { thinkingBudget: 0 }, decl: true }]);
     // hiçbir model cevap vermezse sunucu toplam sınırı aşmadan hata döner (mail betiği 90 sn sonra bırakır)
     const hepsi = await setup({ env: { GEMINI_TRY_MS: '40' }, gemini: (url, body, headers, signal) => hang(signal) });
     const t1 = Date.now();
@@ -494,114 +493,18 @@ test.describe('Ruhsat okuma: sunucu anahtarıyla çağrı', () => {
   });
 });
 
-// ---- Claude (Anthropic) ----
-const toolAnswer = (input, model = 'claude-test') => new Response(JSON.stringify({
-  model, stop_reason: 'tool_use', content: [{ type: 'tool_use', name: 'sonuc', input }]
-}), { status: 200, headers: { 'Content-Type': 'application/json' } });
-const claudeErr = (status, msg = 'hata', headers = {}) => new Response(JSON.stringify({ type: 'error', error: { message: msg } }), { status, headers });
 
-test.describe('Ruhsat okuma sunucu fonksiyonu (Claude)', () => {
+test.describe('Ruhsat okuma: sohbetin tam yetkileri ve güncel modeller', () => {
   test.afterEach(() => { console.error = realConsoleError; console.log = realConsoleLog; });
 
-  test('yalnızca Claude kuruluysa ruhsat fotoğrafı Claude’a gider: araç çağrısıyla şemalı cevap, anahtar başlıkta, sonuç aynı biçimde', async () => {
-    let sent;
-    const { post } = await setup({
-      env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'claude-anahtari' },
-      gemini: () => { throw new Error('Gemini çağrılmamalıydı'); },
-      claude: (body, headers) => { sent = { body, headers }; return toolAnswer({ vehicles: [{ plate: 'CB-1234-AB', kind: 'tractor', empty_weight_kg: 7900, country: 'bg' }, { plate: 'CB 5678 EH', kind: 'trailer', empty_weight_kg: null }], problem: '' }); }
-    });
-    const res = await post();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({
-      vehicles: [
-        { plate: 'CB1234AB', kind: 'tractor', empty_weight_kg: 7900, country: 'BG' },
-        { plate: 'CB5678EH', kind: 'trailer', empty_weight_kg: null, country: '' }
-      ], problem: '', model: 'claude-test'
-    });
-    expect(sent.headers['x-api-key']).toBe('claude-anahtari');
-    expect(sent.headers['anthropic-version']).toBe('2023-06-01');
-    expect(sent.body.model).toBe('claude-sonnet-5-5');
-    expect(sent.body.tool_choice).toEqual({ type: 'tool', name: 'sonuc' });
-    const sch = sent.body.tools[0].input_schema;
-    // Gemini şeması JSON şemasına çevrilir: küçük harfli türler, nullable -> ["integer","null"]
-    expect(sch.type).toBe('object');
-    expect(sch.properties.vehicles.items.properties.empty_weight_kg.type).toEqual(['integer', 'null']);
-    expect(sch.properties.vehicles.items.properties.kind).toEqual({ type: 'string', enum: ['tractor', 'trailer', 'other'] });
-    const [img, txt] = sent.body.messages[0].content;
-    expect(img).toEqual({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: Buffer.from([0xff, 0xd8, 0xff, 1, 2, 3]).toString('base64') } });
-    expect(txt.text).toContain('KATAR');
-  });
-
-  test('ikisi de kuruluysa önce Claude; Claude yoğun / anahtarı geçersizse aynı istek Gemini’ye gider', async () => {
-    const calls = [];
-    const busy = await setup({
-      env: { ANTHROPIC_API_KEY: 'claude-anahtari' },
-      claude: body => { calls.push('claude:' + body.model); return claudeErr(529, 'Overloaded'); },
-      gemini: () => { calls.push('gemini'); return answer({ vehicles: [{ plate: '34ABC123', kind: 'tractor', empty_weight_kg: 8000 }] }); }
-    });
-    const res = await busy.post();
-    expect(res.status).toBe(200);
-    expect((await res.json()).model).toBe('gemini-test');
-    expect(calls[0]).toBe('claude:claude-sonnet-5-5');
-    expect(calls).toContain('claude:claude-haiku-5-5');
-    expect(calls[calls.length - 1]).toBe('gemini');
-
-    const bad = await setup({ env: { ANTHROPIC_API_KEY: 'yanlis' }, claude: () => claudeErr(401, 'invalid x-api-key'), gemini: () => answer({ vehicles: [] }) });
-    expect((await bad.post()).status).toBe(200);
-  });
-
-  test('yalnızca Claude kuruluysa: geçersiz anahtar ve kredisiz hesap beklemeden açık nedenle döner; sınır dolunca 429 ve bekleme süresi', async () => {
-    const env = { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'claude-anahtari' }, gemini = () => { throw new Error('Gemini yok'); };
-    const bad = await (await setup({ env, gemini, claude: () => claudeErr(401, 'invalid x-api-key') })).post();
-    expect(bad.status).toBe(502);
-    expect(await bad.json()).toMatchObject({ fatal: true, reason: expect.stringContaining('ANTHROPIC_API_KEY') });
-    const credit = await (await setup({ env, gemini, claude: () => claudeErr(400, 'Your credit balance is too low') })).post();
-    expect(await credit.json()).toMatchObject({ fatal: true, reason: expect.stringContaining('kredi') });
-    const limit = await (await setup({ env, gemini, claude: () => claudeErr(429, 'rate_limit', { 'retry-after': '12' }) })).post();
-    expect(limit.status).toBe(429);
-    expect((await limit.json()).retry_after).toBe(12);
-  });
-
-  test('model temperature ayarını reddederse ayarsız denenir; model adı yoksa yedek modele geçilir; CLAUDE_MODEL önce denenir', async () => {
-    const seen = [];
-    const { post } = await setup({
-      env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k', CLAUDE_MODEL: 'claude-eski' },
-      claude: body => {
-        seen.push(`${body.model}:${'temperature' in body}`);
-        if (body.model === 'claude-eski') return claudeErr(404, 'model not found');
-        if ('temperature' in body) return claudeErr(400, 'temperature is not supported for this model');
-        return toolAnswer({ vehicles: [] }, body.model);
-      }
-    });
-    const res = await post();
-    expect(res.status).toBe(200);
-    expect(seen).toEqual(['claude-eski:true', 'claude-sonnet-5-5:true', 'claude-sonnet-5-5:false']);
-  });
-
-  test('beyanname PDF’i belge olarak gider; HEIC fotoğrafı Claude okuyamaz: yalnızca Claude varsa açık hata, Gemini de varsa Gemini okur', async () => {
-    let sent;
-    const pdf = await setup({ env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k' }, claude: body => { sent = body; return toolAnswer({ declaration: true, number: '26341300EX00874692', facility_code: 'Z34089', exporter: 'X A.Ş.', exporter_short: 'X', plates: ['34ABC123'] }); } });
-    const r = await pdf.post({ 'Content-Type': 'application/pdf', 'x-pcs-mode': 'beyanname' }, new Uint8Array([37, 80, 68, 70]));
-    expect(r.status).toBe(200);
-    expect((await r.json()).facility_code).toBe('Z34089');
-    expect(sent.messages[0].content[0]).toMatchObject({ type: 'document', source: { media_type: 'application/pdf' } });
-
-    const claude = () => { throw new Error('Claude HEIC için çağrılmamalı'); };
-    const only = await (await setup({ env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k' }, claude })).post({ 'Content-Type': 'image/heic' });
-    expect(only.status).toBe(400);
-    expect((await only.json()).fatal).toBe(true);
-    const both = await (await setup({ env: { ANTHROPIC_API_KEY: 'k' }, claude, gemini: () => answer({ vehicles: [] }) })).post({ 'Content-Type': 'image/heic' });
-    expect(both.status).toBe(200);
-  });
-
-  test('sohbet: silme, sayfa açma ve serbest cevap sadeleştirilir; müşteri mesajı modu bunları hiç döndürmez; kesik cevap kabul edilmez', async () => {
+  test('sohbet: silme, sayfa açma ve serbest cevap sadeleştirilir; şemada yer alır; müşteri mesajı modu bunları hiç döndürmez', async () => {
     const out = {
       items: [], edits: [], queries: [], sorts: [], undo: false,
       deletes: [{ plate: 'cb-1234 ab' }, { position: 3 }, { position: 9999 }, { selected: true }, { customer: 'BULTRANS', date: '2026-10-22' }, { plate: 'X' }],
       nav: 'reports', answer: '  Bugün   BULTRANS’ın 3 aracı var.\n\n\n\nBeyanname: 123  '
     };
     let schema;
-    const { post } = await setup({ env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k' }, claude: body => { schema = body.tools[0].input_schema; return toolAnswer(out); } });
+    const { post } = await setup({ gemini: (url, body) => { schema = body.generationConfig.responseSchema; return answer(out); } });
     const chat = await (await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB kaydını sil', today: '2026-10-22', chat: true }))).json();
     expect(chat.deletes).toEqual([
       { plate: 'CB1234AB', position: 0, selected: false, customer: '', date: '' },
@@ -611,18 +514,30 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Claude)', () => {
     ]);
     expect(chat.nav).toBe('reports');
     expect(chat.answer).toBe('Bugün BULTRANS’ın 3 aracı var.\n\nBeyanname: 123');
-    expect(schema.properties.deletes.type).toBe('array');
+    expect(schema.properties.deletes.type).toBe('ARRAY');
     expect(schema.properties.nav.enum).toContain('settings');
     const msg = await (await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB kaydını sil', today: '2026-10-22' }))).json();
     expect(msg.deletes).toBeUndefined();
     expect(msg.answer).toBeUndefined();
-    // geçersiz sayfa adı atılır
-    const odd = await setup({ env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k' }, claude: () => toolAnswer({ items: [], nav: 'admin' }) });
+    const odd = await setup({ gemini: () => answer({ items: [], nav: 'admin' }) });
     expect((await (await odd.post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'yönetici sayfası', chat: true }))).json()).nav).toBe('');
-    // max_tokens ile kesilen cevap yarım JSON olabilir: kabul edilmez, sıradaki modele geçilir
-    const models = [];
-    const cut = await setup({ env: { GEMINI_API_KEY: '', ANTHROPIC_API_KEY: 'k' }, claude: body => { models.push(body.model); return new Response(JSON.stringify({ model: body.model, stop_reason: body.model === 'claude-sonnet-5-5' ? 'max_tokens' : 'tool_use', content: [{ type: 'tool_use', input: { items: [] } }] }), { status: 200 }); } });
-    expect((await cut.post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'uzun liste', chat: true }))).status).toBe(200);
-    expect(models).toEqual(['claude-sonnet-5-5', 'claude-haiku-5-5']);
+  });
+
+  test('kapatılan 2.5 modelleri hiç denenmez; model bu projeye kapalıysa (403, anahtar sorunu değil) Flash-Lite ile okunur', async () => {
+    const urls = [];
+    const { post } = await setup({ gemini: url => {
+      urls.push(url.split('/models/')[1].split(':')[0]);
+      return url.includes('gemini-flash-latest') ? new Response('{"error":{"code":403,"status":"PERMISSION_DENIED","message":"This model is not available for this project"}}', { status: 403 }) : answer({ vehicles: [] });
+    } });
+    for (const req of [
+      () => post(),
+      () => post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB tesiste', chat: true })),
+      () => post({ 'Content-Type': 'application/pdf', 'x-pcs-mode': 'beyanname' }, new Uint8Array([37, 80, 68, 70]))
+    ]) { urls.length = 0; expect((await req()).status).toBe(200); expect(urls).toEqual(['gemini-flash-latest', 'gemini-flash-lite-latest']); }
+    // anahtar hatası 403 ise yine beklemeden durulur
+    const bad = await setup({ gemini: () => new Response('{"error":{"code":403,"message":"API key not valid"}}', { status: 403 }) });
+    const r = await bad.post();
+    expect(r.status).toBe(502);
+    expect((await r.json()).fatal).toBe(true);
   });
 });

@@ -1913,7 +1913,7 @@ async function wmReadPaste(b){if(!canEdit()||wmsg.reading)return;const ta=docume
  if(text.length<6){toast('Önce müşterinin mesajını yapıştırın.',true);return;}
  wmsg.reading=true;const label=b.innerHTML;b.disabled=true;b.textContent='Okunuyor…';
  try{const r=await wmAi(text,t=>{b.textContent=t;});
-  if(r.none){toast('Yapay zekâ kurulu değil (kurulum: supabase/CLAUDE-AI.md).',true);return;}
+  if(r.none){toast('Yapay zekâ kurulu değil (kurulum: supabase/GEMINI.md).',true);return;}
   if(r.err){toast('Mesaj okunamadı: '+r.err,true);return;}
   const d=r.data;if(!d.items.length){toast('Mesajda araç bulunamadı'+(d.problem?': '+String(d.problem).replace(/[.\s]+$/,''):'.'),true);return;}
   wmsg.local.push({id:'lokal-'+(++wmsg.seq),local:true,from_number:'',sender_name:'',body:text,status:'bekliyor',applied:{},created_at:new Date().toISOString(),ai:{items:d.items,customer:d.customer||'',problem:d.problem||'',model:d.model||''}});
@@ -2074,7 +2074,7 @@ async function chatSendImage(file){const inp=document.getElementById('chat-input
  chat.msgs.push({who:'me',img:url,text:'Fotoğraf'});const typing={who:'ai',typing:true,phase:'Fotoğraf okunuyor'};chat.msgs.push(typing);chatRender();
  const out=m=>{const k=chat.msgs.indexOf(typing);if(k>=0)chat.msgs.splice(k,1);chat.msgs.push(m);};
  try{const r=await ruhsatAi(file,t=>{typing.phase=t;chatRender();});
-  if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/CLAUDE-AI.md).'});
+  if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/GEMINI.md).'});
   else if(r.err)out({who:'ai',error:true,text:'Okuyamadım: '+r.err+'. Biraz sonra tekrar deneyin.'});
   else if(ruhsatFromAi(r.data)){
    if(ruhsatAdd([file],r.data))out({who:'ai',text:'Bu bir ruhsat fotoğrafı. “Ruhsattan ekle” penceresinde açtım; orada kontrol edip ekleyin.'});
@@ -2209,7 +2209,7 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
  try{const loc=chatLocal(text)||chatSortCmd(text)||chatUndoCmd(text),sug=loc?null:chatSuggest(text);
   if(sug){out({who:'ai',html:`<p>“${esc(sug.bad)}” plakasını panoda bulamadım. Şunu mu demek istediniz?</p><div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(sug.fixed)}">${esc(sug.fixed)}</button></div>`});return;}
   const r=loc?{data:loc}:await wmAi(text,t=>{typing.auto=false;typing.phase=t;chatRender();},true);
-  if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/CLAUDE-AI.md).'});
+  if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/GEMINI.md).'});
   else if(r.err){
    /* yapay zekâya ulaşılamadıysa metindeki plaka + durum sözcüğünden yerelde anlaşılan bir cümle önerilir */
    const lo=chatLocal(text,true),det=r.detail?`<details class="chat-det"><summary>Teknik ayrıntı</summary><code>${esc(r.detail)}</code></details>`:'';
