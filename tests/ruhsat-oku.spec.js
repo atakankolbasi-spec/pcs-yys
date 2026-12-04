@@ -343,7 +343,7 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     await chat('yarın şu araçlar gelecek: ' + 'PB 7831 KT - PB 7569 EB (90 EURO) 1.GALATA PETROL OTOMOTİV 2.PLASTEK PLASTİK '.repeat(8));
     await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'yarın 34 ABC 123 gelecek', today: '2026-10-22' }));
     await post({ 'Content-Type': 'image/png' });
-    expect(seen.map(x => x.think)).toEqual([{ thinkingBudget: 1024 }, { thinkingBudget: 1024 }, undefined]);   // uzun sohbet ve müşteri mesajı kısa düşünür (kapalı değil); ruhsat fotoğrafı ayarsız
+    expect(seen.map(x => x.think)).toEqual([{ thinkingBudget: 1024 }, { thinkingBudget: 1024 }, { thinkingBudget: 1024 }]);   // uzun sohbet, müşteri mesajı ve ruhsat fotoğrafı kısa düşünür (kapalı değil, uzun da değil: fotoğraf okuma yavaş kalmasın)
     expect(seen.map(x => x.model)).toEqual(['gemini-flash-latest', 'gemini-flash-latest', 'gemini-flash-latest']);   // GEMINI_CHAT_MODEL yalnızca kısa sohbet komutlarında kullanılır
     // hiçbir düşünme ayarı kabul edilmezse ayarsız istek gider (hata yerine cevap alınır)
     seen.length = 0;
@@ -374,6 +374,30 @@ test.describe('Ruhsat okuma sunucu fonksiyonu (Gemini)', () => {
     await b.post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'tesiste kaç araç var', today: '2026-10-22', chat: true }));
     await b.post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'yarın 34 ABC 123 gelecek', today: '2026-10-22' }));
     expect(seen).toEqual(['gemini-ozel', 'gemini-ozel']);
+  });
+
+  test('Google nedenini söylemeyen genel 400 verirse (Request contains an invalid argument) düşünme ayarı ve şema sırayla elenir; çalışan yöntem hatırlanır', async () => {
+    const generic = () => new Response(JSON.stringify({ error: { code: 400, message: 'Request contains an invalid argument.', status: 'INVALID_ARGUMENT' } }), { status: 400 });
+    const chat = post => post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB tesiste', today: '2026-10-22', chat: true }));
+    const ok = () => answer({ items: [], customer: '', problem: '', edits: [] });
+    // 1) "thinkingBudget: 0" reddediliyor (mesajda düşünme sözü yok): thinkingLevel denenir ve hatırlanır
+    let seen = [];
+    const a = await setup({ gemini: (url, body) => { const t = body.generationConfig.thinkingConfig; seen.push(t || null); return t && 'thinkingBudget' in t ? generic() : ok(); } });
+    expect((await chat(a.post)).status).toBe(200);
+    expect(seen).toEqual([{ thinkingBudget: 0 }, { thinkingBudget: 0 }, { thinkingLevel: 'minimal' }]);   // şemalı, şemasız, sonra yeni düşünme ayarı
+    seen = [];
+    expect((await chat(a.post)).status).toBe(200);
+    expect(seen).toEqual([{ thinkingLevel: 'minimal' }]);                                                  // hatırlandı: doğrudan çalışan yöntem
+    // 2) şema reddediliyor ama düşünme ayarı kabul: şemasız istek aynı düşünme ayarıyla gider ve hatırlanır
+    seen = [];
+    const schemas = [];
+    const b = await setup({ gemini: (url, body) => { seen.push(body.generationConfig.thinkingConfig || null); schemas.push(!!body.generationConfig.responseSchema); return body.generationConfig.responseSchema ? generic() : ok(); } });
+    expect((await chat(b.post)).status).toBe(200);
+    expect(seen).toEqual([{ thinkingBudget: 0 }, { thinkingBudget: 0 }]);
+    expect(schemas).toEqual([true, false]);
+    schemas.length = 0;
+    expect((await chat(b.post)).status).toBe(200);
+    expect(schemas).toEqual([false]);
   });
 
   test('sohbet: panonun özeti isteme eklenir; şema yüzünden 400 gelirse şemasız denenir, hiçbir model kabul etmezse ayrıntıyla hata döner', async () => {
@@ -516,6 +540,7 @@ test.describe('Ruhsat okuma: sohbetin tam yetkileri ve güncel modeller', () => 
     expect(chat.answer).toBe('Bugün BULTRANS’ın 3 aracı var.\n\nBeyanname: 123');
     expect(schema.properties.deletes.type).toBe('ARRAY');
     expect(schema.properties.nav.enum).toContain('settings');
+    expect(schema.properties.nav.enum).not.toContain('');   // boş değer Gemini şemasında geçersiz ("Request contains an invalid argument")
     const msg = await (await post({ 'Content-Type': 'application/json' }, JSON.stringify({ text: 'CB 1234 AB kaydını sil', today: '2026-10-22' }))).json();
     expect(msg.deletes).toBeUndefined();
     expect(msg.answer).toBeUndefined();

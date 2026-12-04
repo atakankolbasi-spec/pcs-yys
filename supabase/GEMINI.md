@@ -134,3 +134,10 @@ Sağ alttaki sohbet kutusu panoda her şeyi yapabilir (yalnızca giriş yapmış
   seçili günün araçları ayrıntılarıyla (saat, beyanname, nakliyeci, ruhsat, not), seçili araç ve haftanın diğer günleri gönderilir.
 - **Sıralama, sayfa açma, geri alma:** "sıralamayı biten, tesiste, T1 olarak düzenle", "raporları aç", "geri al".
 - Toplu değişiklik ve silme önce onay ister. Müşterilerden gelen WhatsApp / mail mesajları bu yetkilere sahip değildir.
+
+## "Request contains an invalid argument" (400) ve yavaş ruhsat okuma
+- Google bu 400 mesajıyla nedenini söylemez: şema ya da düşünme ayarı reddedilmiş olabilir. Sunucu artık sırayla dener
+  (şemalı → şemasız, düşünme kapalı → `thinkingLevel` → ayarsız) ve çalışan yöntemi hatırlar; hepsi reddedilirse sıradaki modele geçer.
+  Sohbet şemasındaki `nav` alanından boş değer (`""`) çıkarıldı; Gemini şemada boş enum değerini geçersiz sayar.
+- Ruhsat fotoğrafı artık kısa düşünmeyle okunur (varsayılan uzun düşünme her fotoğrafı onlarca saniye geciktiriyordu).
+  Hâlâ yavaşsa Edge Functions → ruhsat-oku → **Logs** sayfasında `ruhsat-oku: <model> <süre> ms` satırına bakın.
