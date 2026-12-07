@@ -871,6 +871,34 @@ test('plaka yazılınca beyanname boş kalır: formda ve hızlı eklemede kayıt
   expect(problems).toEqual([]);
 });
 
+test('sohbet: "Excel hazırla" isteği yapay zekâya gitmeden aylık raporu indirir; ay yoksa sorar; kayıtsız ay uyarılır', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const problems = await openApp(page, { aiText: [] });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const last = page.locator('#chat-panel .chat-msg.ai').last();
+  const say = async t => { await page.locator('#chat-input').fill(t); await page.locator('#chat-input').press('Enter'); };
+  await page.locator('#chat-fab').click();
+  // 1) ay yazılı: aylık rapor (Eylül 2026) iner; yapay zekâya hiç soru gitmez
+  const [dl] = await Promise.all([page.waitForEvent('download'), say('Eylül ayındaki müşterilerin hepsinin işlem süreleri hakkında detaylı bir excell hazırla')]);
+  expect(dl.suggestedFilename()).toBe('PCS_2026_09_AY.xlsx');
+  await expect(last).toContainText('Eylül 2026 aylık raporunu Excel olarak indirdim: 7 araç');
+  // 2) ay yok: hangi ay sorulur, düğmeye basınca iner
+  await say('excel hazırla');
+  await expect(last).toContainText('Hangi ay için Excel hazırlayayım?');
+  const [dl2] = await Promise.all([page.waitForEvent('download'), last.locator('.chat-chip', { hasText: 'Eylül 2026' }).click()]);
+  expect(dl2.suggestedFilename()).toBe('PCS_2026_09_AY.xlsx');
+  // 3) kayıtsız ay: dosya hazırlanmaz
+  await say('Ocak için excel');
+  await expect(last).toContainText('Ocak 2026 için kayıtlı araç yok');
+  // 4) ücret geçerse müşteri raporu
+  const [dl3] = await Promise.all([page.waitForEvent('download'), say('Eylül ücret excel')]);
+  expect(dl3.suggestedFilename()).toBe('PCS_2026-09_MUSTERI_RAPORU.xlsx');
+  const asked = await page.evaluate(() => (window.__calls || []).filter(c => c.fn === 'ruhsat-oku').length);
+  expect(asked).toBe(0);
+  expect(problems).toEqual([]);
+});
+
 test('durum düğmeleri canlı: işaretliyken parlak geçişli renk ve ışık, güncel aşamada nabız halkası', async ({ page }) => {
   const problems = await openApp(page);
   await expect(page.locator('#app')).toContainText('34 ABC 123');
