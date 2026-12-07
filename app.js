@@ -177,7 +177,7 @@ function custReportCard(){const cur=TODAY.slice(0,7),counts={};for(const v of st
  ${feeCol?'':`<div class="rs-note warn">Ücret alanı henüz kurulu değil: araç kaydında “Ücret” kutusu çıkması için <b>supabase/ucret-kurulumu.sql</b> dosyasını Supabase SQL Editor’de bir kez çalıştırın. O zamana kadar rapor yalnızca notun başındaki tutarları (örn. “90 EURO”) sayar.</div>`}
  <div class="table-scroll"><table class="report-table cust-table"><thead><tr><th>Müşteri</th><th>Araç</th><th>Ücretli</th><th>Ücretsiz</th><th>Toplam ücret</th></tr></thead><tbody>${d.list.length?d.list.map(g=>`<tr><td><button type="button" class="plate-button rep-cust" style="--bc:${custColor(g.name)}" data-action="customer-profile" data-name="${esc(g.name)}">${esc(g.name||'MÜŞTERİSİZ')}</button></td><td>${g.count}</td><td>${g.paid}</td><td>${g.count-g.paid}</td><td class="fee">${esc(feeTotals(g.tot,d.curs))}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">Bu ayda araç kaydı yok.</td></tr>'}</tbody><tfoot><tr><td>TOPLAM</td><td>${d.all.count}</td><td>${d.all.paid}</td><td>${free}</td><td class="fee">${esc(feeTotals(d.all.tot,d.curs))}</td></tr></tfoot></table></div>
  ${free&&d.all.count?`<p class="help-note">${free} araçta ücret yazılmamış. Araç satırına tıklayıp “Ücret” kutusunu doldurabilirsiniz.</p>`:''}${legacy?`<p class="help-note">${legacy} araçta ücret, notun başındaki tutardan okundu (örn. “90 EURO”).</p>`:''}</section>`;}
-function exportCustomers(){try{if(!window.PCSXLSX)throw new Error('Excel bileşeni yüklenemedi.');const month=document.getElementById('cr-month')?.value||ui.crMonth||TODAY.slice(0,7),d=custMonthData(month);
+function exportCustomers(monthArg){try{if(!window.PCSXLSX)throw new Error('Excel bileşeni yüklenemedi.');const month=monthArg||document.getElementById('cr-month')?.value||ui.crMonth||TODAY.slice(0,7),d=custMonthData(month);
  const details=d.rows.slice().sort((a,b)=>(a.customer||'~').localeCompare(b.customer||'~','tr')||a.date.localeCompare(b.date)||a.plate.localeCompare(b.plate)).map(v=>{const f=feeOf(v);return {customer:v.customer||'',date:v.date,plate:v.plate,declaration:v.declaration||'',amount:f?f.amount:null,cur:f?f.cur:'',note:v.note||''};});
  const out=PCSXLSX.makeWorkbook({month,monthLabel:`${MONTHS_TR[+month.slice(5)-1]} ${month.slice(0,4)}`,list:d.list,all:d.all,curs:d.curs,details,demo:ui.demo},'customers');downloadBlob(out.blob,out.name);toast('Müşteri raporu indirildi.');}
  catch(e){toast('Excel aktarımı tamamlanamadı: '+e.message,true);}}
@@ -224,7 +224,7 @@ function monthExportCard(){const cur=TODAY.slice(0,7),counts={};for(const v of s
  const list=[...new Set([cur,...Object.keys(counts)])].sort().reverse();
  return `<div class="card" style="padding:15px;margin-top:13px"><h3>Aylık rapor</h3><p class="help-note" style="margin:7px 0 13px">Seçilen ayın bütün araçları: tesis giriş, işlem bitti, tesis çıkış ve kalma süresiyle.</p><div class="actions"><select id="export-month" aria-label="Aktarılacak ay">${list.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${MONTHS_TR[+m.slice(5)-1]} ${m.slice(0,4)} · ${counts[m]||0} araç</option>`).join('')}</select>${button('export-month','Ayı aktar','download')}</div></div>`;}
 function openExport(){openModal(`${modalHeader('Excel\u2019e aktar','Excel dosyalar\u0131 rapor kopyas\u0131d\u0131r. Eksiksiz geri y\u00fckleme i\u00e7in JSON yede\u011fi kullan\u0131n.')}<div class="modal-body"><div class="card" style="padding:15px;margin-bottom:13px"><h3>${ui.week}. hafta \u00b7 ${ui.year}</h3><p class="help-note" style="margin:7px 0 13px">${fmt(weekStart())} \u2013 ${fmt(dates()[5])}. Haftan\u0131n ara\u00e7lar\u0131; durumlar, tesis giri\u015f, i\u015flem bitti, tesis \u00e7\u0131k\u0131\u015f ve kalma s\u00fcresiyle.</p>${button('export-week','Haftay\u0131 Excel\u2019e aktar','download','primary')}</div><div class="card" style="padding:15px"><h3>Tek g\u00fcn\u00fcn raporu</h3><div class="actions" style="margin-top:12px"><select id="export-day" aria-label="Aktar\u0131lacak g\u00fcn">${dates().map((d,i)=>`<option value="${d}" ${d===defaultDate()?'selected':''}>${DAYS[i]} \u00b7 ${fmt(d)}</option>`).join('')}</select>${button('export-day','G\u00fcn\u00fc aktar','download')}</div></div>${monthExportCard()}</div><div class="modal-footer">${button('export-reg','Plaka kay\u0131tlar\u0131n\u0131 aktar','registry')}${button('close-modal','Kapat')}</div>`);}
-async function exportExcel(mode){try{if(!window.PCSXLSX)throw new Error('Excel bile\u015feni y\u00fcklenemedi.');const selected=mode==='day'?(document.getElementById('export-day')?.value||defaultDate()):null,month=mode==='month'?(document.getElementById('export-month')?.value||TODAY.slice(0,7)):'';const data={state:structuredClone(state),year:ui.year,week:ui.week,monday:weekStart(),selectedDate:selected,month,weekOf:d=>weekInfo(d).week,demo:ui.demo,customerPriority:custPriorityList};const out=PCSXLSX.makeWorkbook(data,mode);downloadBlob(out.blob,out.name);closeModal();toast('Excel dosyas\u0131 haz\u0131rland\u0131 ve indirildi.');}catch(e){toast('Excel aktar\u0131m\u0131 tamamlanamad\u0131: '+e.message,true);}}
+async function exportExcel(mode,opt={}){try{if(!window.PCSXLSX)throw new Error('Excel bile\u015feni y\u00fcklenemedi.');const selected=mode==='day'?(document.getElementById('export-day')?.value||defaultDate()):null,month=mode==='month'?(opt.month||document.getElementById('export-month')?.value||TODAY.slice(0,7)):'';const data={state:structuredClone(state),year:ui.year,week:ui.week,monday:weekStart(),selectedDate:selected,month,weekOf:d=>weekInfo(d).week,demo:ui.demo,customerPriority:custPriorityList};const out=PCSXLSX.makeWorkbook(data,mode);downloadBlob(out.blob,out.name);closeModal();toast('Excel dosyas\u0131 haz\u0131rland\u0131 ve indirildi.');}catch(e){toast('Excel aktar\u0131m\u0131 tamamlanamad\u0131: '+e.message,true);}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
  if(a==='bulk-clear'){selectedIds.clear();render();return;}
  if(a==='bulk-onsite'||a==='bulk-t1'||a==='bulk-done'){
@@ -2201,6 +2201,28 @@ function chatSuggest(raw){const text=String(raw||'').trim();if(text.length>90||c
   const fixed=[...words.slice(0,i),fmtCompactPlate(hits[0]),...words.slice(i+n)].join(' ');
   if(chatLocal(fixed))return {bad:words.slice(i,i+n).join(' '),fixed};}
  return null;}
+/* Excel isteği ("Kasım ayındaki işlem süreleri için excel hazırla"): sitedeki hazır Excel dosyaları yapay zekâya gitmeden indirilir.
+   Ay yazılıysa o ayın raporu (araç başına tesis giriş, işlem bitti, çıkış, kalma); ücret / fatura / tutar geçerse müşteri raporu.
+   Ay yazılmamışsa hangi ay istendiği sorulur. */
+const CL_AYLAR={ocak:0,subat:1,mart:2,nisan:3,mayis:4,haziran:5,temmuz:6,agustos:7,eylul:8,ekim:9,kasim:10,aralik:11};
+function chatExcelCmd(raw){const text=String(raw||'').trim();if(text.length>200)return null;
+ const toks=clAscii(text).split(' ').filter(Boolean);
+ if(!toks.some(w=>/^(ex[cs]?el+|eksel+|xlsx)[a-z]*$/.test(w)))return null;
+ const [cy,cm]=TODAY.slice(0,7).split('-').map(Number),yr=toks.find(w=>/^20\d\d$/.test(w))||'';
+ let month='';
+ for(const w of toks){const k=Object.keys(CL_AYLAR).find(a=>w.startsWith(a));if(k){const mi=CL_AYLAR[k]+1;month=`${yr||(mi>cm?cy-1:cy)}-${pad2(mi)}`;break;}}
+ if(!month&&toks.some(w=>/^ay([a-z]*)$/.test(w))){
+  if(toks.includes('gecen')||toks.includes('onceki')){const d=new Date(Date.UTC(cy,cm-2,1));month=`${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}`;}
+  else if(toks.includes('bu'))month=TODAY.slice(0,7);}
+ return {month,customers:toks.some(w=>/^(ucret|ucretler|ucretleri|fatura|faturalari|tutar|tutarlari)$/.test(w))};}
+async function chatExcelRun(x){
+ if(!x.month){const ms=[...new Set([TODAY.slice(0,7),...state.visits.map(v=>String(v.date||'').slice(0,7))])].filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse().slice(0,4);
+  return {who:'ai',html:`<p>Hangi ay için Excel hazırlayayım?</p><div class="chat-chips">${ms.map(m=>{const t=`${MONTHS_TR[+m.slice(5)-1]} ${m.slice(0,4)} için Excel hazırla${x.customers?' (ücret)':''}`;return `<button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(t)}">${esc(t)}</button>`;}).join('')}</div>`};}
+ const label=`${MONTHS_TR[+x.month.slice(5)-1]} ${x.month.slice(0,4)}`,n=state.visits.filter(v=>String(v.date||'').startsWith(x.month+'-')).length;
+ if(!n)return {who:'ai',error:true,text:`${label} için kayıtlı araç yok; Excel hazırlanmadı.`};
+ if(x.customers){exportCustomers(x.month);return {who:'ai',html:`<p>${esc(label)} müşteri raporunu (müşteri başına araç sayısı ve ücret toplamı) Excel olarak indirdim.</p>`};}
+ await exportExcel('month',{month:x.month});
+ return {who:'ai',html:`<p>${esc(label)} aylık raporunu Excel olarak indirdim: ${n} araç; müşteri, plaka, tesis giriş, işlem bitti, tesis çıkış ve kalma süresiyle, müşteri bazlı özetiyle birlikte.</p>`};}
 async function chatSend(text){text=String(text||'').trim();const inp=document.getElementById('chat-input');if(text.length<4||chat.busy)return;
  if(!canEdit()){chat.msgs.push({who:'ai',error:true,text:navigator.onLine===false?'İnternet bağlantısı yok; şu an değişiklik yapılamaz.':'Şu an değişiklik yapılamıyor (yetkiniz yok ya da bir kayıt işlemi sürüyor). Biraz sonra tekrar deneyin.'});chatRender();return;}
  chat.busy=true;if(inp){inp.value='';chatGrow();}
@@ -2208,7 +2230,8 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
  const out=m=>{const k=chat.msgs.indexOf(typing);if(k>=0)chat.msgs.splice(k,1);chat.msgs.push(m);};
  /* yapay zekâ cevabını beklerken geçen süre görünür (yeniden deneme geri sayımı yazıyorsa o kalır) */
  const tick=setInterval(()=>{if(typing.auto){const n=Math.round((Date.now()-typing.t0)/1000);typing.phase=n>=3?`Yanıt bekleniyor… ${n} sn`:'';chatRender();}},1000);
- try{const loc=chatLocal(text)||chatSortCmd(text)||chatUndoCmd(text),sug=loc?null:chatSuggest(text);
+ try{const xl=chatExcelCmd(text);if(xl){out(await chatExcelRun(xl));return;}
+  const loc=chatLocal(text)||chatSortCmd(text)||chatUndoCmd(text),sug=loc?null:chatSuggest(text);
   if(sug){out({who:'ai',html:`<p>“${esc(sug.bad)}” plakasını panoda bulamadım. Şunu mu demek istediniz?</p><div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(sug.fixed)}">${esc(sug.fixed)}</button></div>`});return;}
   const r=loc?{data:loc}:await wmAi(text,t=>{typing.auto=false;typing.phase=t;chatRender();},true);
   if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/GEMINI.md).'});
