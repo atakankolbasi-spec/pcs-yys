@@ -2602,18 +2602,29 @@ html[data-chip-style="soft"] #app{--chip-glow:48%}
 .kantar-calc small{color:var(--muted);font-weight:500;text-transform:none}
 .kantar-calc .warn,.kantar-calc .warn svg{color:#b45309}
 html[data-theme="dark"] .kantar-calc .warn,html[data-theme="dark"] .kantar-calc .warn svg{color:#fbbf24}
-.side-kantar{margin:14px 0 6px;padding:12px;border:1px solid var(--line);border-radius:12px}
-.side-kantar h3{display:flex;align-items:center;gap:7px;margin:0 0 9px;font-size:13px}
-.side-kantar h3 svg{width:16px;height:16px}
-.sk-row{display:flex;gap:8px;align-items:stretch}
-.sk-row .input-suffix{flex:1;min-width:0}
-.sk-row .btn{white-space:nowrap}
-.side-kantar .kantar-calc{margin-top:9px}
-.yuk-chip{display:flex;width:max-content;align-items:center;gap:4px;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;white-space:nowrap}
-.yuk-chip svg{width:12px;height:12px}
-.yuk-chip.neg{color:#b45309;background:#fffbeb;border-color:#fde68a}
-html[data-theme="dark"] .yuk-chip{color:#5eead4;background:#134e4a80;border-color:#115e59}
-html[data-theme="dark"] .yuk-chip.neg{color:#fbbf24;background:#78350f55;border-color:#92400e}
+.side-kantar{margin:14px 0 6px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c-onsite,#f59e0b) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--c-onsite,#f59e0b) 9%,transparent),transparent)}
+.side-kantar h3{display:flex;align-items:center;gap:7px;margin:0 0 4px;font-size:14px}
+.side-kantar h3 svg{width:17px;height:17px}
+.side-kantar label{display:block;margin:10px 0 5px;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.side-kantar .input-suffix input{width:100%;height:48px;font-size:20px;font-weight:800}
+.sk-res{margin-top:12px;padding:12px 14px;border-radius:14px;background:#0f766e1a;border:1px solid #14b8a655}
+.sk-res small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#0f766e}
+.sk-res b{display:block;margin:2px 0;font-size:28px;line-height:1.2;font-weight:800;color:#0f766e;white-space:nowrap}
+.sk-res b.dim{color:var(--muted)}.sk-res b.neg{color:#b45309}
+.sk-res em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}
+html[data-theme="dark"] .sk-res small,html[data-theme="dark"] .sk-res b{color:#5eead4}
+html[data-theme="dark"] .sk-res b.dim{color:var(--muted)}html[data-theme="dark"] .sk-res b.neg{color:#fbbf24}
+.side-kantar .btn{width:100%;margin-top:12px;justify-content:center}
+#app .side-kantar .btn.primary{background:linear-gradient(145deg,#fbd88c,#f0a62c);border-color:transparent;color:#241600}
+/* tabloda yük: kilolu araçta yük büyük, altında "toplam − ruhsat" */
+.operations.has-kg col:nth-child(8){width:128px!important}
+.operations.has-kg td:nth-child(8){padding-left:6px;padding-right:8px}
+.wt{display:flex;flex-direction:column;align-items:flex-end;line-height:1.35}
+.wt b{font-size:13.5px;font-weight:800;color:#0f766e;white-space:nowrap}
+.wt.neg b{color:#b45309}
+.wt-sub{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+html[data-theme="dark"] .wt b{color:#5eead4}html[data-theme="dark"] .wt.neg b{color:#fbbf24}
+@media(min-width:1440px){.operations tbody tr[data-row-id]{cursor:pointer}}
 .yuk-b{color:#0f766e}.yuk-b.neg{color:#b45309}
 html[data-theme="dark"] .yuk-b{color:#5eead4}html[data-theme="dark"] .yuk-b.neg{color:#fbbf24}
 .clink-lab{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
