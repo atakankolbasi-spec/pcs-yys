@@ -4274,3 +4274,24 @@ test('sohbet raporu: tüm kayıtlardan tarih aralığına göre sayı, kalma sü
   expect(await page.evaluate(() => window.__calls.filter(c => c.table === 'visits' && ['insert', 'update', 'delete'].includes(c.op)).length)).toBe(0);
   expect(problems).toEqual([]);
 });
+
+test('sohbet: yalnızca dorse ya da çekici plakası değişince aracın öteki plakası silinmez', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const data = sampleData();
+  data.visits.push({ ...data.visits[4], id: 'p1', plate: 'CT 39 AMR - CT 42 AMR' });
+  const ed = (plate, value) => chatAi({ edits: [{ plate, position: 0, selected: false, customer: '', date: '', field: 'plate', value }] });
+  const problems = await openApp(page, { data, aiText: [ed('CT39AMR', 'CT42AMT'), ed('CT39AMR', 'CT40AMR'), ed('CT40AMR', 'CT42ANT'), ed('CT40AMR', 'CT41AAA - CT43BBB')] });
+  await expect(page.locator('#app')).toContainText('CT 39 AMR');
+  await page.locator('#chat-fab').click();
+  const say = chatSay(page), plate = () => page.evaluate(() => window.__db.visits.find(v => v.id === 'p1').plate);
+  await say('CT 39 AMR nin dorse plakasını CT 42 AMT yap');
+  await expect.poll(plate).toBe('CT 39 AMR - CT 42 AMT');
+  await say('CT 39 AMR nin çekici plakasını CT 40 AMR yap');
+  await expect.poll(plate).toBe('CT 40 AMR - CT 42 AMT');
+  await say('CT 40 AMR aracında 42 AMT yanlış olmuş CT 42 ANT olacak');   // dorse / çekici denmedi: benzeyen plaka değişir
+  await expect.poll(plate).toBe('CT 40 AMR - CT 42 ANT');
+  await say('CT 40 AMR plakalarını CT 41 AAA ve CT 43 BBB yap');          // iki plaka birden: olduğu gibi yazılır
+  await expect.poll(plate).toBe('CT41AAA - CT43BBB');
+  expect(problems).toEqual([]);
+});

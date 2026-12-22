@@ -2125,9 +2125,18 @@ function ceTargets(e){const day=e.date||(ui.day!=='all'?ui.day:defaultDate());
   return {rows:[c[0]]};}
  if(e.customer){const rows=state.visits.filter(v=>v.date===day&&cqCust(v,e.customer));return rows.length?{rows,bulk:rows.length>1}:{err:`${fmt(day)} gününde “${e.customer}” müşterisinin aracı yok.`};}
  return {err:'Hangi araç olduğunu anlayamadım.'};}
-function cePlan(edits){const jobs=new Map(),lines=[];let bulk=false;
+/* "dorse plakasını CT 42 AMT yap": yapay zekâ tek plaka döndürürse aracın öteki plakası silinmesin. Hangisinin değişeceği
+   cümledeki "dorse" / "çekici" sözcüğünden, o yoksa hangisine daha çok benzediğinden anlaşılır */
+function cePlate(cur,val,said){const now=splitPlate(cur),nv=splitPlate(val);if(nv.length!==1||!now.length)return val;
+ const w=clAscii(said),named=w.match(/(dorse|cekici) plaka(?:si|sini|sina|yi|yla)\b/)?.[1],dorse=/\bdorse/.test(w),cekici=/\bcekici/.test(w);
+ const one=fmtCompactPlate(nv[0]),diff=p=>{const a=compactPlate(p),b=compactPlate(one);let d=Math.abs(a.length-b.length);for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])d++;return d;};
+ const k=named?(named==='dorse'?1:0):dorse!==cekici?(dorse?1:0):now.length>1&&diff(now[1])<diff(now[0])?1:0;
+ if(now.length<2)return k===1?`${now[0]} - ${one}`:val;
+ const out=now.slice();out[k]=one;return out.join(' - ');}
+function cePlan(edits,said=''){const jobs=new Map(),lines=[];let bulk=false;
  for(const e of edits){const t=ceTargets(e);if(t.err){lines.push({bad:true,text:t.err});continue;}if(t.bulk)bulk=true;
-  for(const v of t.rows){const j=jobs.get(v.id)||{id:v.id,ch:[]};j.ch.push([e.field,e.value]);jobs.set(v.id,j);}}
+  for(const v of t.rows){const j=jobs.get(v.id)||{id:v.id,ch:[]};const prev=j.ch.filter(([f])=>f==='plate').pop()?.[1]??v.plate;
+   j.ch.push([e.field,e.field==='plate'?cePlate(prev,e.value,said):e.value]);jobs.set(v.id,j);}}
  return {jobs:[...jobs.values()],lines,bulk};}
 async function ceRun(plan){const out=[...plan.lines],undo=[];
  for(const j of plan.jobs){const v=state.visits.find(x=>x.id===j.id);if(!v){out.push({bad:true,text:'Kayıt bu arada silinmiş.'});continue;}
@@ -2341,7 +2350,7 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
    for(const q of queries)out({who:'ai',html:chatQuery(q)});
    for(const q of reports)out({who:'ai',html:chatReport(q),hist:chatReportHist(q)});
    /* 2) düzeltmeler: tek araçsa hemen uygulanır; müşteri adıyla birden fazla araç değişecekse önce onay sorulur */
-   if(edits.length){const plan=cePlan(edits);
+   if(edits.length){const plan=cePlan(edits,text);
     if(plan.bulk&&plan.jobs.length>1)out({who:'ai',id:++chat.seq,plan,html:cePlanHTML(plan)});
     else{chatRender();out({who:'ai',html:ceHTML(await ceRun(plan))});}}
    /* 3) araç bildirimleri */
