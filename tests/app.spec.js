@@ -908,20 +908,38 @@ test('kantar ve yük: seçili araç kartında kantar yazılır, yük = kantar �
   await page.locator('tr[data-row-id="v5"] .plate-button').click();       // 34 ABC 123 · ruhsat 15400 KG
   const form = page.locator('#kantar-form');
   await expect(form).toBeVisible();
-  await expect(form.locator('#sk-calc')).toContainText('Kantar toplamını yazın');
+  await expect(form.locator('#sk-calc')).toContainText('Toplam kantarı yazın');
+  await expect(form.locator('#sk-reg')).toHaveValue('15400');            // ruhsat kayıttan dolu gelir
   await form.locator('#sk-input').fill('38200');
-  await expect(form.locator('#sk-calc')).toContainText('İçindeki yük: 22.800 KG');
-  await expect(form.locator('#sk-calc')).toContainText('= kantar 38.200 KG − ruhsat 15.400 KG');
+  await expect(form.locator('#sk-calc b')).toHaveText('22.800 KG');
+  await expect(form.locator('#sk-calc')).toContainText('= 38.200 − 15.400');
   await form.locator('#sk-input').fill('10000');
-  await expect(form.locator('#sk-calc')).toContainText('ruhsat kilosundan');          // kantar ruhsattan küçükse uyarı
+  await expect(form.locator('#sk-calc')).toContainText('ruhsat kilosundan küçük');    // toplam ruhsattan küçükse uyarı
+  await form.locator('#sk-reg').fill('');
+  await expect(form.locator('#sk-calc')).toContainText('Ruhsat kilosunu yazın');
+  await form.locator('#sk-reg').fill('15400');
   await form.locator('#sk-input').fill('38.200 kg');
   await form.locator('button[type="submit"]').click();
   await expect(page.locator('#toast')).toContainText('Kantar kaydedildi');
   expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').kantar_kg)).toBe(38200);
   // tabloda ruhsat kilosunun altında yük etiketi; kart yenilenince kantar ve yük yerinde durur
-  await expect(page.locator('tr[data-row-id="v5"] .yuk-chip')).toContainText('Yük 22.800');
+  await expect(page.locator('tr[data-row-id="v5"] .wt b')).toHaveText('22.800 KG');
+  await expect(page.locator('tr[data-row-id="v5"] .wt-sub')).toHaveText('38.200 − 15.400');
+  await expect(page.locator('.operations th', { hasText: 'RUHSAT / YÜK' })).toHaveCount(1);
+  // hücre sığıyor (kırpılmıyor) ve ruhsat da karttan değiştirilebilir
+  for (const w of [1600, 1920]) { await page.setViewportSize({ width: w, height: 1000 });
+    expect(await page.locator('tr[data-row-id="v5"] td:nth-child(8)').evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBe(true); }
+  await page.setViewportSize({ width: 1600, height: 1000 });
   await expect(page.locator('#sk-input')).toHaveValue('38200');
-  await expect(page.locator('#sk-calc')).toContainText('22.800 KG');
+  await expect(page.locator('#sk-calc b')).toHaveText('22.800 KG');
+  await page.locator('#sk-reg').fill('15000');
+  await page.locator('#kantar-form button[type="submit"]').click();
+  await expect(page.locator('#toast')).toContainText('Ruhsat kaydedildi');
+  expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').registration)).toBe('15000 KG');
+  await expect(page.locator('tr[data-row-id="v5"] .wt b')).toHaveText('23.200 KG');
+  await page.locator('#sk-reg').fill('15400');
+  await page.locator('#kantar-form button[type="submit"]').click();
+  await expect(page.locator('tr[data-row-id="v5"] .wt b')).toHaveText('22.800 KG');
   // kayıt formu: kantar kutusu dolu gelir, yazdıkça yük yeniden hesaplanır
   await page.locator('.side-actions [data-action="edit-visit"]').click();
   await expect(page.locator('#f-kantar_kg')).toHaveValue('38200');
@@ -939,7 +957,30 @@ test('kantar ve yük: seçili araç kartında kantar yazılır, yük = kantar �
   await page.locator('#kantar-form button[type="submit"]').click();
   await expect(page.locator('#toast')).toContainText('Kantar silindi');
   expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').kantar_kg)).toBeNull();
-  await expect(page.locator('tr[data-row-id="v5"] .yuk-chip')).toHaveCount(0);
+  await expect(page.locator('tr[data-row-id="v5"] .wt')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('satırın boş yerine tıklayınca da araç seçilir; düğme ve kutulara basınca seçim değişmez; dar ekranda eski davranış', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const side = page.locator('.side-card .side-plate');
+  await page.locator('tr[data-row-id="v5"] td:nth-child(7)').click();            // nakliyeci hücresi
+  await expect(side).toContainText('34 ABC 123');
+  await expect(page.locator('tr[data-row-id="v5"]')).toHaveClass(/is-selected/);
+  await page.locator('tr[data-row-id="v7"] td:nth-child(5)').click();            // beyanname hücresi
+  await expect(side).toContainText('B 123 XYZ');
+  // durum düğmesine / seçim kutusuna basmak satırı seçmez
+  await page.locator('tr[data-row-id="v5"] .row-select').click();
+  await expect(side).toContainText('B 123 XYZ');
+  await page.locator('tr[data-row-id="v5"] .row-select').click();
+  await page.locator('tr[data-row-id="v5"] .chk-toggle.blue').click();
+  await expect(side).toContainText('B 123 XYZ');
+  // dar ekranda satıra tıklamak kayıt formunu açmaz
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('tr[data-row-id="v5"] td:nth-child(7)').click();
+  await expect(page.locator('#modal')).toBeHidden();
   expect(problems).toEqual([]);
 });
 
