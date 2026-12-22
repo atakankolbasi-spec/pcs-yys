@@ -198,6 +198,29 @@
         if (name === 'rotate_guard_view_link' || !cfg.guardViewToken) cfg.guardViewToken = 'izle' + Date.now();
         return { data: cfg.guardViewToken, error: null };
       }
+      // Müşteri linki (supabase/musteri-linki-kantar-kurulumu.sql'in sade karşılığı). cfg.custLinks: { anahtar: 'MÜŞTERİ ADI' }
+      if (name === 'get_customer_link' || name === 'rotate_customer_link' || name === 'customer_board') {
+        if ((cfg.missing || []).includes('customer-link')) return guardErr('PGRST202', 'Could not find the function public.' + name);
+        const L = (cfg.custLinks = cfg.custLinks || {});
+        const key = t => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        if (name !== 'customer_board') {
+          if (!session) return guardErr('42501', 'Bu işlem için düzenleyici yetkisi gerekli');
+          const old = Object.keys(L).find(k => key(L[k]) === key(params.p_customer));
+          if (name === 'rotate_customer_link' && old) delete L[old];
+          if (name === 'rotate_customer_link' || !old) { const t = 'musteri' + Math.random().toString(36).slice(2, 10); L[t] = String(params.p_customer).trim(); return { data: t, error: null }; }
+          return { data: old, error: null };
+        }
+        const cust = L[params.p_token];
+        if (!cust) return guardErr('42501', 'Müşteri linki geçersiz ya da yenilenmiş');
+        const today = new Date().toISOString().slice(0, 10), t = params.p_to || today;
+        const addD = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+        const f = params.p_from || addD(t, -7);
+        if (t < f) return guardErr('22023', 'Bitiş tarihi başlangıçtan önce olamaz');
+        const rows = (db.visits || []).filter(v => key(v.customer) === key(cust) && ((v.visit_date >= f && v.visit_date <= t) || (v.visit_date < f && v.visit_date >= addD(today, -14) && v.onsite_at && !v.exit_at)))
+          .sort((a, b) => String(b.visit_date).localeCompare(String(a.visit_date)) || String(b.visit_time || '').localeCompare(String(a.visit_time || '')))
+          .map(v => ({ plate: v.plate, visit_date: v.visit_date, visit_time: v.visit_time || null, onsite: !!v.onsite, t1: !!v.t1, done: !!v.done, onsite_at: v.onsite_at || null, done_at: v.done_at || null, exit_at: v.exit_at || null }));
+        return { data: { customer: cust, today, from: f, to: t, now: new Date().toISOString(), visits: rows }, error: null };
+      }
       // Otomatik günlük rapor ayarları (supabase/gunluk-rapor-kurulumu.sql'in sade karşılığı)
       if (name === 'get_report_settings' || name === 'save_report_settings' || name === 'rotate_report_token') {
         if ((cfg.missing || []).includes('report')) return guardErr('PGRST202', 'Could not find the function');

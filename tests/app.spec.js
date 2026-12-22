@@ -899,6 +899,106 @@ test('sohbet: "Excel hazırla" isteği yapay zekâya gitmeden aylık raporu indi
   expect(problems).toEqual([]);
 });
 
+test('kantar ve yük: seçili araç kartında kantar yazılır, yük = kantar − ruhsat hesaplanır; kayıt formunda ve tabloda görünür', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const data = sampleData();
+  data.visits.forEach(v => { v.kantar_kg = null; });          // sütun kurulu: sunucu kantar_kg alanını döndürür
+  const problems = await openApp(page, { data });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();       // 34 ABC 123 · ruhsat 15400 KG
+  const form = page.locator('#kantar-form');
+  await expect(form).toBeVisible();
+  await expect(form.locator('#sk-calc')).toContainText('Kantar toplamını yazın');
+  await form.locator('#sk-input').fill('38200');
+  await expect(form.locator('#sk-calc')).toContainText('İçindeki yük: 22.800 KG');
+  await expect(form.locator('#sk-calc')).toContainText('= kantar 38.200 KG − ruhsat 15.400 KG');
+  await form.locator('#sk-input').fill('10000');
+  await expect(form.locator('#sk-calc')).toContainText('ruhsat kilosundan');          // kantar ruhsattan küçükse uyarı
+  await form.locator('#sk-input').fill('38.200 kg');
+  await form.locator('button[type="submit"]').click();
+  await expect(page.locator('#toast')).toContainText('Kantar kaydedildi');
+  expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').kantar_kg)).toBe(38200);
+  // tabloda ruhsat kilosunun altında yük etiketi; kart yenilenince kantar ve yük yerinde durur
+  await expect(page.locator('tr[data-row-id="v5"] .yuk-chip')).toContainText('Yük 22.800');
+  await expect(page.locator('#sk-input')).toHaveValue('38200');
+  await expect(page.locator('#sk-calc')).toContainText('22.800 KG');
+  // kayıt formu: kantar kutusu dolu gelir, yazdıkça yük yeniden hesaplanır
+  await page.locator('.side-actions [data-action="edit-visit"]').click();
+  await expect(page.locator('#f-kantar_kg')).toHaveValue('38200');
+  await expect(page.locator('#kantar-calc')).toContainText('22.800 KG');
+  await page.locator('#f-kantar_kg').fill('40000');
+  await expect(page.locator('#kantar-calc')).toContainText('24.600 KG');
+  await page.locator('#f-registration').fill('16000');
+  await expect(page.locator('#kantar-calc')).toContainText('24.000 KG');
+  await page.locator('#visit-form button[type="submit"]').click();
+  await expect(page.locator('#toast')).toContainText('kaydedildi');
+  expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').kantar_kg)).toBe(40000);
+  // kutuyu boşaltmak kantarı siler
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await page.locator('#sk-input').fill('');
+  await page.locator('#kantar-form button[type="submit"]').click();
+  await expect(page.locator('#toast')).toContainText('Kantar silindi');
+  expect(await page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').kantar_kg)).toBeNull();
+  await expect(page.locator('tr[data-row-id="v5"] .yuk-chip')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('kantar sütunu kurulu değilse alanlar hiç görünmez (SQL çalıştırılana kadar eski görünüm)', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(page.locator('.side-info')).toBeVisible();
+  await expect(page.locator('#kantar-form')).toHaveCount(0);
+  await page.locator('.side-actions [data-action="edit-visit"]').click();
+  await expect(page.locator('#visit-form')).toBeVisible();
+  await expect(page.locator('#f-kantar_kg')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('müşteri linki: müşteri bloğundaki düğme linki gösterir, kopyalanır / WhatsApp için hazırlanır, yenilenince değişir; kurulum yoksa SQL yazılır; görüntüleyici göremez', async ({ page, browser }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const head = page.locator('.block-head-bar .clink-head[data-name="BULTRANS"]').first();
+  await head.click();
+  const url = page.locator('#clink-url');
+  await expect(url).toHaveValue(/\/musteri\.html\?k=musteri[a-z0-9]+$/);
+  const first = await url.inputValue();
+  expect(await page.evaluate(() => window.__calls.filter(c => c.rpc === 'get_customer_link').map(c => c.params))).toEqual([{ p_customer: 'BULTRANS' }]);
+  await expect(page.locator('#modal')).toContainText('Beyanname, nakliyeci, ruhsat, ücret');
+  await page.locator('[data-action="clink-copy"]').click();
+  await expect(page.locator('#toast')).toContainText('kopyalandı');
+  // aynı müşteri için tekrar açınca aynı link gelir
+  await page.keyboard.press('Escape');
+  await head.click();
+  await expect(url).toHaveValue(first);
+  // yenile: onaylanınca yeni link gelir, eskisi geçersiz sayılır
+  page.once('dialog', d => d.accept());
+  await page.locator('[data-action="clink-rotate"]').click();
+  await expect(page.locator('#clink-url')).not.toHaveValue(first);
+  await expect(page.locator('#modal')).toContainText('eski link artık çalışmıyor');
+  expect(await page.evaluate(() => Object.keys(window.__PCS_STUB.custLinks || {}).length)).toBe(1);
+  await page.keyboard.press('Escape');
+  // müşteri penceresinden de açılır
+  await page.locator('.block-head-name', { hasText: 'BULTRANS' }).first().click();
+  await expect(page.locator('#modal [data-action="clink-open"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(problems).toEqual([]);
+  // SQL çalıştırılmamışsa: ne yapılacağı yazılır
+  const p2 = await browser.newPage();
+  await openApp(p2, { missing: ['customer-link'] });
+  await p2.locator('.block-head-bar .clink-head').first().click();
+  await expect(p2.locator('#modal')).toContainText('musteri-linki-kantar-kurulumu.sql');
+  await p2.close();
+  // görüntüleyici (yetkisiz) linki göremez
+  const p3 = await browser.newPage();
+  await openApp(p3, { role: 'viewer' });
+  await expect(p3.locator('#app')).toContainText('34 ABC 123');
+  await expect(p3.locator('.clink-head')).toHaveCount(0);
+  await p3.close();
+});
+
 test('durum düğmeleri canlı: işaretliyken parlak geçişli renk ve ışık, güncel aşamada nabız halkası', async ({ page }) => {
   const problems = await openApp(page);
   await expect(page.locator('#app')).toContainText('34 ABC 123');
