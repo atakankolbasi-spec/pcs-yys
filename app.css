@@ -2593,3 +2593,31 @@ html[data-chip-style="soft"] #app{--chip-glow:48%}
 #app .operations tr.just-changed .check-native:checked+.chk-toggle,#app .vcard.just-changed .check-native:checked+.vc-step{animation:chipBounce .55s cubic-bezier(.3,1.4,.5,1)}
 #app .operations tr.just-changed .check-native:checked+.chk-toggle::after,#app .vcard.just-changed .check-native:checked+.vc-step::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--chip);pointer-events:none;animation:chipBurst .8s ease-out 1 both}
 #app .operations tr.just-changed .check-native:checked+.chk-toggle svg,#app .vcard.just-changed .check-native:checked+.vc-step svg{animation:chipIcon .55s cubic-bezier(.3,1.4,.5,1) both}
+
+/* ===== Kantar ve yük (visits.kantar_kg) ve müşteri linki penceresi ===== */
+.kantar-calc{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c-accent,#3453d1) 8%,transparent);border:1px solid color-mix(in srgb,var(--c-accent,#3453d1) 22%,transparent);font-size:13px;line-height:1.5;color:var(--ink);text-transform:none}
+.kantar-calc>span{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.kantar-calc svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--c-accent,#3453d1)}
+.kantar-calc b{font-size:15px;font-weight:800}
+.kantar-calc small{color:var(--muted);font-weight:500;text-transform:none}
+.kantar-calc .warn,.kantar-calc .warn svg{color:#b45309}
+html[data-theme="dark"] .kantar-calc .warn,html[data-theme="dark"] .kantar-calc .warn svg{color:#fbbf24}
+.side-kantar{margin:14px 0 6px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.side-kantar h3{display:flex;align-items:center;gap:7px;margin:0 0 9px;font-size:13px}
+.side-kantar h3 svg{width:16px;height:16px}
+.sk-row{display:flex;gap:8px;align-items:stretch}
+.sk-row .input-suffix{flex:1;min-width:0}
+.sk-row .btn{white-space:nowrap}
+.side-kantar .kantar-calc{margin-top:9px}
+.yuk-chip{display:flex;width:max-content;align-items:center;gap:4px;margin-top:3px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;white-space:nowrap}
+.yuk-chip svg{width:12px;height:12px}
+.yuk-chip.neg{color:#b45309;background:#fffbeb;border-color:#fde68a}
+html[data-theme="dark"] .yuk-chip{color:#5eead4;background:#134e4a80;border-color:#115e59}
+html[data-theme="dark"] .yuk-chip.neg{color:#fbbf24;background:#78350f55;border-color:#92400e}
+.yuk-b{color:#0f766e}.yuk-b.neg{color:#b45309}
+html[data-theme="dark"] .yuk-b{color:#5eead4}html[data-theme="dark"] .yuk-b.neg{color:#fbbf24}
+.clink-lab{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.clink-url{width:100%;margin:6px 0 12px;font:600 13px/1.4 ui-monospace,Menlo,Consolas,monospace;text-transform:none}
+.clink-acts{display:flex;flex-wrap:wrap;gap:8px}
+.clink-acts a.btn{text-decoration:none}
+.clink-note{margin-top:12px}
