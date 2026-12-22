@@ -1207,7 +1207,8 @@ function waitBadge(v){if(!isLong(v))return '';const h=waitHours(v);return `<span
 function exitBadge(v){return v.exit_at?`<span class="exit-badge" title="Güvenlik çıkışı: ${esc(tsText(v.exit_at))}">${icon('left')}Çıktı ${esc(tsTime(v.exit_at))}</span>`:'';}
 function exitCell(v){return v.exit_at?esc(tsText(v.exit_at)):v.done_at?`<span class="gate-est" title="Güvenlik çıkışı işlenmedi; işlemlerin bittiği saat">${esc(tsText(v.done_at))}*</span>`:'—';}
 function stayMinutes(v){const o=outAt(v);if(!v.onsite_at||!o)return null;const m=Math.round((new Date(o)-new Date(v.onsite_at))/60000);return m>=0?m:null;}
-function stayText(v){const m=stayMinutes(v);if(m==null)return v.onsite_at&&!outAt(v)?'İçeride':'—';return m<60?`${m} dk`:`${Math.floor(m/60)} sa ${pad2(m%60)} dk`;}
+const minText=m=>m<60?`${m} dk`:`${Math.floor(m/60)} sa ${pad2(m%60)} dk`;
+function stayText(v){const m=stayMinutes(v);if(m==null)return v.onsite_at&&!outAt(v)?'İçeride':'—';return minText(m);}
 function gateText(v){return `${plateCompact(v.plate)}\nTESİS GİRİŞ TARİH SAAT : ${tsText(v.onsite_at)}\nTESİS ÇIKIŞ TARİH SAAT : ${tsText(outAt(v))}\nMÜŞTERİ : ${String(v.customer||'—').toLocaleUpperCase('tr-TR')}`;}
 function gateShare(list){if(!list.length)return;const text=list.map(gateText).join('\n\n');const custs=[...new Set(list.map(v=>v.customer||''))];const num=custs.length===1?waNumber(custs[0]):'';
  waLaunch(num,text);if(!num&&custs.length===1)toast(`${custs[0]||'Bu müşteri'} için numara kayıtlı değil; WhatsApp'ta kişiyi seçin.`);}
@@ -1940,7 +1941,7 @@ async function wmAi(text,onPhase=()=>{},chatMode=false,imgMode='liste'){if(ai.st
  /* text bir dosyaysa (liste ekran görüntüsü) fotoğraf "liste" modunda okunur: ruhsat-oku içindeki yazı mesaj gibi okunur */
  const img=text&&typeof text==='object'?text:null;
  for(let i=1;i<=3;i++){let st=0,body=null;
-  try{const {data,error}=await client.functions.invoke('ruhsat-oku',img?{body:img,headers:{'Content-Type':img.type||'image/jpeg','x-pcs-mode':imgMode,'x-pcs-today':TODAY},timeout:150000}:{body:JSON.stringify(chatMode?{text,today:TODAY,chat:true,context:chatContext()}:{text,today:TODAY}),headers:{'Content-Type':'application/json'},timeout:chatMode?50000:150000});
+  try{const {data,error}=await client.functions.invoke('ruhsat-oku',img?{body:img,headers:{'Content-Type':img.type||'image/jpeg','x-pcs-mode':imgMode,'x-pcs-today':TODAY},timeout:150000}:{body:JSON.stringify(chatMode?{text,today:TODAY,chat:true,context:chatContext(),...chatPast()}:{text,today:TODAY}),headers:{'Content-Type':'application/json'},timeout:chatMode?50000:150000});
    if(!error&&Array.isArray(data?.items)){ai.state='on';return {data};}
    /* liste modunu bilmeyen eski sürüm fotoğrafı ruhsat gibi okur ve "vehicles" döndürür */
    if(!error&&img&&Array.isArray(data?.vehicles))return {err:'ruhsat-oku fonksiyonunun güncel hali Supabase’e yüklenmemiş (supabase/GEMINI.md)'};
@@ -2032,7 +2033,7 @@ function chatMsgHTML(m){if(m.who==='me')return `<div class="chat-msg me"><div cl
  else body=`<p>${esc(m.text)}</p>`;
  return `<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub${m.error?' err':''}">${body}</div></div>`;}
 function chatRender(){const log=document.getElementById('chat-log');if(!log)return;
- const hello=`<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub"><p>Merhaba! Gelecek, ertelenen ya da iptal edilen araçları yazın; kayıtları düzeltin ya da silin (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”, “CB 1234 AB kaydını sil”) ya da panodaki her şeyi sorun (“bugün kaç araç tesiste?”, “BULTRANS’ın beyanname numaraları ne?”). Müşterinin gönderdiği listenin ekran görüntüsünü de (📎 ile ya da kutuya yapıştırarak) okurum. Yazdıklarınızı panoya işlerim; silme, toplu değişiklik ve emin olamadıklarımı size sorarım.</p><div class="chat-chips">${CHAT_EX.map(t=>`<button type="button" class="chat-chip" data-action="chat-ex" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></div>`;
+ const hello=`<div class="chat-msg ai"><span class="chat-ava sm" aria-hidden="true">AI</span><div class="chat-bub"><p>Merhaba! Gelecek, ertelenen ya da iptal edilen araçları yazın; kayıtları düzeltin ya da silin (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”, “CB 1234 AB kaydını sil”) panodaki her şeyi sorun (“bugün kaç araç tesiste?”, “BULTRANS’ın beyanname numaraları ne?”) ya da geçmişi (“Kasım’da BULTRANS kaç araç getirdi?”, “34 ABC 123 kaç kez geldi?”). Müşterinin gönderdiği listenin ekran görüntüsünü de (📎 ile ya da kutuya yapıştırarak) okurum. Yazdıklarınızı panoya işlerim; silme, toplu değişiklik ve emin olamadıklarımı size sorarım.</p><div class="chat-chips">${CHAT_EX.map(t=>`<button type="button" class="chat-chip" data-action="chat-ex" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div></div>`;
  const stick=chat.busy||log.scrollHeight-log.scrollTop-log.clientHeight<80;log.innerHTML=hello+chat.msgs.map(chatMsgHTML).join('');if(stick)log.scrollTop=log.scrollHeight;
  /* gün sorusu cevabın en üstündedir; uzun listede kaybolmasın diye cevabın başına kaydırılır */
  const lastM=chat.msgs[chat.msgs.length-1],qa=lastM?.rowId&&chat.rows.find(r=>r.id===lastM.rowId)?.ask?log.querySelector('.chat-msg.ai:last-child'):null;
@@ -2062,6 +2063,49 @@ function chatQuery(q){const day=q.date||chatDay(0),scope=q.plate?'Son kayıtlar'
   return `<p>${head}</p><div class="chat-sum"><span><b>${base.length}</b>Toplam</span><span><b>${n(v=>cqHit(v,'onsite'))}</b>Tesiste</span><span><b>${n(v=>cqHit(v,'waiting'))}</b>Gelecek</span><span><b>${n(v=>v.t1&&!v.done)}</b>T1 yazıldı</span><span><b>${n(v=>v.done)}</b>Biten</span></div>`;}
  const list=q.kind==='list'&&rows.length?rows.slice(0,12).map(v=>`<button type="button" class="chat-row" data-action="chat-go" data-id="${esc(v.id)}">${plateHTML(v.plate,'sm',v.carrier)}<span>${esc(v.customer||'Müşterisiz')}${q.week||q.plate?' · '+esc(fmt(v.date,{day:'numeric',month:'short'})):''}</span><i>${esc(cqState(v))}</i></button>`).join('')+(rows.length>12?`<small>… ve ${rows.length-12} araç daha</small>`:''):'';
  return `<p>${head}: <b>${rows.length}</b> araç</p>${list}`;}
+/* ---- sohbetle rapor: Gemini yalnızca süzgeci çıkarır (tarih aralığı, müşteri, plaka, gruplama); sayımlar burada, bütün
+   kayıtlardan hesaplanır (geçmiş kayıtlar Google'a gönderilmez) ---- */
+const crDay=d=>fmt(d,{day:'2-digit',month:'2-digit',year:'numeric'});
+const crMonthName=m=>`${MONTHS_TR[+m.slice(5,7)-1]} ${m.slice(0,4)}`;
+/* aralık tam bir takvim ayıysa "2026-08" */
+const crFullMonth=(from,to)=>from&&to&&from.slice(0,7)===to.slice(0,7)&&from.slice(8)==='01'&&addDays(to,1).slice(8)==='01'?from.slice(0,7):'';
+function crRange(q){const m=crFullMonth(q.from,q.to);if(m)return crMonthName(m);
+ if(q.from&&q.to)return q.from===q.to?crDay(q.from):`${crDay(q.from)} – ${crDay(q.to)}`;
+ return q.from?`${crDay(q.from)} – bugün`:q.to?`İlk kayıt – ${crDay(q.to)}`:'Tüm kayıtlar';}
+function crSum(rows){const s={n:rows.length,came:0,load:0,weighed:0,tot:{}},stays=[];
+ for(const v of rows){if(v.onsite||v.onsite_at||v.done)s.came++;const m=stayMinutes(v);if(m!=null)stays.push(m);
+  const y=yukOf(v);if(y&&y.yuk!=null&&y.yuk>=0){s.load+=y.yuk;s.weighed++;}
+  const f=feeOf(v);if(f&&f.amount>0)s.tot[f.cur]=Math.round(((s.tot[f.cur]||0)+f.amount)*100)/100;}
+ s.avg=stays.length?Math.round(stays.reduce((a,b)=>a+b,0)/stays.length):null;s.max=stays.length?Math.max(...stays):null;
+ s.fee=feeTotals(s.tot,FEE_CUR.map(x=>x[0]).filter(c=>s.tot[c]));if(s.fee==='—')s.fee='';return s;}
+const CR_GROUP={customer:[v=>v.customer||'Müşterisiz'],carrier:[v=>v.carrier||'Nakliyecisiz'],month:[v=>v.date.slice(0,7),crMonthName],day:[v=>v.date,crDay],
+ plate:[v=>compactPlate(splitPlate(v.plate)[0]||v.plate),c=>fmtCompactPlate(c)]};
+/* sıralama ölçütü; ücrette para birimleri toplanmaz, sırayla (EUR, USD, ...) karşılaştırılır */
+const crCmp={count:(a,b)=>b.s.n-a.s.n,stay:(a,b)=>(b.s.avg??-1)-(a.s.avg??-1),load:(a,b)=>b.s.load-a.s.load,
+ fee:(a,b)=>{for(const [c] of FEE_CUR){const d=(b.s.tot[c]||0)-(a.s.tot[c]||0);if(d)return d;}return 0;}};
+function crGroups(q,rows){const [key,label=k=>k]=CR_GROUP[q.group],map=new Map(),time=q.group==='month'||q.group==='day';
+ for(const v of rows){const k=key(v);if(!map.has(k))map.set(k,[]);map.get(k).push(v);}
+ const list=[...map].map(([k,l])=>({key:k,name:label(k),s:crSum(l)}));
+ list.sort(time?(a,b)=>a.key.localeCompare(b.key):(a,b)=>(crCmp[q.sort]||crCmp.count)(a,b)||b.s.n-a.s.n||a.name.localeCompare(b.name,'tr'));
+ const shown=time?list.slice(-12):list.slice(0,12),rest=list.length-shown.length;
+ return shown.map(g=>`<div class="chat-grp"><div><span>${esc(g.name)}</span><b>${g.s.n} araç</b></div><small>${esc([g.s.avg!=null?'ort. '+minText(g.s.avg):'',g.s.weighed?'yük '+fmtKg(g.s.load):'',g.s.fee].filter(Boolean).join(' · '))}</small></div>`).join('')+(rest?`<small>${time?`Daha eski ${rest} satır gösterilmedi.`:`… ve ${rest} tane daha`}</small>`:'');}
+function chatReport(q){const rows=state.visits.filter(v=>(!q.from||v.date>=q.from)&&(!q.to||v.date<=q.to)&&cqCust(v,q.customer)&&(!q.plate||compactPlate(v.plate).includes(q.plate))&&(!q.carrier||norm(v.carrier||'').includes(norm(q.carrier))));
+ const who=[q.customer,q.plate?fmtCompactPlate(q.plate):'',q.carrier].filter(Boolean).join(' · '),head=`<p class="chat-rep-head">${esc(crRange(q)+(who?' · '+who:''))}</p>`;
+ if(!rows.length)return head+'<p>Bu aralıkta kayıt yok.</p>';
+ const s=crSum(rows),kv=(l,x)=>`<div class="chat-kv"><span>${l}</span><b>${esc(x)}</b></div>`;
+ const total=kv('Araç',String(s.n))+(s.came<s.n?kv('Tesise gelen',String(s.came)):'')+(s.avg!=null?kv('Ortalama kalma',minText(s.avg))+kv('En uzun kalma',minText(s.max)):'')+(s.weighed?kv('Toplam yük',`${fmtKg(s.load)} (${s.weighed} tartım)`):'')+(s.fee?kv('Ücret',s.fee):'');
+ const visits=q.plate&&!q.group?rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(v=>`<button type="button" class="chat-row" data-action="chat-go" data-id="${esc(v.id)}">${plateHTML(v.plate,'sm',v.carrier)}<span>${esc(v.customer||'Müşterisiz')} · ${esc(fmt(v.date,{day:'numeric',month:'short',year:'numeric'}))}</span><i>${esc(cqState(v))}</i></button>`).join(''):'';
+ const month=crFullMonth(q.from,q.to),xlText=month&&!who?`${crMonthName(month)} için Excel hazırla`:'';
+ const xl=xlText?`<div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(xlText)}">${esc(xlText)}</button></div>`:'';
+ return head+(q.group?crGroups(q,rows)+kv('Toplam',`${s.n} araç`):total)+visits+xl;}
+/* devam soruları ("peki Ekim'de?") için son mesajlar yapay zekâya gider: kullanıcının yazdıkları ve cevapların kısa hali */
+const chatPlain=h=>new DOMParser().parseFromString(String(h||'').replace(/<\/(p|div|span|i|button|small)>/g,'</$1> '),'text/html').body.textContent;
+const chatReportHist=q=>'rapor: '+(Object.entries(q).filter(([,x])=>x).map(([k,x])=>`${k}=${x}`).join(', ')||'tüm kayıtlar');
+function chatHistory(){let now=chat.msgs.length-1;while(now>0&&chat.msgs[now].who!=='me')now--;   // şu an cevaplanan mesajdan öncekiler
+ return chat.msgs.slice(0,Math.max(0,now)).filter(m=>!m.typing).map(m=>{const row=m.rowId&&chat.rows.find(r=>r.id===m.rowId);
+  const t=m.who==='me'?(m.img?'[fotoğraf]':m.text):m.hist||(row?chatSummary(row):m.text||chatPlain(m.html));
+  return {role:m.who==='me'?'user':'assistant',text:String(t||'').replace(/\s+/g,' ').trim().slice(0,300)};}).filter(h=>h.text).slice(-8);}
+const chatPast=()=>{const history=chatHistory();return history.length?{history}:{};};
 /* ---- sohbetle düzeltme: kaydı bul, değişiklikleri araç başına tek işlemde uygula ---- */
 const FE_TR={customer:'Müşteri',declaration:'Beyanname',carrier:'Nakliyeci',note:'Not',note_add:'Not',plate:'Plaka',registration:'Ruhsat',time:'Saat',date:'Tarih',onsite:'Tesiste',t1:'T1 yazıldı',done:'İşlemler bitti'};
 const ceKey=f=>f==='note_add'?'note':f==='date'?'date':f;
@@ -2286,8 +2330,8 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
    if(lo?.canon)out({who:'ai',html:`<p>Yapay zekâya ulaşamadım (${esc(r.err)}). Şunu mu demek istediniz?</p><div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(lo.canon)}">${esc(lo.canon)}</button></div>${det}`});
    else out({who:'ai',error:true,html:`<p>Okuyamadım: ${esc(r.err)}. Biraz sonra tekrar yazın.</p>${det}`});
    if(inp&&!inp.value){inp.value=text;chatGrow();}}
-  else{const d=r.data,items=d.items||[],edits=d.edits||[],queries=d.queries||[],dels=d.deletes||[],ans=String(d.answer||'').trim(),nav=CL_NAVT[d.nav]?d.nav:'';
-   const acts=items.length||edits.length||queries.length||dels.length||(d.sorts||[]).length;
+  else{const d=r.data,items=d.items||[],edits=d.edits||[],queries=d.queries||[],dels=d.deletes||[],reports=d.reports||[],ans=String(d.answer||'').trim(),nav=CL_NAVT[d.nav]?d.nav:'';
+   const acts=items.length||edits.length||queries.length||reports.length||dels.length||(d.sorts||[]).length;
    if(nav&&!acts){ui.page=nav;render();out({who:'ai',text:`${CL_NAVT[nav]} sayfasını açtım.`});return;}
    if(d.undo){out({who:'ai',html:await chatUndoLast()});return;}
    /* yapay zekânın serbest cevabı (soru, açıklama): yalnızca bilgi; değişiklikler aşağıdaki adımlarla yapılır */
@@ -2295,6 +2339,7 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
    for(const sx of (d.sorts||[]).slice(0,1))out({who:'ai',html:await chatSortRun(sx.reset?[]:sx.order||[])});
    /* 1) sorular: yalnızca okur */
    for(const q of queries)out({who:'ai',html:chatQuery(q)});
+   for(const q of reports)out({who:'ai',html:chatReport(q),hist:chatReportHist(q)});
    /* 2) düzeltmeler: tek araçsa hemen uygulanır; müşteri adıyla birden fazla araç değişecekse önce onay sorulur */
    if(edits.length){const plan=cePlan(edits);
     if(plan.bulk&&plan.jobs.length>1)out({who:'ai',id:++chat.seq,plan,html:cePlanHTML(plan)});
@@ -2308,7 +2353,7 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
    /* 4) silme: her zaman önce onay sorulur; "Geri al" ile kayıt geri gelir */
    if(dels.length){const plan=cdPlan(dels);out(plan.ids.length?{who:'ai',id:++chat.seq,del:plan,html:cdPlanHTML(plan)}:{who:'ai',html:cdLinesHTML('Silemedim:',plan.lines)});}
    if(nav&&acts){ui.page=nav;render();out({who:'ai',text:`${CL_NAVT[nav]} sayfasını açtım.`});}
-   if(!acts&&!ans)out({who:'ai',text:'Bunu anlayamadım'+(d.problem?' ('+String(d.problem).replace(/[.\s]+$/,'')+')':'')+'. Şunları yazabilirsiniz: gelecek / ertelenen / iptal edilen araçlar (plaka ve gün), kayıt düzeltme (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”), sıralama (“sıralamayı biten, tesiste, T1 olarak düzenle”), geri alma (“geri al”), soru (“bugün kaç araç tesiste?”).'});}}
+   if(!acts&&!ans)out({who:'ai',text:'Bunu anlayamadım'+(d.problem?' ('+String(d.problem).replace(/[.\s]+$/,'')+')':'')+'. Şunları yazabilirsiniz: gelecek / ertelenen / iptal edilen araçlar (plaka ve gün), kayıt düzeltme (“24. sıradaki aracın müşterisini ... yap”, “CB 1234 AB tesiste”), sıralama (“sıralamayı biten, tesiste, T1 olarak düzenle”), geri alma (“geri al”), soru (“bugün kaç araç tesiste?”), geçmiş sorusu (“geçen ay en çok hangi müşteri geldi?”).'});}}
  catch(e){out({who:'ai',error:true,text:'Bir sorun oldu: '+(e?.message||e)});}
  finally{clearInterval(tick);chat.busy=false;chatRender();}}
 /* ---- sıralama ve geri alma ---- */
