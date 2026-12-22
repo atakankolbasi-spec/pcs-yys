@@ -4285,13 +4285,48 @@ test('sohbet: yalnızca dorse ya da çekici plakası değişince aracın öteki 
   await expect(page.locator('#app')).toContainText('CT 39 AMR');
   await page.locator('#chat-fab').click();
   const say = chatSay(page), plate = () => page.evaluate(() => window.__db.visits.find(v => v.id === 'p1').plate);
-  await say('CT 39 AMR nin dorse plakasını CT 42 AMT yap');
+  await say('CT 39 AMR dorse plakası yanlış girilmiş CT 42 AMT olacak');   // serbest cümle: yapay zekâya gider
   await expect.poll(plate).toBe('CT 39 AMR - CT 42 AMT');
-  await say('CT 39 AMR nin çekici plakasını CT 40 AMR yap');
+  await say('CT 39 AMR de çekici değişti, yenisi CT 40 AMR');
   await expect.poll(plate).toBe('CT 40 AMR - CT 42 AMT');
   await say('CT 40 AMR aracında 42 AMT yanlış olmuş CT 42 ANT olacak');   // dorse / çekici denmedi: benzeyen plaka değişir
   await expect.poll(plate).toBe('CT 40 AMR - CT 42 ANT');
   await say('CT 40 AMR plakalarını CT 41 AAA ve CT 43 BBB yap');          // iki plaka birden: olduğu gibi yazılır
   await expect.poll(plate).toBe('CT41AAA - CT43BBB');
+  expect(problems).toEqual([]);
+});
+
+test('sohbet hızlı yol: tek araçta plaka, dorse, müşteri, nakliyeci ve ruhsat değişikliği yapay zekâya gitmeden anında yapılır', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const data = sampleData();
+  data.visits.push({ ...data.visits[4], id: 'p1', plate: 'CT 39 AMR - CT 42 AMR' });
+  const problems = await openApp(page, { data, aiText: chatAi({ answer: 'yapay zekâ' }) });
+  await expect(page.locator('#app')).toContainText('CT 39 AMR');
+  await page.locator('#chat-fab').click();
+  const say = chatSay(page), panel = page.locator('#chat-panel');
+  const rec = id => page.evaluate(x => window.__db.visits.find(v => v.id === x), id), field = (id, f) => async () => (await rec(id))[f];
+  const aiCalls = () => page.evaluate(() => window.__calls.filter(c => c.fn === 'ruhsat-oku').length);
+  const pos = await page.evaluate(() => [...document.querySelectorAll('tr[data-row-id]')].findIndex(r => r.dataset.rowId === 'p1') + 1);
+  expect(pos).toBeGreaterThan(0);
+  await say(`${pos}. Sıradaki aracın dorse plakasını CT 42 AMT ypa`);
+  await expect.poll(field('p1', 'plate')).toBe('CT 39 AMR - CT 42 AMT');
+  await say('CT 39 AMR nin çekicisini CT 40 AMR yap');
+  await expect.poll(field('p1', 'plate')).toBe('CT 40 AMR - CT 42 AMT');
+  await say(`${pos}. sıradaki aracın müşterisini Yeni İş Lojistik yap`);
+  await expect.poll(field('p1', 'customer')).toBe('YENİ İŞ LOJİSTİK');
+  await say('CT40AMR aracının nakliyecisini Sunay Trans olarak değiştir');
+  await expect.poll(field('p1', 'carrier')).toBe('Sunay Trans');
+  await say('CT 40 AMR nin ruhsatını 15.400 kg yap');
+  await expect.poll(field('p1', 'registration')).toBe('15400 KG');
+  expect(await aiCalls()).toBe(0);
+  // birden fazla iş, olumsuz ya da anlaşılmayan plaka: yapay zekâya gider
+  for (const t of [`${pos}. sıradaki aracın müşterisini ETL LOJ yap ve T1 yaz`, `${pos}. sıradaki aracın dorse plakasını sonra yazacağım yap`, 'BULTRANS araçlarının beyannamesini PARSİYEL yap']) {
+    const before = await aiCalls();
+    await say(t);
+    await expect.poll(aiCalls).toBe(before + 1);
+    await expect(panel.locator('.chat-answer').last()).toHaveText('yapay zekâ');
+  }
+  expect((await rec('p1')).plate).toBe('CT 40 AMR - CT 42 AMT');
   expect(problems).toEqual([]);
 });

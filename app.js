@@ -2230,6 +2230,23 @@ function chatUndoCmd(raw){const toks=clAscii(raw).split(' ').filter(Boolean);if(
 /* sayfa gezinme: "raporlara git", "ayarları aç", "panoya git" */
 const CL_NAV={pano:'pano',panoya:'pano',panoyu:'pano',rapor:'reports',raporlar:'reports',raporlara:'reports',raporlari:'reports',rapora:'reports',veri:'data',veriler:'data',verilere:'data',yedek:'data',yedege:'data',ayar:'settings',ayarlar:'settings',ayarlara:'settings',ayarlari:'settings',plakalar:'registry',kayitlar:'registry',kayitlara:'registry',kayitlari:'registry',bekleyenler:'pending',bekleyenlere:'pending'};
 const CL_NAVV=new Set('git gec gidelim ac acin gotur goster'.split(' ')),CL_NAVF=new Set('lutfen bana sayfasi sayfasina sayfayi ekrani ekranina bolumu bolumune ve'.split(' '));
+/* Tek araçlık düzeltme ("3. sıradaki aracın dorse plakasını CT 42 AMT yap"): yapay zekâya gitmeden anında yapılır. Hedef: sıra
+   numarası, seçili araç ya da panodaki bir plaka. Birden fazla iş, olumsuz cümle ya da anlaşılmayan değer yapay zekâya kalır. */
+const CL_FIELD={musterisini:'customer',nakliyecisini:'carrier',beyannamesini:'declaration',ruhsatini:'registration'};
+const CL_CMD=/^((?:(\d{1,3})\s*\.?\s*(?:siradaki|numarali|nolu)(?:\s+arac(?:inin|in)?)?|(secili|bu)\s+aracin|([a-z0-9][a-z0-9 ]{3,14}?)(?:\s*'?(?:nin|nun|in|un))?(?:\s+(?:plakali\s+)?arac(?:inin|in))?)\s+((?:dorse|cekici)\s+plaka(?:sini|sina|si|yi)|dorsesini|cekicisini|plaka(?:sini|sina|si|yi)|musterisini|nakliyecisini|beyannamesini|ruhsatini)\s+)(.+?)\s+(?:olarak\s+)?(?:yap|yaz|olsun|olacak|degistir|duzelt|ypa)\s*[.!]?$/;
+const clFold=t=>t.toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>({'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u'}[c]));
+function chatFieldCmd(raw){const text=String(raw||'').trim(),fold=clFold(text);if(text.length>120||fold.length!==text.length)return null;
+ const m=fold.match(CL_CMD);if(!m)return null;
+ const [,head,pos,sel,target,word,folded]=m,val=text.slice(head.length,head.length+folded.length).trim(),field=CL_FIELD[word]||'plate';
+ if(/[,;\n]/.test(val)||/\b(ve|yap|yaz|sil|degil|tesiste|t1|bitti)\b/.test(folded))return null;
+ const isPlate=x=>{const c=compactPlate(x);return c.length>=5&&c.length<=10&&/\d/.test(c)&&/[A-Z]/.test(c);};
+ let value=val;
+ if(field==='plate'){const parts=splitPlate(val);if(!parts.length||!parts.every(isPlate))return null;value=plateText(val);}
+ else if(field==='registration'){if(!/^\d[\d. ]*(\s*(kg|kilo))?$/i.test(val))return null;value=val.replace(/\D/g,'');if(value.length<3||value.length>6)return null;}
+ else if(val.length<2||val.length>60)return null;
+ let plate='';
+ if(target){plate=compactPlate(target);if(!state.visits.some(v=>compactPlate(v.plate)===plate||splitPlate(v.plate).map(compactPlate).includes(plate)))return null;}
+ return {items:[],customer:'',problem:'',model:'yerel',queries:[],edits:[{plate,position:pos?+pos:0,selected:!!sel,customer:'',date:'',field,value}]};}
 const CL_NAVT={pano:'Pano',reports:'Raporlar',data:'Veri ve Yedek',settings:'Ayarlar',registry:'Plaka Kayıtları',pending:'Bekleyenler'};
 function clNav(toks){const pages=[...new Set(toks.filter(w=>CL_NAV[w]).map(w=>CL_NAV[w]))];if(pages.length!==1)return '';
  const verbs=toks.filter(w=>CL_NAVV.has(w));if(!verbs.length||!toks.every(w=>CL_NAV[w]||CL_NAVV.has(w)||CL_NAVF.has(w)))return '';
@@ -2329,7 +2346,7 @@ async function chatSend(text){text=String(text||'').trim();const inp=document.ge
  /* yapay zekâ cevabını beklerken geçen süre görünür (yeniden deneme geri sayımı yazıyorsa o kalır) */
  const tick=setInterval(()=>{if(typing.auto){const n=Math.round((Date.now()-typing.t0)/1000);typing.phase=n>=3?`Yanıt bekleniyor… ${n} sn`:'';chatRender();}},1000);
  try{const xl=chatExcelCmd(text);if(xl){out(await chatExcelRun(xl));return;}
-  const loc=chatLocal(text)||chatSortCmd(text)||chatUndoCmd(text),sug=loc?null:chatSuggest(text);
+  const loc=chatLocal(text)||chatFieldCmd(text)||chatSortCmd(text)||chatUndoCmd(text),sug=loc?null:chatSuggest(text);
   if(sug){out({who:'ai',html:`<p>“${esc(sug.bad)}” plakasını panoda bulamadım. Şunu mu demek istediniz?</p><div class="chat-chips"><button type="button" class="chat-chip" data-action="chat-say" data-t="${esc(sug.fixed)}">${esc(sug.fixed)}</button></div>`});return;}
   const r=loc?{data:loc}:await wmAi(text,t=>{typing.auto=false;typing.phase=t;chatRender();},true);
   if(r.none)out({who:'ai',error:true,text:'Yapay zekâ kurulu değil (kurulum: supabase/GEMINI.md).'});
