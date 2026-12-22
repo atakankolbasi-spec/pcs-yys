@@ -2275,6 +2275,18 @@ html[data-theme="dark"] .chat-sum b{color:#e9edef}
 html[data-theme="dark"] .chat-row{background:#111b21;border-color:#ffffff1f}
 html[data-theme="dark"] .chat-row>span{color:#aebac1}
 html[data-theme="dark"] .chat-row i{background:#1c2a4a;color:#9db4ff}
+/* sohbet raporu */
+.chat-rep-head{font-weight:800}
+.chat-kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #0000000f;font-size:12.5px}
+.chat-kv span{color:#54656f}
+.chat-kv b{text-align:right}
+.chat-grp{margin-top:6px;padding:6px 10px;border-radius:10px;background:#f0f2f5}
+.chat-grp>div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700}
+.chat-grp b{white-space:nowrap}
+.chat-grp small{display:block;margin-top:2px;color:#54656f}
+html[data-theme="dark"] .chat-kv{border-color:#ffffff14}
+html[data-theme="dark"] .chat-kv span,html[data-theme="dark"] .chat-grp small{color:#aebac1}
+html[data-theme="dark"] .chat-grp{background:#0b141a}
 /* sohbetteki araç kartları: dar balona sığacak şekilde tek sütun */
 .chat-bub .msg-item{grid-template-columns:1fr;gap:8px;margin-top:8px;padding:10px 0 2px;border-top:1px dashed #0000002e}
 .chat-bub p+.msg-item{border-top:0;padding-top:4px}

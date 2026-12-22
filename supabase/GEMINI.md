@@ -132,6 +132,14 @@ Sağ alttaki sohbet kutusu panoda her şeyi yapabilir (yalnızca giriş yapmış
 - **Soru:** panodaki her şey sorulabilir: "BULTRANS'ın beyanname numaraları ne?", "en çok aracı olan müşteri hangisi?", "bu hafta
   TORNADO'nun hangi araçları geldi?". Cevap yalnızca panodaki bilgilerden verilir; bilgi yoksa açıkça söylenir. Bunun için Gemini'ye
   seçili günün araçları ayrıntılarıyla (saat, beyanname, nakliyeci, ruhsat, not), seçili araç ve haftanın diğer günleri gönderilir.
+- **Geçmiş ve toplamlar:** "Kasım'da BULTRANS kaç araç getirdi, ortalama kaç saat kaldı?", "en çok bekleten müşteri kim?",
+  "34 ABC 123 kaç kez geldi?". Gemini yalnızca süzgeci (tarih aralığı, müşteri, plaka, gruplama) çıkarır; sayılar sitede **tüm
+  kayıtlardan** hesaplanır (geçmiş kayıtlar Google'a gönderilmez).
+- **Konuşma hafızası:** "peki Ekim'de?" gibi devam soruları için son 8 mesaj (yazılanlar ve cevapların kısa hali) de gönderilir.
+- **Nasıl yapılır:** "müşteri linkini nasıl gönderirim?" gibi sorular fonksiyonun içindeki uygulama kılavuzuyla cevaplanır; menü
+  adı değişirse `index.ts` içindeki `APP GUIDE` de güncellenmeli.
+- Bu yeni yetenekler için `ruhsat-oku` fonksiyonunun güncel hali Supabase'e yeniden yapıştırılmalıdır; yapıştırılmadıysa sohbet eskisi
+  gibi çalışır.
 - **Sıralama, sayfa açma, geri alma:** "sıralamayı biten, tesiste, T1 olarak düzenle", "raporları aç", "geri al".
 - Toplu değişiklik ve silme önce onay ister. Müşterilerden gelen WhatsApp / mail mesajları bu yetkilere sahip değildir.
 

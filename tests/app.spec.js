@@ -4187,3 +4187,90 @@ test('sohbet (tam yetki): serbest cevap gösterilir ve hiçbir şey yazılmaz; y
   expect(await page.evaluate(() => window.__calls.filter(c => c.table === 'visits' && ['insert', 'update', 'delete'].includes(c.op)).length)).toBe(0);
   expect(problems).toEqual([]);
 });
+
+// Ofis asistanı: konuşma hafızası ve tüm kayıtlardan rapor
+const chatSay = page => async t => { await page.locator('#chat-input').fill(t); await page.locator('#chat-input').press('Enter'); };
+
+test('sohbet konuşmayı hatırlar: önceki mesajlar (yerelde cevaplananlar dahil) yapay zekâya geçmiş olarak gider', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const problems = await openApp(page, { aiText: [chatAi({ answer: 'KAAN LOJ.' }), chatAi({ answer: 'Tamam.' })] });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('#chat-fab').click();
+  const panel = page.locator('#chat-panel'), say = chatSay(page);
+  await say('BULTRANS ın nakliyecisi kim acaba');
+  await expect(panel).toContainText('KAAN LOJ.');
+  await say('Bugün kaç araç tesiste?');
+  await expect(panel).toContainText('tesiste: 2 araç');
+  await say('peki bir önceki gün için ne dersin');
+  await expect(panel).toContainText('Tamam.');
+  const calls = await page.evaluate(() => window.__calls.filter(c => c.fn === 'ruhsat-oku').map(c => c.text));
+  expect(calls).toHaveLength(2);
+  expect(calls[0].history).toBeUndefined();   // ilk soruda geçmiş yok
+  expect(calls[1].history.map(h => h.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+  expect(calls[1].history[0].text).toBe('BULTRANS ın nakliyecisi kim acaba');
+  expect(calls[1].history[1].text).toBe('KAAN LOJ.');
+  expect(calls[1].history[2].text).toBe('Bugün kaç araç tesiste?');
+  expect(calls[1].history[3].text).toContain('tesiste: 2 araç');
+  expect(problems).toEqual([]);
+});
+
+test('sohbet raporu: tüm kayıtlardan tarih aralığına göre sayı, kalma süresi, yük ve ücret; müşteri sıralaması ve plaka geçmişi', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const data = sampleData();
+  const old = (id, plate, customer, day, out, extra = {}) => ({ ...data.visits[0], id, plate, customer, declaration: '', carrier: '', registration: '', visit_date: day, onsite_at: `${day}T05:00:00Z`, done_at: out ? `${day}T${out}:00Z` : null, created_at: `${day}T05:00:00Z`, ...extra });
+  data.visits.push(
+    old('a1', '34 ABC 123', 'BULTRANS', '2026-08-03', '09:00', { exit_at: '2026-08-03T10:00:00Z', registration: '15400 KG', kantar_kg: 38200, fee_amount: 100, fee_currency: 'EUR' }),
+    old('a2', '34 ABC 123', 'BULTRANS', '2026-08-10', '12:00', { registration: '15400 KG', kantar_kg: 35400, fee_amount: 50, fee_currency: 'EUR' }),
+    old('a3', 'CB 1234 AB', 'TORNADO', '2026-08-12', '07:00'),
+    old('a4', 'B 123 XYZ', 'LİN LOJ', '2026-08-15', '')
+  );
+  const r = x => ({ from: '', to: '', customer: '', plate: '', carrier: '', group: '', sort: '', ...x });
+  const ago = { from: '2026-08-01', to: '2026-08-31' };
+  const problems = await openApp(page, { data, aiText: [
+    chatAi({ reports: [r(ago)] }),
+    chatAi({ reports: [r({ ...ago, group: 'customer' })] }),
+    chatAi({ reports: [r({ plate: '34ABC123' })] }),
+    chatAi({ reports: [r({ from: '2025-01-01', to: '2025-01-31' })] })
+  ] });
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('#chat-fab').click();
+  const panel = page.locator('#chat-panel'), last = panel.locator('.chat-msg.ai').last(), say = chatSay(page);
+
+  await say('Ağustos ayında neler oldu anlatır mısın');
+  await expect(last.locator('.chat-rep-head')).toHaveText('Ağustos 2026');
+  const kv = async label => (await last.locator('.chat-kv', { hasText: label }).locator('b').textContent()).trim();
+  expect(await kv('Araç')).toBe('4');
+  expect(await kv('Ortalama kalma')).toBe('4 sa 40 dk');
+  expect(await kv('En uzun kalma')).toBe('7 sa 00 dk');
+  expect(await kv('Toplam yük')).toBe('42.800 KG (2 tartım)');
+  expect(await kv('Ücret')).toBe('150 EUR');
+  await expect(last.locator('.chat-chip')).toHaveText('Ağustos 2026 için Excel hazırla');
+
+  await say('Ağustos ayında en çok hangi müşteri geldi');
+  const rows = last.locator('.chat-grp');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText('BULTRANS');
+  await expect(rows.first().locator('b')).toHaveText('2 araç');
+  await expect(rows.first()).toContainText('ort. 6 sa 00 dk');
+  await expect(rows.first()).toContainText('yük 42.800 KG');
+  await expect(rows.first()).toContainText('150 EUR');
+
+  await say('34 ABC 123 şimdiye kadar kaç kez geldi');
+  await expect(last.locator('.chat-rep-head')).toHaveText('Tüm kayıtlar · 34 ABC 123');
+  expect(await kv('Araç')).toBe('4');
+  await expect(last.locator('.chat-row')).toHaveCount(4);
+  await expect(last.locator('.chat-row').first()).toContainText('23 Eyl');
+  await expect(last.locator('.chat-chip')).toHaveCount(0);
+
+  await say('2025 ocak ayında neler oldu acaba');
+  await expect(last).toContainText('Bu aralıkta kayıt yok');
+
+  // devam sorusu için geçmişte raporun neyi sorduğu yazar
+  const calls = await page.evaluate(() => window.__calls.filter(c => c.fn === 'ruhsat-oku').map(c => c.text));
+  expect(calls[1].history[1].text).toContain('rapor: from=2026-08-01, to=2026-08-31');
+  expect(calls[2].history[3].text).toContain('group=customer');
+  expect(await page.evaluate(() => window.__calls.filter(c => c.table === 'visits' && ['insert', 'update', 'delete'].includes(c.op)).length)).toBe(0);
+  expect(problems).toEqual([]);
+});
