@@ -89,3 +89,32 @@ test('müşteri sayfası: yanlış link, eksik link ve kurulmamış sistem', asy
   await expect(p3.locator('.msg h2')).toHaveText('Sayfa henüz hazır değil');
   await p3.close();
 });
+
+test('müşteri sayfası: işlemi bitip ertesi gün saat 10:00’dan sonra çıkan araçta 10:00’dan ne kadar sonra çıktığı yazar', async ({ page }) => {
+  // saatler UTC yazılır; İstanbul = UTC+3. Şimdi: 23 Eylül 10:00
+  const v = (id, plate, done, exit) => visit(id, plate, 'BULTRANS', '2026-09-21', { onsite: true, done: true, onsite_at: '2026-09-21T05:00:00Z', done_at: done, exit_at: exit });
+  const visits = [
+    v('g1', '34 AAA 001', '2026-09-21T14:30:00Z', '2026-09-22T10:45:00Z'),   // ertesi gün 13:45
+    v('g2', '34 AAA 002', '2026-09-21T13:00:00Z', '2026-09-22T06:15:00Z'),   // ertesi gün 09:15: süre dolmadan
+    v('g3', '34 AAA 003', '2026-09-21T13:00:00Z', '2026-09-22T07:00:00Z'),   // tam 10:00
+    v('g4', '34 AAA 004', '2026-09-21T12:00:00Z', '2026-09-23T06:00:00Z'),   // iki gün sonra 09:00
+    v('g5', '34 AAA 005', '2026-09-21T08:00:00Z', '2026-09-21T09:00:00Z'),   // aynı gün
+    v('g6', '34 AAA 006', '2026-09-21T08:00:00Z', null)                      // hâlâ içeride
+  ];
+  const problems = await openPage(page, { data: { registry: [], visits } });
+  const row = p => page.locator('tbody tr', { hasText: p }), exit = p => row(p).locator('td[data-l="Tesis çıkış"] .late');
+  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await expect(exit('34 AAA 001')).toBeVisible();
+  await expect(exit('34 AAA 001')).toHaveText('Saat 10:00’dan 3 sa 45 dk sonra çıktı');
+  await expect(exit('34 AAA 004')).toHaveText('Saat 10:00’dan 23 saat sonra çıktı');
+  for (const p of ['34 AAA 002', '34 AAA 003', '34 AAA 005', '34 AAA 006']) await expect(row(p).locator('.late')).toHaveCount(0);
+  await expect(row('34 AAA 001').locator('td.lt')).toBeHidden();
+  // telefonda ibare kartın altında, satır genişliğinde bir kez görünür
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(exit('34 AAA 001')).toBeHidden();
+  const wide = row('34 AAA 001').locator('td.lt .late');
+  await expect(wide).toBeVisible();
+  await expect(wide).toHaveText('Saat 10:00’dan 3 sa 45 dk sonra çıktı');
+  expect((await wide.boundingBox()).width).toBeGreaterThan(300);
+  expect(problems).toEqual([]);
+});
