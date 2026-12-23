@@ -34,11 +34,21 @@
 
   const plates = p => String(p || '').split(/\s+[-–|/]\s+/).filter(Boolean).map(x => `<span class="plate">${esc(x)}</span>`).join('') || '<span class="nil">—</span>';
   // saatin altındaki gün yalnızca geliş gününden farklıysa yazılır (gece geçen işlemlerde kafa karışmasın)
-  const tcell = (iso, l, vdate) => {
+  const tcell = (iso, l, vdate, extra = '') => {
     if (!iso) return `<td data-l="${l}"><span class="nil">—</span></td>`;
     const d = dayF.format(new Date(iso));
-    return `<td data-l="${l}"><span class="t">${esc(hm(iso))}${d !== vdate ? `<small>${esc(dmy(d))}</small>` : ''}</span></td>`;
+    return `<td data-l="${l}"><span class="t">${esc(hm(iso))}${d !== vdate ? `<small>${esc(dmy(d))}</small>` : ''}</span>${extra}</td>`;
   };
+
+  // İşlemi biten araç ertesi gün saat 10:00'dan sonra çıktıysa 10:00'dan ne kadar sonra çıktığı yazılır (Türkiye saati UTC+3)
+  function lateText(v) {
+    if (!v.done_at || !v.exit_at) return '';
+    const limit = Date.parse(addDays(dayF.format(new Date(v.done_at)), 1) + 'T10:00:00+03:00');
+    const m = Math.floor((Date.parse(v.exit_at) - limit) / 60000);
+    if (!(m > 0)) return '';
+    const h = Math.floor(m / 60), k = m % 60;
+    return `Saat 10:00’dan ${h ? (k ? `${h} sa ${k} dk` : `${h} saat`) : `${k} dk`} sonra çıktı`;
+  }
 
   function status(v, today) {
     if (v.exit_at) return ['c-out', 'Çıkış yaptı'];
@@ -53,10 +63,11 @@
 
   function rowHtml(v, today, nowMs) {
     const [cls, label] = status(v, today), mins = stay(v, nowMs), live = v.onsite_at && !v.exit_at;
+    const late = lateText(v), badge = late ? `<span class="late">${esc(late)}</span>` : '';   // telefonda satırın altında, ayrı hücrede
     return `<tr><td class="pl"><div class="plates">${plates(v.plate)}</div><span class="chip ${cls}"><i></i>${esc(label)}</span></td>
       <td class="dt">${esc(dmy(v.visit_date))}</td>
-      ${tcell(v.onsite_at, 'Tesis giriş', v.visit_date)}${tcell(v.done_at, 'İşlem bitti', v.visit_date)}${tcell(v.exit_at, 'Tesis çıkış', v.visit_date)}
-      <td data-l="${live ? 'İçeride' : 'Kalma'}">${mins == null ? '<span class="nil">—</span>' : `<span class="t">${esc(dur(mins))}</span>`}</td></tr>`;
+      ${tcell(v.onsite_at, 'Tesis giriş', v.visit_date)}${tcell(v.done_at, 'İşlem bitti', v.visit_date)}${tcell(v.exit_at, 'Tesis çıkış', v.visit_date, badge)}
+      <td data-l="${live ? 'İçeride' : 'Kalma'}">${mins == null ? '<span class="nil">—</span>' : `<span class="t">${esc(dur(mins))}</span>`}</td>${late ? `<td class="lt">${badge}</td>` : ''}</tr>`;
   }
 
   function kpis(rows, nowMs) {
