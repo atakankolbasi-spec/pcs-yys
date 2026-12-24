@@ -21,8 +21,10 @@ const SB_KEY = (appJs.match(/sb_publishable_[A-Za-z0-9_-]+/) || [])[0];
 const TOKEN = (env.PCS_RAPOR_ANAHTARI || '').trim();
 
 const istDate = ms => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(ms)); // YYYY-AA-GG
-/* görev GitHub'da gecikip gece yarısını geçse de rapor o günün olsun: 3 saat geriye bakılır */
-const DATE = /^\d{4}-\d{2}-\d{2}$/.test(env.RAPOR_TARIHI || '') ? env.RAPOR_TARIHI : istDate(Date.now() - 3 * 3600e3);
+/* görev GitHub'da gecikse de rapor kurulduğu günün olsun. Zamanlanmış görev 22:55'e kurulu, ama GitHub onu ertesi günün
+   öğlenine kadar geciktirebiliyor: zamanlanmış çalışmada 21 saat, elle çalıştırmada 3 saat geriye bakılır. */
+const GERI_SAAT = env.GITHUB_EVENT_NAME === 'schedule' ? 21 : 3;
+const DATE = /^\d{4}-\d{2}-\d{2}$/.test(env.RAPOR_TARIHI || '') ? env.RAPOR_TARIHI : istDate(Date.now() - GERI_SAAT * 3600e3);
 
 async function rpc(name, body) {
   const r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
