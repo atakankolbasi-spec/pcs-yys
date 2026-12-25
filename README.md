@@ -14,6 +14,7 @@ Site GitHub Pages'te yayınlanır: https://atakankolbasi-spec.github.io/pcs-yys/
 | `gizlilik.html` | Herkese açık gizlilik politikası (Meta/WhatsApp uygulaması bu adresi ister). Veri silme bölümü: `gizlilik.html#veri-silme` |
 | `app.css` | Tüm görünüm / stil (Klasik tasarım) |
 | `kule.css` | "Kontrol Kulesi" tasarımı: yüzen koyu yan menü, cam üst çubuk, renkli çerçeveli karşılama bandı (aşağı inince kısa hali üstte sabit kalır), genel bakış kartları, hızlı arama (Ctrl+K). Varsayılan budur; Ayarlar > Tasarım ve hazır temalar > Klasik ile önceki görünüme dönülür. Güvenlik ve saha ekranını değiştirmez |
+| `altin.css` | "Siyah & Altın" tasarımı: siyah zemin, altın vurgular, hareketli ışıklar, telefonda tek satırlık araç listesi. Tasarım kişiye özeldir: üst çubuktaki palet düğmesinden ya da Ayarlar > Görünüm'den her cihazda ayrı seçilir |
 | `app.js` | Uygulamanın kendisi (pano, raporlar, saha modu, senkron) |
 | `nakliye.js`, `nakliye.css` | Nakliye programı (operatör ekranı): müşteri yükleri, boşta yükler, araca atama, seferler. Kurulum ve kullanım: `supabase/NAKLIYE.md` |
 | `nakliye.html`, `nakliye-sayfa.js`, `nakliye-sayfa.css` | Nakliye müşteri sayfası (kullanıcı adı ve şifreyle giriş; kullanıcısı olmayan müşteri için `?m=anahtar`) ve depo sayfası (`?d=anahtar`, şifresiz): 5 saniyede bir kendiliğinden yenilenir, yetki sunucuda doğrulanır |

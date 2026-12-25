@@ -205,7 +205,7 @@ test('hızlı arama (Ctrl+K): geliş, plaka kaydı ve sayfa bulunur', async ({ p
   expect(problems).toEqual([]);
 });
 
-test('ayarlardan Klasik tasarıma dönülür, seçim herkes için kaydedilir; güvenlik ekranı etkilenmez', async ({ page, context }) => {
+test('ayarlardan Klasik tasarıma dönülür, seçim yalnızca o cihazda kalır; güvenlik ekranı etkilenmez', async ({ page, context }) => {
   const problems = await openApp(page);
   await page.locator('.nav-item[data-page="settings"]').click();
   await expect(page.locator('[data-sk="design"] [data-v="kule"]')).toHaveAttribute('aria-pressed', 'true');
@@ -213,15 +213,14 @@ test('ayarlardan Klasik tasarıma dönülür, seçim herkes için kaydedilir; g�
   expect(await page.evaluate(() => document.documentElement.classList.contains('kule'))).toBe(false);
   await expect(page.locator('.sidebar .brand-mark img')).toHaveCount(1);
   await expect(page.locator('[data-action="k-search"]')).toHaveCount(0);
-  await page.locator('[data-action="app-save"]').click();
-  await expect(page.locator('#toast')).toContainText('Görünüm ayarları kaydedildi');
-  expect(await page.evaluate(() => window.__db.app_settings.find(r => r.key === 'appearance').value.design)).toBe('klasik');
-  // kayıttan sonra ayarlar sunucudan yeniden okunduğunda da Klasik kalır
+  await expect(page.locator('#save-bar.show')).toHaveCount(0);   // kişisel seçim: Kaydet gerekmez
+  // ortak ayarlar sunucudan yeniden okunsa da bu cihazın seçimi kalır
   await page.evaluate(() => window.__rtEmit('app_settings'));
   await page.locator('.nav-item[data-page="pano"]').click();
   await expect(page.locator('.heading .eyebrow')).toContainText('TESİS OPERASYON YÖNETİMİ');
   await expect(page.locator('.k-hero')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.classList.contains('kule'))).toBe(false);
+  expect(await page.evaluate(() => window.__calls.filter(c => c.fn === 'save_app_setting' || (c.table === 'app_settings' && c.op !== 'select')).length)).toBe(0);
   expect(problems).toEqual([]);
   // güvenlik ekranına yeni tasarım uygulanmaz
   const guard = await context.newPage();
@@ -4328,5 +4327,72 @@ test('sohbet hızlı yol: tek araçta plaka, dorse, müşteri, nakliyeci ve ruhs
     await expect(panel.locator('.chat-answer').last()).toHaveText('yapay zekâ');
   }
   expect((await rec('p1')).plate).toBe('CT 40 AMR - CT 42 AMT');
+  expect(problems).toEqual([]);
+});
+
+// Kişiye özel tasarım: Siyah & Altın
+const designOf = page => page.evaluate(() => { const c = document.documentElement.classList; return c.contains('altin') ? 'altin' : c.contains('kule') ? 'kule' : 'klasik'; });
+
+for (const role of ['editor', 'viewer']) {
+  test(`tasarım seçimi kişiye özel (${role}): üst çubuktan Siyah & Altın seçilir, yeniden açılınca kalır; başka cihaz etkilenmez`, async ({ page, browser }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    const problems = await openApp(page, { role });
+    await expect(page.locator('#app')).toContainText('34 ABC 123');
+    expect(await designOf(page)).toBe('kule');
+    await page.locator('[data-action="design-menu"]').click();
+    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(3);
+    await page.locator('.design-pop [data-v="altin"]').click();
+    expect(await designOf(page)).toBe('altin');
+    expect(await page.evaluate(() => document.documentElement.classList.contains('kule'))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+    await expect(page.locator('.design-pop')).toHaveCount(0);
+    await expect(page.locator('[data-action="theme-toggle"]')).toHaveCount(0);   // bu görünüm hep koyu
+    expect(await page.evaluate(() => window.__calls.filter(c => c.fn === 'save_app_setting' || (c.table === 'app_settings' && c.op !== 'select')).length)).toBe(0);
+    await page.reload();
+    await expect(page.locator('#app')).toContainText('34 ABC 123');
+    expect(await designOf(page)).toBe('altin');
+    const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, serviceWorkers: 'block', locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+    const other = await ctx.newPage();
+    await openApp(other, { role }, 'http://localhost:4173/');
+    await expect(other.locator('#app')).toContainText('34 ABC 123');
+    expect(await designOf(other)).toBe('kule');
+    await ctx.close();
+    await page.locator('[data-action="design-menu"]').click();
+    await page.locator('.design-pop [data-v="klasik"]').click();
+    expect(await designOf(page)).toBe('klasik');
+    expect(problems).toEqual([]);
+  });
+}
+
+test('Siyah & Altın telefonda: her araç kısa bir satırdır, ayrıntı satıra dokununca açılır; düğmeler çalışır', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { if (!localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', 'altin'); });   // yalnızca ilk açılışta
+  const problems = await openApp(page);
+  const card = page.locator('.vcard[data-card-id="v5"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.vc-info')).toBeHidden();
+  await expect(card.locator('.vc-foot')).toBeHidden();
+  expect((await card.boundingBox()).height).toBeLessThan(110);
+  // dar ekranda yatay taşma yok
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const mini = card.locator('[data-action="card-more"]');
+  await expect(mini).toContainText('26341200EX0001');
+  await mini.click();
+  await expect(card.locator('.vc-info')).toBeVisible();
+  await expect(card.locator('.vc-foot')).toBeVisible();
+  await expect(mini).toHaveAttribute('aria-expanded', 'true');
+  // T1 düğmesi satırdan basılır, açık kart açık kalır
+  await card.locator('label.vc-step.t1').click();
+  await expect.poll(() => page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').t1)).toBe(true);
+  await expect(card.locator('.vc-info')).toBeVisible();
+  await mini.click();
+  await expect(card.locator('.vc-info')).toBeHidden();
+  // başka görünümde kartlar eskisi gibi tam açıktır
+  await page.evaluate(() => localStorage.setItem('pcs-transit-yys.v1.design', 'kule'));
+  await page.reload();
+  await expect(page.locator('.vcard[data-card-id="v5"] .vc-info')).toBeVisible();
+  await expect(page.locator('.vcard[data-card-id="v5"] [data-action="card-more"]')).toBeHidden();
   expect(problems).toEqual([]);
 });
