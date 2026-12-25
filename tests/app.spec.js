@@ -4564,3 +4564,34 @@ test('canlı saha: dorsenin yanında aracın kendi müşterisi yazar (renk hazı
   await expect.poll(() => frame.evaluate(() => window.__yazilar.some(t => t.includes('ZED LOJ'))), { timeout: 30000 }).toBe(true);
   expect(problems).toEqual([]);
 });
+
+// Büyük plaka ayarında da plakalar tam görünmeli (sütun sabit genişlikteyken sondaki harfler kesiliyordu)
+for (const [design, plateSize, plateFont] of [['altin', 'buyuk', 'ayni'], ['altin', 'devasa', 'arialblack'], ['kule', 'buyuk', 'ayni'], ['klasik', 'buyuk', 'ayni']]) {
+  test(`plakalar kesilmez: ${design}, plaka boyutu ${plateSize}, yazı ${plateFont}`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.addInitScript(d => localStorage.setItem('pcs-transit-yys.v1.design', d), design);
+    const data = sampleData();
+    data.app_settings.push({ key: 'appearance', value: { plateSize, plateFont }, updated_at: '2026-09-01T08:00:00Z' });
+    Object.assign(data.visits.find(v => v.id === 'v5'), { plate: 'PB 7982 HT / PB 3528 EB' });
+    Object.assign(data.visits.find(v => v.id === 'v6'), { plate: 'CT 80 BWT / CT 70 BWT', carrier: 'TRANS GROUP INTERNATIONAL EOOD LOGISTIC' });
+    const problems = await openApp(page, { data });
+    await expect(page.locator('#app')).toContainText('PB 3528 EB');
+    const clipped = () => page.evaluate(() => [...document.querySelectorAll('#app .lp')].filter(l => l.getClientRects().length).filter(l => {
+      const n = l.querySelector('.lp-num') || l, box = l.closest('td, .vcard, aside'), r = l.getBoundingClientRect();
+      return n.scrollWidth > n.clientWidth + 1 || (box && r.right > box.getBoundingClientRect().right + 1);
+    }).map(l => (l.closest('td, .vcard, aside')?.className || '') + ': ' + l.textContent.trim()));
+    for (const size of [{ width: 1600, height: 1000 }, { width: 2400, height: 1250 }, { width: 1100, height: 900 }]) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(150);
+      expect(await clipped(), `tablo ${size.width}`).toEqual([]);
+      // geniş ekranda tablo yana taşmaz: uzun nakliyeci adı yük sütununu dışarı itmesin
+      if (size.width >= 1600) expect(await page.evaluate(() => [...document.querySelectorAll('.board-main .table-scroll')].map(e => e.scrollWidth - e.clientWidth).filter(x => x > 1)), `taşma ${size.width}`).toEqual([]);
+    }
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.locator('[data-action="view-mode"][data-v="cards"]').first().click();
+    await expect(page.locator('.vcard').first()).toBeVisible();
+    expect(await clipped(), 'kartlar').toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}
