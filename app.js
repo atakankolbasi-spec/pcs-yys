@@ -196,6 +196,8 @@ function operationsTable(rows,all){const lux=altinOn(),sorted=sortRows(rows);con
 /* ---------- Siyah & Altın, geniş ekran: yan kartın yerine seçili araç sahnesi (3B tır sahne.js'te) ---------- */
 function sahneUygun(){return altinOn()&&window.innerWidth>=1100;}
 function sahneAcik(){return sahneUygun()&&kGet(STORE+'.sahne')!=='gizli';}
+/* sahne ekranda tam görünmüyorsa oraya kaydırır */
+function sahneyeGit(){const s=document.querySelector('.sahne');if(!s)return;const r=s.getBoundingClientRect();if(r.top>=60&&r.bottom<=window.innerHeight)return;s.scrollIntoView({block:'start',behavior:'smooth'});}
 function kisaAd(n){return String(n||'Müşterisiz').split(/\s[-–]\s/).pop();}
 function custJump(rows){const m=new Map();for(const v of sortRows(rows)){const k=v.customer||'';m.set(k,(m.get(k)||0)+1);}
  return m.size>1?`<div class="cust-jump" role="group" aria-label="Müşteriye git">${[...m].map(([k,n])=>`<button type="button" data-action="cust-jump" data-name="${esc(k)}" style="--bc:${custColor(k)}"><i></i>${esc(kisaAd(k))}<b>${n}</b></button>`).join('')}</div>`:'';}
@@ -332,7 +334,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
   return;
  }
  if(a==='nav'){ui.page=b.dataset.page;render();return;}
- if(a==='select-visit'){if(window.innerWidth<1440&&canEdit()&&!sahneAcik()){pendingVisit=null;return openVisitForm(id);}ui.selected=id;{const md=document.getElementById('modal');if(md.open)closeModal();}if(ui.page!=='pano')ui.page='pano';render();if(sahneAcik())document.querySelector('.sahne')?.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
+ if(a==='select-visit'){if(window.innerWidth<1440&&canEdit()&&!sahneAcik()){pendingVisit=null;return openVisitForm(id);}ui.selected=id;{const md=document.getElementById('modal');if(md.open)closeModal();}if(ui.page!=='pano')ui.page='pano';render();if(sahneAcik())sahneyeGit();return;}
  if(a==='prev-week')return changeWeek(-1);if(a==='next-week')return changeWeek(1);
  if(a==='this-week'){ui.year=weekNow.year;ui.week=weekNow.week;ui.day='all';ui.collapsed.clear();return render();}
  if(a==='day'){ui.day=b.dataset.date;return render();}
@@ -371,7 +373,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='registry-form'){e.preventDefault();const f=e.target,fd=new FormData(f),id=f.dataset.id;const r={id:id||uid(),plate:plateText(fd.get('plate')),customer:String(fd.get('customer')||'').trim(),declaration:String(fd.get('declaration')||'').trim(),carrier:String(fd.get('carrier')||'').trim(),registration:kgText(fd.get('registration'))};if(!norm(r.plate)||!r.customer)return formError('Plaka ve m\u00fc\u015fteri zorunludur.');if(state.registry.some(x=>x.id!==id&&norm(x.plate)===norm(r.plate)))return formError('Bu plaka zaten kay\u0131tl\u0131. Mevcut kayd\u0131 d\u00fczenleyin.');if(!id&&state.registry.length>=10000)return formError('10.000 plaka s\u0131n\u0131r\u0131na ula\u015f\u0131ld\u0131.');if(await mutate(s=>{if(id)s.registry=s.registry.map(x=>x.id===id?r:x);else s.registry.push(r);})){const pending=pendingVisit;pendingVisit=null;closeModal();toast('Plaka kayd\u0131 kaydedildi.');if(pending)openVisitForm(pending.editingId||null,pending.date,{...pending,plate:r.plate});}return;}
  if(e.target.id==='visit-form'){e.preventDefault();const f=e.target,id=f.dataset.id,v=visitFields(f);const source=matchPlate(v.plate);if(source)v.plate=source.plate;if(f.elements.fee_amount&&f.elements.fee_amount.value.trim()&&!Number.isFinite(parseAmount(f.elements.fee_amount.value)))return formError('Ücret yalnızca sayı olmalı (örneğin 90 ya da 90,50).');if(!validDate(v.date))return formError('Ge\u00e7erli bir geli\u015f tarihi se\u00e7in.');if(weekday(v.date)===0)return formError('Pazar g\u00fcn\u00fc kay\u0131t al\u0131nmaz. Pazartesi\u2013Cumartesi aras\u0131nda bir g\u00fcn se\u00e7in.');const reg=matchPlate(v.plate);const skipReg=!reg&&id&&f.dataset.original===norm(v.plate);if(!v.customer)return formError('M\u00fc\u015fteri ad\u0131 zorunludur.');if(state.visits.some(x=>x.id!==id&&x.date===v.date&&norm(x.plate)===norm(v.plate))&&!window.confirm('Bu plaka i\u00e7in ayn\u0131 g\u00fcnde ba\u015fka bir geli\u015f kayd\u0131 var. Ayr\u0131 bir geli\u015f olarak kaydetmek istiyor musunuz?'))return;let regNote='';if(!skipReg){if(!reg)v.plate=plateText(v.plate);const ch=registryChange(reg,v);if(ch){if(!await writeRegistry(ch))return;regNote=ch.insert?'Ara\u00e7 geli\u015fi kaydedildi ve plaka kay\u0131tlar\u0131na eklendi.':'Ara\u00e7 geli\u015fi kaydedildi; plaka kayd\u0131ndaki bo\u015f bilgiler tamamland\u0131.';}}const prev=id?state.visits.find(x=>x.id===id):null;if(prev&&!('fee_amount' in v)){v.fee_amount=prev.fee_amount;v.fee_currency=prev.fee_currency;}v.id=id||uid();v.createdAt=prev?.createdAt||new Date().toISOString();if(await mutate(s=>{if(id)s.visits=s.visits.map(x=>x.id===id?v:x);else s.visits.push(v);})){const w=weekInfo(v.date);if(w.year!==ui.year||w.week!==ui.week){ui.year=w.year;ui.week=w.week;ui.day=v.date;}else if(ui.day!=='all')ui.day=v.date;ui.collapsed.delete(v.date);closeModal();render();toast(regNote||'Ara\u00e7 geli\u015fi kaydedildi.');ruhsatAfterSave();}return;}
 });
-window.PCS_TEST={parseFee,parseAmount,feeOf,norm,plateCountry,fmtCompactPlate,weekInfo,monday,addDays,validDate,weekday,stats,validateData,ruhsatPlates,ruhsatKinds,ruhsatResolve,ruhsatRank,ruhsatWeights,ruhsatPickWeights,getState:()=>structuredClone(state),getUI:()=>({...ui,collapsed:[...ui.collapsed]}),today:TODAY};
+window.PCS_TEST={parseFee,parseAmount,feeOf,norm,plateCountry,plateCountries,fmtCompactPlate,weekInfo,monday,addDays,validDate,weekday,stats,validateData,ruhsatPlates,ruhsatKinds,ruhsatResolve,ruhsatRank,ruhsatWeights,ruhsatPickWeights,getState:()=>structuredClone(state),getUI:()=>({...ui,collapsed:[...ui.collapsed]}),today:TODAY};
 const client = window.createPCSClient('https://ollrccfqiqilbflanuik.supabase.co','sb_publishable_BV4TQSJ5lCNyTdRZV-Ouvg_bDOzBNQk');
 let account=null, role='viewer', busy=false, loading=false, resync=false, generation=0, formVersion=null, lastSync='';
 const writeActions=new Set(['cust-add','move-up','move-down','clear-order','bulk-onsite','bulk-t1','bulk-done','bulk-clear','prio-up','prio-down','prio-del','prio-add','prio-save','add-visit','edit-visit','delete-visit','add-reg','edit-reg','delete-reg','register-current','app-save','app-reset','app-preset','link-show','link-rotate','glink-show','glink-rotate','gvlink-show','gvlink-rotate','gacc-add','gacc-on','gacc-off','gacc-del','rep-save','rep-rotate','bkp-save','carry-next','bulk-next','wa-contacts-save','import-reg','import-confirm','clink-open','clink-rotate','ruhsat-open','msg-read','msg-apply','msg-all','msg-form','msg-addnew','msg-skip','msg-dismiss','msg-reread','ruhsat-add','ruhsat-form','ruhsat-clear','ruhsat-clip','ruhsat-dismiss','ruhsat-kg','ruhsat-kg-ok','ruhsat-reread']);
@@ -674,12 +676,12 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='kantar-form')retu
 document.addEventListener('click',e=>{const tr=e.target.closest?.('table.operations tr[data-row-id]');if(!tr||(window.innerWidth<1440&&!sahneAcik())||e.defaultPrevented)return;
  const hit=e.target.closest('button,a,input,label,select,textarea,summary,[data-action]');if(hit&&tr.contains(hit))return;
  if(String(window.getSelection?.()||'').trim())return;
- const id=tr.dataset.rowId,same=panelId===id;ui.selected=id;if(!same)render();});
+ const id=tr.dataset.rowId,same=panelId===id;ui.selected=id;if(!same)render();if(sahneAcik())sahneyeGit();});
 function regNum(s){const k=kgText(s);return /^\d[\d.,]* KG$/.test(k)?k.slice(0,-3):String(s??'');}
 function kgField(val,full){return `<div class="field${full?' full':''}"><label for="f-registration">Ruhsat (kilo) <span class="optional">(isteğe bağlı)</span></label><div class="input-suffix"><input id="f-registration" name="registration" type="text" inputmode="decimal" value="${esc(regNum(val))}" maxlength="150" placeholder="Örn. 15400" autocomplete="off"><span aria-hidden="true">KG</span></div><small>Sadece sayıyı yazın; kaydederken sonuna KG eklenir.</small></div>`;}
 document.addEventListener('input',e=>{if(e.target.id==='f-plate'||e.target.id==='f-carrier'){const p=document.getElementById('plate-preview'),v=document.getElementById('f-plate')?.value.trim()||'';if(p)p.innerHTML=v?plateHTML(v.toLocaleUpperCase('tr-TR'),'',document.getElementById('f-carrier')?.value):'';}});
 /* plaka ülkesi, simgeler, kart görünümü */
-var PLATE_COUNTRY={TR:['Türkiye',0],BG:['Bulgaristan',1],RO:['Romanya',1],GR:['Yunanistan',1],HU:['Macaristan',1],AL:['Arnavutluk',0],UA:['Ukrayna',0],MD:['Moldova',0],CZ:['Çekya',1]};
+var PLATE_COUNTRY={TR:['Türkiye',0],BG:['Bulgaristan',1],RO:['Romanya',1],GR:['Yunanistan',1],HU:['Macaristan',1],AL:['Arnavutluk',0],UA:['Ukrayna',0],MD:['Moldova',0],CZ:['Çekya',1],PL:['Polonya',1],SK:['Slovakya',1],SI:['Slovenya',1],HR:['Hırvatistan',1],RS:['Sırbistan',0],BA:['Bosna Hersek',0],MK:['Kuzey Makedonya',0],LT:['Litvanya',1],LV:['Letonya',1],EE:['Estonya',1],DE:['Almanya',1],AT:['Avusturya',1],IT:['İtalya',1],NL:['Hollanda',1]};
 var BG_RE=/^(A|B|BH|BP|BT|E|EB|EH|K|KH|M|H|OB|P|PA|PB|PK|PP|C|CA|CB|CC|CH|CM|CO|CT|T|TX|X|Y)\d{4}[A-Z]{1,2}$/;
 var RO_RE=/^(B\d{2,3}|(AB|AR|AG|BC|BH|BN|BT|BV|BR|BZ|CS|CL|CJ|CT|CV|DB|DJ|GL|GR|GJ|HR|HD|IL|IS|IF|MM|MH|MS|NT|OT|PH|SM|SJ|SB|SV|TR|TM|TL|VS|VL|VN)\d{2,3})[A-Z]{3}$/;
 /* Macaristan: 2022'den beri 4 harf + 3 rakam (AA BC-123). Eski Macar plakası (ABC-123) Moldova plakasıyla aynı biçimde;
@@ -687,8 +689,19 @@ var RO_RE=/^(B\d{2,3}|(AB|AR|AG|BC|BH|BN|BT|BV|BR|BZ|CS|CL|CJ|CT|CV|DB|DJ|GL|GR|
 var HU_CARRIER=/\b(KFT|ZRT|NYRT)\b|HUNGAR|MAGYAR/i;
 function plateCountry(p,hu){const c=latinPlate(p||'').toLocaleUpperCase('tr-TR').replace(/İ/g,'I').replace(/[\s.\-]/g,'');
  if(/^\d{2}[A-Z]{1,3}\d{2,5}$/.test(c))return 'TR';if(BG_RE.test(c))return 'BG';/* Çekya: 1 rakam + bölge harfi + 1 harf/rakam + 4 rakam (3BT 6494, 1A2 3456) */if(/^[1-9][ABCEHJKLMPSTUZ][A-Z0-9]\d{4}$/.test(c))return 'CZ';if(RO_RE.test(c))return 'RO';if(/^[A-Z]{3}\d{4}$/.test(c))return 'GR';if(/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(c))return 'AL';if(/^[A-Z]{2}\d{4}[A-Z]{2}$/.test(c))return 'UA';if(/^[A-Z]{4}\d{3}$/.test(c))return 'HU';if(/^[A-Z]{3}\d{3}$/.test(c))return hu?'HU':'MD';return '';}
+/* Biçimden tanınmayan ya da birkaç ülkede ortak olan (GR, MD, AL, UA biçimli) plakada nakliyecinin adı / şirket eki yol gösterir.
+   Yalnızca gösterim içindir; ruhsat okumanın kullandığı plateCountry sıkı kalır. Sıra önemli: AT, DE'den önce. */
+var ULKE_IPUCU=[['PL',/SP\.?\s*Z\s*\.?\s*O\.?\s*O|SPZOO|\bSP\.\s*J\b|POLSKA|POLAND|SPÓŁKA/],['MK',/DOOEL|SKOPJE|MACEDONIA|MAKEDON/],['RS',/SRBIJA|SERBIA|BEOGRAD|NOVI SAD/],['BA',/BOSNIA|BOSNA|SARAJEVO|BANJA LUKA/],
+ ['HR',/CROATIA|HRVATSKA|ZAGREB/],['SI',/SLOVENIA|SLOVENIJA|LJUBLJANA/],['SK',/SLOVAK|SLOVENSKO|BRATISLAVA/],['CZ',/CZECH|PRAHA/],['LT',/\bUAB\b|LITHUAN|LIETUV/],['LV',/\bSIA\b|LATVI/],['EE',/\bOÜ(?![A-Z])|ESTONI/],
+ ['AT',/AUSTRIA|\bWIEN\b/],['DE',/GMBH|DEUTSCHLAND|GERMANY/],['IT',/ITALIA|ITALY|TRASPORT|\bS\.P\.A\b/],['NL',/NEDERLAND|HOLLAND|\bB\.V\b/],['BG',/\bE?OOD\b|BULGARIA|ЕООД|ООД/],['RO',/ROMANIA|ROMÂNIA/],['GR',/HELLAS|GREECE/],['UA',/UKRAIN/],['MD',/MOLDOVA|CHISINAU/],['AL',/\bSH\.?P\.?K\b|ALBANIA/]];
+function plateShown(p,hu,carrier){const cc=plateCountry(p,hu);if(cc&&!['GR','MD','AL','UA'].includes(cc))return cc;
+ const c=latinPlate(p||'').toLocaleUpperCase('tr-TR').replace(/İ/g,'I').replace(/[\s.\-]/g,'');if(c.length<5||!/\d/.test(c)||!/[A-Z]/.test(c))return cc;
+ const k=String(carrier||'').toUpperCase().replace(/İ/g,'I'),ipucu=ULKE_IPUCU.find(([,re])=>re.test(k))?.[0]||(/\bS\.?\s*R\.?\s*O\b/.test(k)?(/^[A-Z]{2}\d{3}[A-Z]{2}$/.test(c)?'SK':'CZ'):'');
+ if(ipucu)return ipucu;
+ /* nakliyeci yol göstermiyorsa: Lehistan biçimi (il harfiyle başlar, 4 rakam + 1 harf) */
+ return !cc&&/^[BCDEFGKLNOPRSTWZ][A-Z]{1,2}\d{4}[A-Z]$/.test(c)?'PL':cc;}
 /* [çekici ülkesi, dorse ülkesi, çekici, dorse] */
-function plateCountries(p,carrier){const [tr,dr]=splitPlate(p);const hu=HU_CARRIER.test(carrier||'')||plateCountry(tr)==='HU'||plateCountry(dr)==='HU';return [tr?plateCountry(tr,hu):'',dr?plateCountry(dr,hu):'',tr,dr];}
+function plateCountries(p,carrier){const [tr,dr]=splitPlate(p);const hu=HU_CARRIER.test(carrier||'')||plateCountry(tr)==='HU'||plateCountry(dr)==='HU';return [tr?plateShown(tr,hu,carrier):'',dr?plateShown(dr,hu,carrier):'',tr,dr];}
 function splitPlate(p){const s=String(p||'').trim();let parts=s.split(/\s*[–—\/]\s*|\s+-\s*|\s*-\s+/).filter(Boolean);if(parts.length===1)parts=s.split(/(?<=[A-ZÇĞİÖŞÜ])-(?=[A-ZÇĞİÖŞÜ])/i).filter(Boolean);return parts.slice(0,2).map(x=>x.trim().replace(/\s+/g,' '));}
 var EU_STARS=(()=>{let d='';for(let i=0;i<12;i++){const a=i*Math.PI/6;d+=`<circle cx="${(12+8*Math.cos(a)).toFixed(2)}" cy="${(12+8*Math.sin(a)).toFixed(2)}" r="1.3" fill="#ffd33d"/>`;}return `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;})();
 function plateHTML(p,size='',carrier=''){if(appearance?.plateBand==='off')return `<span class="lp-plain">${esc(p)}</span>`;const [c1,c2,tr,dr]=plateCountries(p,carrier);if(!tr)return '—';const i1=PLATE_COUNTRY[c1];
@@ -2827,8 +2840,8 @@ const DRV_LANG={
  ru:['Русский','ПАРКОВКА СВОБОДНА. ПОЖАЛУЙСТА, ПОДЪЕЗЖАЙТЕ НА ВЕСЫ.'],
  sr:['Srpski','PARKING JE SLOBODAN. MOLIMO VAS, DOĐITE NA VAGU.'],
  pl:['Polski','MIEJSCE NA PARKINGU JEST WOLNE. PROSZĘ PODJECHAĆ NA WAGĘ.']};
-const DRV_BY_COUNTRY={TR:'tr',BG:'bg',RO:'ro',MD:'ro',GR:'el',HU:'hu',CZ:'cs',AL:'sq',UA:'uk'},DRV_CALL={TR:'90',BG:'359',RO:'40',MD:'373',GR:'30',HU:'36',CZ:'420',AL:'355',UA:'380'};
-const drvCountry=v=>{const c=plateCountries(v.plate,'');return c[0]||c[1]||'';};
+const DRV_BY_COUNTRY={TR:'tr',BG:'bg',RO:'ro',MD:'ro',GR:'el',HU:'hu',CZ:'cs',AL:'sq',UA:'uk',PL:'pl',SK:'cs',RS:'sr',BA:'sr',HR:'sr',MK:'sr'},DRV_CALL={TR:'90',BG:'359',RO:'40',MD:'373',GR:'30',HU:'36',CZ:'420',AL:'355',UA:'380',PL:'48',SK:'421',SI:'386',HR:'385',RS:'381',BA:'387',MK:'389',LT:'370',LV:'371',EE:'372',DE:'49',AT:'43',IT:'39',NL:'31'};
+const drvCountry=v=>{const c=plateCountries(v.plate,v.carrier||'');return c[0]||c[1]||'';};
 const drvAutoLang=v=>DRV_BY_COUNTRY[drvCountry(v)]||'en';
 const drvLang=(v,d)=>DRV_LANG[d.lang]?d.lang:drvAutoLang(v);
 /* telefon -> WhatsApp numarası (yalnızca rakam, ülke kodlu). "+359…" ve "00359…" olduğu gibi; "0532…" ve ülke kodsuz kısa numara plakanın ülke koduyla */
