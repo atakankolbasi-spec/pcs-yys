@@ -14,8 +14,9 @@ Site GitHub Pages'te yayınlanır: https://atakankolbasi-spec.github.io/pcs-yys/
 | `gizlilik.html` | Herkese açık gizlilik politikası (Meta/WhatsApp uygulaması bu adresi ister). Veri silme bölümü: `gizlilik.html#veri-silme` |
 | `app.css` | Tüm görünüm / stil (Klasik tasarım) |
 | `kule.css` | "Kontrol Kulesi" tasarımı: yüzen koyu yan menü, cam üst çubuk, renkli çerçeveli karşılama bandı (aşağı inince kısa hali üstte sabit kalır), genel bakış kartları, hızlı arama (Ctrl+K). Varsayılan budur; Ayarlar > Tasarım ve hazır temalar > Klasik ile önceki görünüme dönülür. Güvenlik ve saha ekranını değiştirmez |
-| `altin.css` | "Siyah & Altın" tasarımı: siyah zemin, altın vurgular, hareketli ışıklar, premium araç tablosu (müşteri özeti, duruma göre süzgeç), telefonda tek satırlık araç listesi. Tasarım kişiye özeldir: üst çubuktaki palet düğmesinden ya da Ayarlar > Görünüm'den her cihazda ayrı seçilir |
+| `altin.css` | "Siyah & Altın" tasarımı: siyah zemin, altın vurgular, hareketli ışıklar, her müşteri için ayrı panel (özet, küçük tır, müşteri linki, WhatsApp, araç ekleme, daraltma), duruma göre süzgeç, geniş ekranda (1100 px ve üstü) yan kart yerine seçili aracın sahnesi ("Sahneyi gizle" ile kapatılır), telefonda tek satırlık araç listesi. Tasarım kişiye özeldir: üst çubuktaki palet düğmesinden ya da Ayarlar > Görünüm'den her cihazda ayrı seçilir |
 | `saha.html`, `saha/` | Panoya gömülü 3D "Canlı saha" (tek başına açılınca örnek verilerle çalışır): durum süzgeçleri, plaka arama, araç kartı (süre, beyanname, Tesiste / T1 / Bitti düğmeleri, WhatsApp) ve en uzun bekleyenler. Siyah & Altın'da gece görünümü |
+| `sahne.js` | Siyah & Altın'daki 3B tır: seçili araç sahnesi ve müşteri panellerindeki küçük görseller. 3B kütüphane ve modeller (`saha/`) ancak gerektiğinde yüklenir; WebGL yoksa sahne görselsiz çalışır |
 | `app.js` | Uygulamanın kendisi (pano, raporlar, saha modu, senkron) |
 | `nakliye.js`, `nakliye.css` | Nakliye programı (operatör ekranı): müşteri yükleri, boşta yükler, araca atama, seferler. Kurulum ve kullanım: `supabase/NAKLIYE.md` |
 | `nakliye.html`, `nakliye-sayfa.js`, `nakliye-sayfa.css` | Nakliye müşteri sayfası (kullanıcı adı ve şifreyle giriş; kullanıcısı olmayan müşteri için `?m=anahtar`) ve depo sayfası (`?d=anahtar`, şifresiz): 5 saniyede bir kendiliğinden yenilenir, yetki sunucuda doğrulanır |
@@ -26,7 +27,7 @@ Site GitHub Pages'te yayınlanır: https://atakankolbasi-spec.github.io/pcs-yys/
 | `xlsx-templates.js` | Excel şablonları (openpyxl ile üretildi) |
 | `vendor.js` | Supabase istemcisi |
 | `sw.js` | Service worker: internet yokken sitenin açılmasını sağlar |
-| `fonts/` | Roboto, Inter ve Plus Jakarta Sans yazı tipleri (WOFF2; Inter ve Plus Jakarta Sans SIL Open Font License, lisans metinleri aynı klasörde) |
+| `fonts/` | Roboto, Inter, Plus Jakarta Sans, Cormorant Garamond ve Barlow Semi Condensed yazı tipleri (WOFF2; Roboto dışındakiler SIL Open Font License, lisans metinleri aynı klasörde) |
 | `ocr/` | "Ruhsattan ekle" için tarayıcıda çalışan metin okuma programı (Tesseract). Ayrıntı: `ocr/README.md` |
 | `_headers` | Sunucu güvenlik başlıkları. **GitHub Pages'te etkisizdir**; site Cloudflare Pages veya Netlify'a taşınırsa kullanılır. Gömülmeye (iframe) karşı koruma bu yüzden `app.js` başında yapılır. |
 | `supabase/` | Veritabanı tarafı notları, kurulum SQL'leri ve WhatsApp sunucu fonksiyonu. WhatsApp kurulumu: `supabase/WHATSAPP.md`, mesajdan ve sağ alttaki sohbet balonundan araç ekleme (yazı ya da liste fotoğrafı), kayıt düzeltme ve soru sorma (Gemini): `supabase/MESAJ.md` |
