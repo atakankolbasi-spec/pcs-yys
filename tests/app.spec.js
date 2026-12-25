@@ -4682,8 +4682,11 @@ test('sahne 3B: tır çizilir ve müşteri panellerinde küçük tır görüntü
   const problems = await altinAc(page);
   await expect(page.locator('.sahne-yer canvas')).toBeVisible({ timeout: 90000 });   // modeller ve yazılım GL ilk seferde yavaş
   await expect.poll(() => page.evaluate(() => window.PCSSahne && window.PCSSahne.durum.arac), { timeout: 120000 }).toBe('B 123 XYZ|LİN LOJ');
+  // ekran kartı olmayan (yazılımla çizen) cihazda sahne sabit çizilir; sürekli canlandırma sayfayı kilitlemez
+  expect(await page.evaluate(() => window.PCSSahne.durum.canli)).toBe(false);
   await expect.poll(() => page.locator('.cust-panel img[data-kamyon]').first().evaluate(i => i.src.startsWith('data:image/png')), { timeout: 120000 }).toBe(true);
   await page.locator('.sahne [data-action="sahne-next"]').click();
-  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac)).not.toBe('B 123 XYZ|LİN LOJ');
+  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).not.toBe('B 123 XYZ|LİN LOJ');
+  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).toBe('34 ABC 123|BULTRANS');
   expect(problems).toEqual([]);
 });

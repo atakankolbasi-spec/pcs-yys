@@ -3,7 +3,7 @@
  * yüklenemezse ya da cihaz WebGL desteklemezse sahne düz zeminle, panel başlıkları görselsiz çalışmaya devam eder. */
 (() => {
   'use strict';
-  const durum = { arac: '' };
+  const durum = { arac: '', canli: false };   /* canli: sahne sürekli canlandırılıyor mu */
   let kutuphane = null, T = null, modelC = null, modelD = null, bozuk = false;
   let istek = null;               /* sahnede gösterilmesi istenen son araç */
   let sahne = null;               /* kurulan büyük sahne (tek tuval, ekran yenilense de korunur) */
@@ -109,8 +109,12 @@
   /* ---------- büyük sahne ---------- */
   function sahneKur() {
     const cv = document.createElement('canvas'), R = cizici(cv, true), scene = new T.Scene();
+    /* ekran kartı yoksa (yazılımla çizim) her kare çok uzun sürer ve sayfa kilitlenir: gölgesiz, düşük çözünürlükte, durağan çizilir */
+    const gl = R.getContext(), bilgi = gl.getExtension('WEBGL_debug_renderer_info');
+    const yazilim = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(bilgi ? String(gl.getParameter(bilgi.UNMASKED_RENDERER_WEBGL)) : '');
+    R.shadowMap.enabled = !yazilim;
     scene.environment = ortam(R);
-    const arka = isiklar(scene, true);
+    const arka = isiklar(scene, !yazilim);
     const zemin = new T.Mesh(new T.CircleGeometry(30, 96), new T.MeshStandardMaterial({ color: '#070605', roughness: .46, metalness: .5, transparent: true, opacity: .93, alphaMap: isima([[0, '#ffffff'], [.55, '#e8e8e8'], [1, '#000000']]), envMapIntensity: .35 }));
     zemin.rotation.x = -Math.PI / 2; zemin.position.y = -.01; zemin.receiveShadow = true; scene.add(zemin);
     const eklemeli = (color, opacity, map) => new T.MeshBasicMaterial(Object.assign({ color, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }, map ? { map } : null));
@@ -153,7 +157,7 @@
       const kap = yer.parentElement, sol = kap.querySelector('.sahne-sol'), sag = kap.querySelector('.sahne-sag');
       const l = sol ? Math.max(0, sol.getBoundingClientRect().right - k.left) : 0, sg = sag ? Math.max(0, k.right - sag.getBoundingClientRect().left) : 0;
       const bosluk = Math.max(260, W - l - sg), olcek = Math.max(1, 1.38 * H / bosluk);
-      R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); R.setSize(W, H, false);
+      R.setPixelRatio(yazilim ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); R.setSize(W, H, false);
       cam.aspect = W / H; cam.fov = 2 * Math.atan(Math.tan(12 * Math.PI / 180) * olcek) * 180 / Math.PI;
       cam.setViewOffset(W, H, (sg - l) / 2, 0, W, H); cam.updateProjectionMatrix();
       return true;
@@ -164,7 +168,7 @@
       kare = requestAnimationFrame(dongu);
       if (document.hidden || simdi - kaydirma < 160 || simdi - son < 32) return;
       /* cihaz yetişemiyorsa (art arda çok geç kare) hareketi bırak, durağan görüntü kalsın */
-      if (son && simdi - son > 140 && simdi - son < 4000 && simdi - kaydirma > 1000) { if (++yavas > 5) { hareket = false; return; } } else yavas = 0;
+      if (son && simdi - son > 140 && simdi - kaydirma > 1000) { if (++yavas > 5) { hareket = durum.canli = false; return; } } else yavas = 0;
       son = simdi; ciz(simdi);
     }
     const oynat = () => { son = 0; if (!kare && hareket) kare = requestAnimationFrame(dongu); };
@@ -174,7 +178,7 @@
 
     return {
       goster(hedef, arac, hareketli) {
-        yer = hedef; hareket = !!hareketli && !matchMedia('(prefers-reduced-motion: reduce)').matches && yavas <= 5; gorunur = true;
+        yer = hedef; hareket = durum.canli = !!hareketli && !yazilim && !matchMedia('(prefers-reduced-motion: reduce)').matches && yavas <= 5; gorunur = true;
         if (cv.parentNode !== yer) yer.append(cv);
         boyutGozcu?.disconnect(); boyutGozcu?.observe(yer); gorusGozcu?.disconnect(); gorusGozcu?.observe(yer);
         const yeni = arac.plate + '|' + arac.customer, tam = yeni + '|' + arac.color;
@@ -187,7 +191,7 @@
         if (sigdir()) { ciz(performance.now()); durum.arac = yeni; }
         oynat();
       },
-      dur() { if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
+      dur() { if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; durum.canli = false; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
     };
   }
 
