@@ -4497,7 +4497,10 @@ test('Siyah & Altın tablo: müşteri özeti, duruma göre süzme, eksik beyanna
   await expect(chip('onsite')).toHaveAttribute('aria-pressed', 'true');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute('data-row-id', 'v5');
-  await expect(rows.first().locator('.decl-sub')).toHaveText('KAAN LOJ.');
+  // nakliyeci, beyannamenin altında değil kendi sütununda
+  await expect(page.locator('table.premium thead th').filter({ hasText: /^Nakliyeci$/ })).toHaveCount(1);
+  await expect(rows.first().locator('td.declaration')).toHaveText('26341200EX0001');
+  await expect(rows.first().locator('td.carrier')).toHaveText('KAAN LOJ.');
   await chip('done').click();
   await expect(rows).toHaveCount(0);
   await expect(page.locator('.st-empty')).toContainText('Bu durumda araç yok');
@@ -4505,7 +4508,8 @@ test('Siyah & Altın tablo: müşteri özeti, duruma göre süzme, eksik beyanna
   await expect(rows).toHaveCount(3);
   await expect(page.locator('.block-head-bar', { hasText: 'BULTRANS' }).locator('.bh-stats')).toContainText('0 tamamlandı');
   // beyanname yazılmamışsa "Eksik" düğmesine basınca kayıt penceresi açılır
-  await page.locator('[data-row-id="v6"] .miss-fill').click();
+  await expect(page.locator('[data-row-id="v6"] td.carrier .miss-fill')).toHaveText('Nakliyeci eksik');
+  await page.locator('[data-row-id="v6"] td.declaration .miss-fill').click();
   await expect(page.locator('#modal')).toContainText('CB 1234 AB');
   await page.locator('#modal [data-action="close-modal"]').first().click();
   // diğer tasarımlarda tablo eskisi gibi
@@ -4513,5 +4517,37 @@ test('Siyah & Altın tablo: müşteri özeti, duruma göre süzme, eksik beyanna
   await page.reload();
   await expect(page.locator('#app')).toContainText('34 ABC 123');
   for (const s of ['.st-filter', '.bh-stats', '.decl-sub', '.miss-fill']) await expect(page.locator(s)).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('müşteri renkleri: seçilmeyen her müşteri kendi otomatik rengini alır, seçilen renk kalır', async ({ page }) => {
+  const data = sampleData();
+  const chosen = ['#ef4444', '#22c55e', '#2563eb', '#22d3ee', '#facc15', '#a78bfa'];   // altı renk elle seçilmiş
+  data.app_settings.push({ key: 'customer_priority', value: chosen.map((color, i) => ({ match: ['BULTRANS', 'MÜŞTERİ-B', 'MÜŞTERİ-C', 'MÜŞTERİ-D', 'MÜŞTERİ-E', 'MÜŞTERİ-F'][i], color })), updated_at: '2026-09-01T08:00:00Z' });
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), diff = (a, b) => Math.hypot(...rgb(a).map((n, i) => n - rgb(b)[i]));
+  const extra = (id, customer, created) => ({ ...data.visits.find(v => v.id === 'v6'), id, plate: '06 ZZ ' + id, customer, created_at: created });
+  data.visits.push(extra('v8', 'ABC NAKLİYAT', '2026-09-23T05:10:00Z'), extra('v9', 'ATEŞER', '2026-09-23T05:11:00Z'));
+  const colors = async p => {
+    await expect(p.locator('.day-block .block-head-bar').first()).toBeVisible();
+    return p.locator('.day-block .block-head-bar').evaluateAll(l => Object.fromEntries(l.map(e => [e.querySelector('.block-head-name').textContent.trim(), e.style.getPropertyValue('--bc').trim()])));
+  };
+  const problems = await openApp(page, { data });
+  const first = await colors(page);
+  expect(Object.keys(first).sort()).toEqual(['ABC NAKLİYAT', 'ATEŞER', 'BULTRANS', 'LİN LOJ', 'TORNADO'].filter(n => n in first).sort());
+  expect(Object.keys(first).length).toBeGreaterThanOrEqual(4);
+  expect(first.BULTRANS).toBe('#ef4444');
+  const auto = Object.entries(first).filter(([n]) => n !== 'BULTRANS').map(([, c]) => c);
+  for (const c of auto) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  expect(auto).not.toContain('#5eead4');
+  // otomatik renkler birbirinden de, elle seçilenlerden de gözle ayrılır
+  auto.forEach((c, i) => [...chosen, ...auto.slice(0, i)].forEach(o => expect(diff(c, o), c + ' / ' + o).toBeGreaterThanOrEqual(60)));
+  // yeni bir müşteri gelince eskilerin rengi değişmez
+  data.visits.push(extra('v10', 'AAA YENİ MÜŞTERİ', '2026-09-23T07:00:00Z'));
+  const p2 = await page.context().newPage();
+  await openApp(p2, { data });
+  const second = await colors(p2);
+  for (const [n, c] of Object.entries(first)) expect(second[n]).toBe(c);
+  expect(Object.values(second).filter(c => c === second['AAA YENİ MÜŞTERİ'])).toHaveLength(1);
+  await p2.close();
   expect(problems).toEqual([]);
 });
