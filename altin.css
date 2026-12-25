@@ -1,0 +1,203 @@
+/* Siyah & Altın tasarımı (kişiye özel): Kontrol Kulesi yerleşiminin üzerine siyah zemin, altın vurgu, canlı durum renkleri ve
+   hareketli ışıklar. Yalnızca html.altin iken etkilidir. Hareket kapatılmışsa (Ayarlar > Hareketler ya da cihazın "hareketi
+   azalt" ayarı) bütün canlandırmalar durur. */
+@keyframes altDrift { 0% { transform: translate3d(-4%, -3%, 0) scale(1); } 50% { transform: translate3d(5%, 4%, 0) scale(1.12); } 100% { transform: translate3d(-3%, 5%, 0) scale(1.04); } }
+@keyframes altFlow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+@keyframes altSweep { 0%, 45% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(440%) skewX(-18deg); } }
+@keyframes altRun { from { transform: translateX(0); } to { transform: translateX(232%); } }
+@keyframes altPing { 0% { opacity: .9; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes altTwinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* ---------- zemin: yavaşça gezen altın, mavi ve yeşil ışıklar ---------- */
+html.kule.altin[data-theme="dark"] body {
+  --k-ink: #f8f2e2; --k-ink2: #e6ddc4; --k-mut: #aba28a; --k-line: #d4af3733; --k-card: #121214; --k-soft: #1c1a16; --k-wait: #726b56;
+  --k-bg: #08080a; --k-a-soft: #2c240e; --k-a2: #ffd76a; --k-brand2: #1d1a12;
+  --k-sh1: 0 1px 2px #0008; --k-sh2: 0 2px 8px #0009, 0 18px 40px #0008;
+  background: #08080a;
+}
+html.kule.altin body::before {
+  content: ""; position: fixed; inset: -15vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(34vmax 24vmax at 22% 18%, #e5bd4540, transparent 70%),
+    radial-gradient(30vmax 26vmax at 82% 66%, #2f86ff2b, transparent 70%),
+    radial-gradient(26vmax 20vmax at 66% 8%, #00d68f22, transparent 70%),
+    radial-gradient(30vmax 22vmax at 16% 88%, #ff7a1f1f, transparent 70%);
+  animation: altDrift 18s ease-in-out infinite alternate; will-change: transform;
+}
+
+/* ---------- altın çerçeveler ---------- */
+html.kule.altin:not([data-frame-look="sade"]) {
+  --k-frame: linear-gradient(125deg, #fff0b3 0%, #e0b93f 18%, #5c4610 40%, #3a2e0e 60%, #e0b93f 82%, #ffd76a 100%);
+  --k-fw: 1.5px;
+  --k-glow: 0 0 28px -16px #ffd76acc, 0 14px 34px -22px #000;
+}
+html.kule.altin .sidebar { background: linear-gradient(180deg, #16140f, #0a0a0b) !important; border-right: 1px solid #d4af3740; }
+html.kule.altin .sidebar .nav-item.active { background: linear-gradient(135deg, #ffe58f, #d9ac35) !important; color: #1d1400 !important; box-shadow: 0 8px 24px -8px #ffd76a; }
+html.kule.altin .sidebar .nav-item.active::before { background: #ffd76a; }
+html.kule.altin .sidebar .nav-item:hover:not(.active) { background: #d4af3722; color: #ffe08a; }
+
+/* seçili araç kartı: altın çerçeve, nefes alan ışıma */
+html.kule.altin #app .side-card { position: relative; border: 2px solid #d9ac35 !important; background: #121214 !important; }
+html.kule.altin #app .side-card::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 34px -4px #ffd76a99, inset 0 0 26px -14px #ffd76a; animation: altTwinkle 2.8s ease-in-out infinite; will-change: opacity; }
+
+/* ---------- düğmeler: altın, üzerinden ışık geçer ---------- */
+html.altin #app .btn.primary, html.altin .k-pinbar .actions .btn.primary {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, #fff0b3, #e5bd45 45%, #b4831c) !important; color: #1f1500 !important; border-color: transparent !important;
+  box-shadow: 0 10px 28px -10px #ffd76a;
+}
+html.altin #app .btn.primary::after, html.altin .k-pinbar .actions .btn.primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffffffcc, transparent); animation: altSweep 3.2s ease-in-out infinite;
+}
+/* üst çubuk ve özet şeridinin altında gezen ışık çizgisi */
+html.kule.altin :is(.topbar, .k-pinbar)::after {
+  content: ""; position: absolute; left: 3%; width: 28%; bottom: -2px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffe58f, transparent); animation: altRun 3.6s ease-in-out infinite alternate; will-change: transform;
+}
+html.altin .chat-fab { background: linear-gradient(135deg, #fff0b3, #e5bd45 50%, #a9791a) !important; color: #1f1500 !important; }
+html.altin .chat-fab:not(.open)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #ffd76a; pointer-events: none; animation: altPing 2.4s ease-out infinite; }
+
+/* ---------- gün sekmeleri, sayaçlar, başlık ---------- */
+html.kule.altin #app .day-tab.active {
+  background: linear-gradient(120deg, #c4951f, #ffe58f 50%, #d9ac35) !important;
+  color: #1d1400 !important; box-shadow: 0 8px 26px -10px #ffd76a; position: relative; overflow: hidden;
+}
+html.kule.altin #app .day-tab.active :is(strong, small, .tab-count) { color: #1d1400 !important; }
+@media (min-width: 760px) { html.kule.altin #app .day-tabs .day-tab { padding-left: 8px; padding-right: 8px; gap: 6px; } }
+html.kule.altin #app .kpi-num { color: #ffd76a; text-shadow: 0 0 22px #e5bd4588; }
+html.kule.altin #app :is(.k-hero h1, .k-pinbar h1, .k-pinbar b) { color: #ffe08a; text-shadow: 0 0 18px #e5bd4566; }
+html.kule.altin #app .k-panel-head span { color: #e5bd45; }
+
+/* ---------- lacivert kalan yüzeyler: siyah ve altın ---------- */
+html.kule.altin[data-theme="dark"] :is(.btn:not(.primary):not(.text), .hdr-btn) { background: #1a1813; border-color: #d4af373d; color: var(--k-ink); }
+html.kule.altin[data-theme="dark"] :is(.k-search, .k-seg, .view-seg, .k-ssearch) { background: #101011; border-color: #d4af373d; }
+html.kule.altin[data-theme="dark"] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), select, textarea) { background-color: #101011; border-color: #d4af3740; }
+html.kule.altin[data-theme="dark"] :is(.day-tab:not(.active), .k-stab > span, .k-seg button.on, .view-seg button[aria-pressed="true"]) { background: #1a1813; border-color: #d4af3733; }
+html.kule.altin[data-theme="dark"] table.operations thead th { background: #17150f; color: #e5bd45; }
+html.kule.altin[data-theme="dark"] :is(.day-block, .day-header, .period-panel, .side-info, .operations tbody tr) { --surface: #121214; }
+html.kule.altin :is(.heading.k-hero, .k-pinbar) {
+  background-color: #100f0c;
+  background-image: radial-gradient(520px 260px at 90% 140%, #e5bd4533, transparent 65%), linear-gradient(120deg, #19160d, #0b0b0c 55%, #1a150a), linear-gradient(110deg, #ffe58f, #8a6a1c 30%, #2c230a 55%, #e0b93f 80%, #ffd76a);
+  background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box;
+  box-shadow: 0 18px 44px -24px #e5bd4599;
+}
+html.kule.altin .k-pin-t small, html.kule.altin .k-hi, html.kule.altin .k-date { color: #cbb06a; }
+html.kule.altin #app .k-pin-stats > * { background: #ffffff0a; border-color: #d4af373d; }
+
+/* plakalar dar sütunda kesilmesin */
+@media (min-width: 760px) { html.altin #app .operations col:nth-child(6) { width: 232px !important; } }
+html.altin #app .operations .lp { font-size: 12px; letter-spacing: 0; }
+html.altin #app .operations .lp .lp-num { padding-left: 6px; padding-right: 6px; }
+html.kule.altin .brand-mark, html.kule.altin .sidebar .brand-mark { background: linear-gradient(135deg, #fff0b3, #e5bd45 55%, #a9791a) !important; color: #1f1500 !important; }
+
+/* seçili gün ve müşteri başlıkları: üzerinden ışık geçer */
+html.kule.altin #app .block-head-bar { position: relative; overflow: hidden; }
+html.kule.altin #app .day-tab.active::after, html.kule.altin #app .block-head-bar::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffffff55, transparent); animation: altSweep 4.5s ease-in-out infinite; will-change: transform;
+}
+
+/* ---------- müşteri başlıkları: kendi renginde ışıma ---------- */
+html.kule.altin #app .block-head-bar {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bc, #e5bd45) 56%, #111113), #111113 46%, color-mix(in srgb, var(--bc, #e5bd45) 34%, #111113)) !important;
+}
+html.kule.altin #app .block-head-name { color: #fff; text-shadow: 0 0 14px color-mix(in srgb, var(--bc, #e5bd45) 90%, transparent); }
+
+/* ---------- tablo satırları ---------- */
+html.altin #app .operations tbody tr[data-row-id] { transition: background-color .18s, box-shadow .18s; }
+html.altin #app .operations tbody tr[data-row-id]:hover { background: #e5bd4517; box-shadow: inset 3px 0 0 #ffd76a; }
+html.altin #app .operations tbody tr.is-selected { background: #e5bd4524; box-shadow: inset 4px 0 0 #ffd76a; }
+
+/* ---------- durum düğmeleri: canlı renkler, akan parlaklık, ışıma ---------- */
+html.altin #app .check-native:checked + :is(.chk-toggle.amber, .vc-step.onsite) { --alt-c: var(--c-onsite); --alt-f: var(--c-onsite-fg); }
+html.altin #app .check-native:checked + :is(.chk-toggle.blue, .vc-step.t1) { --alt-c: var(--c-t1); --alt-f: var(--c-t1-fg); }
+html.altin #app .check-native:checked + :is(.chk-toggle.green, .vc-step.done) { --alt-c: var(--c-done); --alt-f: var(--c-done-fg); }
+html.altin #app .check-native:checked + :is(.chk-toggle, .vc-step) {
+  background: linear-gradient(100deg, var(--alt-c), color-mix(in srgb, var(--alt-c) 58%, #fff) 18%, var(--alt-c) 36%, var(--alt-c) 100%) !important;
+  background-size: 300% 100% !important; color: var(--alt-f) !important; border-color: color-mix(in srgb, var(--alt-c) 60%, #fff) !important;
+  box-shadow: 0 0 18px -2px var(--alt-c), inset 0 1px 0 #ffffff88 !important;
+}
+html.altin #app .operations tr:is(.is-selected, :hover):not(.just-changed) .check-native:checked + .chk-toggle { animation: altFlow 2.4s linear infinite; }
+html.altin #app :is(.chk-toggle, .vc-step):active { transform: scale(.93); }
+
+/* sayılar ve bekleme uyarısı hafifçe yanıp söner */
+html.altin #app .wait-badge { animation: altTwinkle 1.6s ease-in-out infinite; }
+html.altin #app .wt b, html.altin #app .kantar-calc b, html.altin #app .sk-res b { color: #ffd76a; }
+
+/* "Araç ekle" / "Ruhsattan ekle" pencereleri ve ayarlarda seçili bölüm de siyah-altın */
+html.kule.altin #modal.pm { --surface: #151410; --bg: #0b0b0c; --ink: #f8f2e2; --muted: #b9b09a; background: radial-gradient(560px 280px at 6% -8%, #e5bd4538, transparent 70%), linear-gradient(180deg, #17150f, #0b0b0c) !important; }
+html.kule.altin #modal.pm::backdrop { background: radial-gradient(900px 520px at 50% 28%, #6d531655, #050505e6) !important; }
+html.kule.altin #modal.pm .modal-footer { background: #0c0b09e6; }
+html.kule.altin #modal.pm :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { background-color: #0e0e0f !important; }
+html.kule.altin[data-theme="dark"] .k-stab.on { background: linear-gradient(135deg, #2c240e, #17150f); }
+
+/* ayarlardaki küçük önizleme */
+html.kule .k-design.altin i { background: linear-gradient(90deg, #15130d 0 16%, transparent 16%), linear-gradient(180deg, #0b0b0d 0 24%, #e5bd45 24% 34%, #0b0b0d 34% 56%, #1c1a16 56% 100%); }
+
+/* ---------- telefonda her araç tek satır: plaka, üç düğme; alttaki yazıya dokununca ayrıntı ---------- */
+@media (max-width: 759px) {
+  /* kapalı "Genel bakış" ve "Canlı saha" başlıkları listenin altına iner; araçlar yukarı gelir */
+  html.kule.altin #main { display: flex; flex-direction: column; }
+  html.kule.altin #main > .k-panel.is-hidden { order: 1; margin-top: 8px; }
+  html.kule.altin #main > .footnote { order: 2; }
+  html.kule.altin #app .k-pinwrap { margin-bottom: 8px; }
+  html.kule.altin #app .period-panel { padding: 8px !important; margin-bottom: 8px; }
+  html.kule.altin #app .period-top { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 0 0 6px; margin: 0; }
+  html.kule.altin #app .period-top .week-controls { display: flex; flex-wrap: nowrap; gap: 4px; min-width: 0; margin: 0; }
+  html.kule.altin #app .period-top .week-controls > * { min-width: 0; }
+  html.kule.altin #app .period-top .week-controls .icon-btn { width: 28px; height: 32px; min-height: 32px; flex: none; }
+  html.kule.altin #app .period-top .calendar-icon { display: none; }
+  html.kule.altin #app .period-top #year-select { width: 70px; flex: none; margin: 0; }
+  html.kule.altin #app .period-top #week-select { width: 104px; flex: none; margin: 0; }
+  html.kule.altin #app .day-tabs .day-tab * { white-space: normal; }
+  html.kule.altin #app .period-top select { min-width: 0; min-height: 32px; height: 32px; font-size: 11.5px; padding-left: 6px; padding-right: 2px; }
+  html.kule.altin #app .period-top .week-controls { flex: none; justify-content: flex-start; gap: 3px; width: auto; padding: 0; }
+  html.kule.altin #app .period-top .period-tools { margin-left: auto; gap: 4px; flex: 1 1 0; width: auto; min-width: 0; justify-content: flex-end; }
+  html.kule.altin #app .period-top .period-tools .btn { white-space: nowrap; }
+  html.kule.altin #app .period-top .period-tools .btn { min-height: 32px; padding: 0 6px; font-size: 10px; }
+  html.kule.altin #app .period-top .range-label { display: none; }
+  html.kule.altin #app .day-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; border: 0; }
+  html.kule.altin #app .day-tabs .day-tab { grid-column: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 38px; height: auto; padding: 3px 2px; font-size: 9.5px; line-height: 1.15; letter-spacing: 0; text-align: center; white-space: normal; }
+  html.kule.altin #app .day-tabs .day-tab .tab-count { margin: 0; font-size: 9.5px; min-width: 0; padding: 0 6px; }
+  /* araç çubuğu tek satır: arama, eksik bilgiler, tablo / kart (hızlı ekleme yerine üstteki + düğmesi) */
+  html.kule.altin #app .board-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  html.kule.altin #app .board-toolbar .quick-add { display: none; }
+  html.kule.altin #app .board-toolbar .search { order: -1; flex: 1; min-width: 0; width: auto; margin: 0; }
+  html.kule.altin #app .board-toolbar .miss-btn { flex: none; width: auto; min-height: 40px; padding: 0 8px; gap: 5px; font-size: 0; }
+  html.kule.altin #app .board-toolbar .miss-btn :is(b, span, em) { font-size: 11px; }
+  html.kule.altin #app .board-toolbar .view-seg { flex: none; width: auto; margin: 0; }
+  html.kule.altin #app .board-toolbar .view-seg button { min-width: 36px; padding: 0 8px; font-size: 0; gap: 0; }
+  /* gün başlığı: tarih üstteki gün düğmelerinde yazdığı için yalnızca işlemler */
+  html.kule.altin #app .day-header { padding: 8px 8px; gap: 6px; min-height: 0; }
+  html.kule.altin #app .day-header :is(.day-name, .day-stats, .btn.text) { display: none; }
+  html.kule.altin #app .day-header .day-header-right { width: 100%; display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+  html.kule.altin #app .day-header .btn { flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 0 6px; gap: 4px; font-size: 10px; white-space: nowrap; }
+  html.kule.altin #app .day-header .gate-day-btn { flex: none; }
+  html.kule.altin #app .block-head-bar { min-height: 0; padding-top: 7px; padding-bottom: 7px; }
+  html.kule.altin #app .block-head-name { font-size: 12.5px; }
+
+  html.kule.altin #app .vcards { gap: 7px; }
+  html.kule.altin #app .vcard {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head head" "more steps" "info info" "foot foot";
+    align-items: center; column-gap: 8px; row-gap: 5px; padding: 8px 8px 8px 10px !important; margin: 0;
+  }
+  html.kule.altin #app .vcard .vc-head { grid-area: head; display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  html.kule.altin #app .vcard .vc-plate { min-width: 0; padding: 0; }
+  html.kule.altin #app .vcard .vc-plate .lp { font-size: 13px; max-width: 100%; }
+  html.kule.altin #app .vcard .vc-more {
+    grid-area: more; display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 38px; padding: 0; border: 0; background: none;
+    color: var(--k-mut); font: inherit; font-size: 11px; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  html.kule.altin #app .vcard .vc-more span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  html.kule.altin #app .vcard .vc-more svg { flex: none; width: 13px; height: 13px; transform: rotate(90deg); transition: transform .2s; }
+  html.kule.altin #app .vcard.open .vc-more svg { transform: rotate(-90deg); }
+  html.kule.altin #app .vcard .vc-steps { grid-area: steps; display: flex; gap: 6px; margin: 0; padding: 0; }
+  html.kule.altin #app .vcard .vc-step { position: relative; width: 48px; height: 38px; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+  html.kule.altin #app .vcard .vc-step span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  html.kule.altin #app .vcard .vc-step svg { width: 19px; height: 19px; }
+  html.kule.altin #app .vcard .vc-info { grid-area: info; margin-top: 4px; }
+  html.kule.altin #app .vcard .vc-foot { grid-area: foot; margin-top: 4px; }
+  html.kule.altin #app .vcard:not(.open) :is(.vc-info, .vc-foot) { display: none; }
+}
+@media print { html.altin body::before { display: none; } }

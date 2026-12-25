@@ -20,6 +20,7 @@ plus:'<path d="M12 5v14M5 12h14"/>',download:'<path d="M12 3v12m-5-5l5 5 5-5M4 1
 check:'<path d="M5 12l4 4L19 6"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',scale:'<path d="M12 4v16M8 20h8M5 8h14"/><path d="M5 8l-3 6a3 3 0 006 0L5 8zM19 8l-3 6a3 3 0 006 0l-3-6z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8m-8 4h6"/>',
 search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5"/>',st_onsite:'<path d="M3 21V9.5L12 4l9 5.5V21"/><path d="M3 21h18"/><path d="M8 21v-6.5h8V21"/><path d="M8 17.5h8"/><path d="M10 10h4"/>',st_t1:'<path d="M13 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H11"/><path d="M13 3v5h5v3"/><path d="M8 12h6M8 16h3"/><path d="M19.2 13.8a1.6 1.6 0 0 1 2.3 2.3L16 21.6 13 22l.4-3z"/>',st_done:'<path d="M12 2.8 19.5 5.6v6c0 4.9-3.3 8.3-7.5 9.6-4.2-1.3-7.5-4.7-7.5-9.6v-6z"/><path d="m8.6 12.1 2.4 2.4 4.6-4.9"/>',wa:'<path d="M20.5 11.6a8.6 8.6 0 0 1-12.7 7.6L3.5 20.5l1.4-4.1a8.6 8.6 0 1 1 15.6-4.8z"/><path d="M9.2 8.4c.1 3.3 3 6.2 6.4 6.4l1-1.3-1.9-1.1-.9.8a4.1 4.1 0 0 1-2.4-2.4l.8-.9-1.1-1.9z"/>',edit:'<path d="M14 5l5 5M4 20l4-1L20 7a2.1 2.1 0 00-3-3L5 16z"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',close:'<path d="M6 6l12 12M6 18L18 6"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+palette:'<path d="M12 3a9 9 0 100 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 004-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/>',
 settings:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',print:'<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM17 11h.1"/>',refresh:'<path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3"/><path d="M18 4v4h-4M6 20v-4h4"/>',arrow:'<path d="M4 12h16m-6-6l6 6-6 6"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>',moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',tablet:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18h2"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 2-3 4m0 3h.1"/>',building:'<path d="M4 21V3h11v18m0-12h5v12M2 21h20M8 7h3m-3 4h3m-3 4h3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',logout:'<path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/>'
 };
 const icon = (n,cls='') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||I.doc}</svg>`;
@@ -96,7 +97,7 @@ function kpis(a,weekly=true){const s=stats(a);const items=[['Toplam ara\u00e7',s
 const missBtn=n=>`<button type="button" class="miss-btn${ui.missingOnly?' on':''}" data-action="missing-only" aria-pressed="${!!ui.missingOnly}" title="Beyannamesi, nakliyecisi veya ruhsatı eksik araçları göster">${icon('info')}Eksik bilgiler <b>${n}</b></button>`;
 const viewSeg=()=>`<div class="view-seg" role="group" aria-label="Pano g\u00f6r\u00fcn\u00fcm\u00fc"><button type="button" data-action="view-mode" data-v="table" aria-pressed="${boardView()==='table'}">${icon('registry')}Tablo</button><button type="button" data-action="view-mode" data-v="cards" aria-pressed="${boardView()==='cards'}">${icon('grid')}Kartlar</button></div>`;
 const boardSearch=()=>`<div class="search">${icon('search')}<input id="board-search" type="search" aria-label="Kay\u0131tlarda ara" placeholder="Plaka, m\u00fc\u015fteri veya nakliyeci ara... (t\u00fcm tarihlerde arar)" value="${esc(ui.search)}"></div>`;
-function panoView(){const gq=ui.search.trim();if(gq)return searchToolbar()+searchResultsSection(gq);const wv=weekVisits(),qa=quickAdd(),ctl=isKule()&&kGet(K_PANEL)!=='1';const ds=ui.day==='all'?dates():[ui.day];const inDay=wv.filter(v=>(ui.day==='all'||v.date===ui.day)&&searchMatch(v,ui.search));const missCount=inDay.filter(isMissing).length;const shown=ui.missingOnly?inDay.filter(isMissing):inDay;const pool=ds.flatMap(d=>sortRows(shown.filter(v=>v.date===d)));panelId=ui.selected&&state.visits.some(x=>x.id===ui.selected)?ui.selected:(pool.find(v=>v.date===TODAY)||pool[0])?.id||null;
+function panoView(){const gq=ui.search.trim();if(gq)return searchToolbar()+searchResultsSection(gq);const wv=weekVisits(),qa=quickAdd(),ctl=isKule()&&!kPanelHidden();const ds=ui.day==='all'?dates():[ui.day];const inDay=wv.filter(v=>(ui.day==='all'||v.date===ui.day)&&searchMatch(v,ui.search));const missCount=inDay.filter(isMissing).length;const shown=ui.missingOnly?inDay.filter(isMissing):inDay;const pool=ds.flatMap(d=>sortRows(shown.filter(v=>v.date===d)));panelId=ui.selected&&state.visits.some(x=>x.id===ui.selected)?ui.selected:(pool.find(v=>v.date===TODAY)||pool[0])?.id||null;
  return (isKule()?(kHeroOn()?'':kpis(wv))+kPanel(ctl?kControls(missCount):'')+kSaha()+periodPanel():periodPanel()+kpis(wv))+(!state.registry.length&&!state.visits.length?`<section class="empty-state"><div class="empty-icon">${icon('truck')}</div><h2>\u0130lk plaka kayd\u0131n\u0131zla ba\u015flay\u0131n</h2><p>M\u00fc\u015fteri, plaka, beyanname, nakliyeci ve ruhsat bilgilerini bir kez kaydedin. Panoda plaka se\u00e7ti\u011finizde bilgiler otomatik gelsin.</p><div class="actions">${button('add-reg','\u0130lk plakay\u0131 kaydet','plus','primary')}${button('import-reg','Excel\u2019den plaka al','upload')}</div></section>`:'')+`<div class="board-layout"><div class="board-main">${ctl?'':`<div class="board-toolbar${qa?' has-qa':''}">${qa||`<div class="board-title"><h2>${ui.day==='all'?'Haftal\u0131k operasyon ak\u0131\u015f\u0131':`${DAYS[weekday(ui.day)-1]} operasyonu`}</h2><span class="badge">${ui.day==='all'?'6 G\u00dcN':'1 G\u00dcN'}</span></div>`}${missBtn(missCount)}${viewSeg()}${boardSearch()}<button type="button" class="icon-btn kb-btn" data-action="shortcuts" title="Klavye k\u0131sayollar\u0131 (?)" aria-label="Klavye k\u0131sayollar\u0131">${icon('help')}</button></div>`}${selectedIds.size?`<div class="bulk-bar"><strong>${selectedIds.size} araç seçili</strong>${button('bulk-onsite','Tesiste yap','','small')}${button('bulk-t1','T1 yazıldı yap','','small')}${button('bulk-done','İşlemler bitti yap','','small primary')}${button('bulk-next','Ertesi güne al','chevron','small carry-btn')}${button('bulk-clear','Seçimi temizle','','small text')}</div>`:''}${ds.map(d=>dayBlock(d,shown.filter(v=>v.date===d),wv.filter(v=>v.date===d),ctl&&ui.day!=='all')).join('')}</div>${sidePanel()}</div>`;
 }
 function pendingView(){const all=state.visits.filter(v=>!v.done);
@@ -279,7 +280,7 @@ document.addEventListener('submit',async e=>{
 window.PCS_TEST={parseFee,parseAmount,feeOf,norm,plateCountry,fmtCompactPlate,weekInfo,monday,addDays,validDate,weekday,stats,validateData,ruhsatPlates,ruhsatKinds,ruhsatResolve,ruhsatRank,ruhsatWeights,ruhsatPickWeights,getState:()=>structuredClone(state),getUI:()=>({...ui,collapsed:[...ui.collapsed]}),today:TODAY};
 const client = window.createPCSClient('https://ollrccfqiqilbflanuik.supabase.co','sb_publishable_BV4TQSJ5lCNyTdRZV-Ouvg_bDOzBNQk');
 let account=null, role='viewer', busy=false, loading=false, resync=false, generation=0, formVersion=null, lastSync='';
-const writeActions=new Set(['move-up','move-down','clear-order','bulk-onsite','bulk-t1','bulk-done','bulk-clear','prio-up','prio-down','prio-del','prio-add','prio-save','add-visit','edit-visit','delete-visit','add-reg','edit-reg','delete-reg','register-current','app-save','app-reset','app-preset','app-design','link-show','link-rotate','glink-show','glink-rotate','gvlink-show','gvlink-rotate','gacc-add','gacc-on','gacc-off','gacc-del','rep-save','rep-rotate','bkp-save','carry-next','bulk-next','wa-contacts-save','import-reg','import-confirm','clink-open','clink-rotate','ruhsat-open','msg-read','msg-apply','msg-all','msg-form','msg-addnew','msg-skip','msg-dismiss','msg-reread','ruhsat-add','ruhsat-form','ruhsat-clear','ruhsat-clip','ruhsat-dismiss','ruhsat-kg','ruhsat-kg-ok','ruhsat-reread']);
+const writeActions=new Set(['move-up','move-down','clear-order','bulk-onsite','bulk-t1','bulk-done','bulk-clear','prio-up','prio-down','prio-del','prio-add','prio-save','add-visit','edit-visit','delete-visit','add-reg','edit-reg','delete-reg','register-current','app-save','app-reset','app-preset','link-show','link-rotate','glink-show','glink-rotate','gvlink-show','gvlink-rotate','gacc-add','gacc-on','gacc-off','gacc-del','rep-save','rep-rotate','bkp-save','carry-next','bulk-next','wa-contacts-save','import-reg','import-confirm','clink-open','clink-rotate','ruhsat-open','msg-read','msg-apply','msg-all','msg-form','msg-addnew','msg-skip','msg-dismiss','msg-reread','ruhsat-add','ruhsat-form','ruhsat-clear','ruhsat-clip','ruhsat-dismiss','ruhsat-kg','ruhsat-kg-ok','ruhsat-reread']);
 const disabledActions=new Set(['toggle-demo']);
 const canEdit=()=>!!account&&role==='editor'&&!busy&&navigator.onLine!==false;
 if(window.PCSNK)window.PCSNK.init({client,icon,toast,openModal,closeModal,today:()=>TODAY,wa:waLaunch,panoCustomers:()=>ui.demo?[]:[...state.registry,...state.visits].map(r=>r.customer)});
@@ -478,7 +479,7 @@ function settingsView(){return isKule()?kSettingsView():settingsViewClassic();}
 function settingsViewClassic(){const a=appearance;const lbl=(o,k,d)=>{const v=o[k]||o[d];return Array.isArray(v)?v[0]:v;};
  const names=VIEW_TOKEN?[]:customerNames(),filled=names.filter(n=>customerContacts[n]).length;
  const dots=APP_COLOR_LABELS.map(([k])=>`<i class="set-dot" style="background:var(--c-${k})"></i>`).join('');
- const design=`<h3 class="set-sub">Tasarım</h3><div class="k-designs" role="group" aria-label="Tasarım">${[['kule','Kontrol Kulesi','Koyu yan menü, karşılama bandı, özet kartları ve hızlı arama'],['klasik','Klasik','Önceki görünüm']].map(([k,l,d])=>`<button type="button" class="k-design ${k}${(a.design||'kule')===k?' on':''}" data-action="app-design" data-v="${k}" aria-pressed="${(a.design||'kule')===k}"><i aria-hidden="true"></i><b>${l}</b><small>${d}</small></button>`).join('')}</div><h3 class="set-sub">Renk temaları</h3>`;
+ const design=`<h3 class="set-sub">Tasarım</h3><div class="k-designs" role="group" aria-label="Tasarım">${DESIGNS.map(([k,l,d])=>`<button type="button" class="k-design ${k}${myDesign()===k?' on':''}" data-action="app-design" data-v="${k}" aria-pressed="${myDesign()===k}"><i aria-hidden="true"></i><b>${l}</b><small>${d}</small></button>`).join('')}</div><h3 class="set-sub">Renk temaları</h3>`;
  const theme=design+`<div class="app-presets">${Object.entries(APP_PRESETS).map(([k,[l]])=>`<button type="button" class="btn app-preset-btn" data-action="app-preset" data-p="${k}">${l}</button>`).join('')}</div><small class="app-hint">Bir temaya tıklayınca bütün görünüm ayarları ona göre dolar; sonra istediğiniz ayarı diğer bölümlerden tek tek değiştirebilirsiniz.</small><div class="actions" style="margin-top:14px">${button('app-reset','Varsayılana dön','refresh')}</div>`;
  const font=`<div class="app-grid">${appSel('font','Yazı tipi',APP_FONTS)}${appSel('weight','Yazı kalınlığı',APP_WEIGHTS,v=>v)}${appSel('size','Yazı boyutu',APP_SIZES,v=>v[0],'Tüm sayfayı büyütür veya küçültür.')}${appSel('spacing','Harf aralığı',APP_SPACING)}${appSel('plateFont','Plaka yazı tipi',APP_PLATE_FONTS)}${appSel('plateSize','Plaka yazı boyutu',APP_PLATE)}</div><small class="app-hint">Yazılar her zaman BÜYÜK HARF gösterilir.</small>`;
  const board=`<h3 class="set-sub">Pano</h3><div class="app-grid">${appSel('boardView','Açılış görünümü',APP_BOARDVIEW,v=>v,'Panodaki Tablo / Kartlar düğmesiyle her cihaz kendi tercihini de seçebilir.')}${appSel('rowStyle','Satır renklendirme',APP_ROWSTYLE,v=>v)}${appSel('density','Satır yüksekliği',APP_DENSITY)}${appSel('tint','Renkli satırlarda ton',APP_TINT,v=>v[0],'Sadece "Renkli" satır renklendirmede kullanılır.')}${appSel('bg','Sayfa arka planı',APP_BG)}</div>
@@ -601,9 +602,14 @@ function plateHTML(p,size='',carrier=''){if(appearance?.plateBand==='off')return
 function stIcon(k,force){return force||appearance?.statusIcons!=='off'?icon('st_'+k):'';}
 function boardView(){let v='';try{v=localStorage.getItem(STORE+'.view')||'';}catch(e){}return v==='cards'||v==='table'?v:(window.innerWidth<760?'cards':(appearance?.boardView==='cards'?'cards':'table'));}
 var ST_LABEL={onsite:'Tesiste',t1:'T1 yazıldı',done:'Bitti'};
-function vehicleCard(v){const nx=['onsite','t1','done'].find(k=>!v[k]);
- return `<article class="vcard${v.done?' done':''}${isLong(v)?' long':''}${v.id===panelId?' is-selected':''}${justChanged(v.id)?' just-changed':''}" style="--bc:${custColor(v.customer)}" data-card-id="${esc(v.id)}">
+const openCards=new Set();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action="card-more"]');if(!b)return;const id=b.dataset.id,on=!openCards.has(id);if(on)openCards.add(id);else openCards.delete(id);
+ b.closest('.vcard')?.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));});
+function vehicleCard(v){const nx=['onsite','t1','done'].find(k=>!v[k]),open=openCards.has(v.id),y=yukOf(v);
+ const mini=[v.declaration||'Beyanname eksik',y&&y.yuk!=null?fmtKg(y.yuk):kgText(v.registration)].filter(Boolean).join(' · ');
+ return `<article class="vcard${open?' open':''}${v.done?' done':''}${isLong(v)?' long':''}${v.id===panelId?' is-selected':''}${justChanged(v.id)?' just-changed':''}" style="--bc:${custColor(v.customer)}" data-card-id="${esc(v.id)}">
  <div class="vc-head"><input type="checkbox" class="row-select" data-id="${esc(v.id)}" aria-label="${esc(v.plate)} kartını seç" ${selectedIds.has(v.id)?'checked':''}><button type="button" class="plate-button vc-plate" data-action="select-visit" data-id="${esc(v.id)}" title="Araç bilgilerini göster">${plateHTML(v.plate,'',v.carrier)}</button>${waitBadge(v)}</div>
+ <button type="button" class="vc-more" data-action="card-more" data-id="${esc(v.id)}" aria-expanded="${open}"><span>${esc(mini)}</span>${icon('chevron')}</button>
  <div class="vc-info"><div><span>Beyanname</span><b title="${esc(v.declaration)}">${v.declaration?esc(v.declaration):MISSING}</b></div><div><span>Nakliyeci</span><b title="${esc(v.carrier)}">${esc(v.carrier)||DASH}</b></div><div><span>Ruhsat</span><b>${esc(kgText(v.registration))||DASH}</b></div>${kantarInfo(v)}<div><span>Geliş</span><b>${fmt(v.date)}${v.time?' · '+esc(v.time):''}</b></div></div>
  <div class="vc-steps">${[['onsite','amber'],['t1','blue'],['done','green']].map(([k,color])=>{const cid=`card-${esc(v.id)}-${k}`;return `<input class="check-native" id="${cid}" type="checkbox" data-check="${k}" data-id="${esc(v.id)}" aria-label="${esc(v.plate)} ${ST_LABEL[k]}" ${v[k]?'checked':''}><label class="vc-step ${k}" for="${cid}">${stIcon(k,true)}<span>${ST_LABEL[k]}</span></label>`;}).join('')}</div>
  <div class="vc-foot">${nx?`<label class="vc-next" for="card-${esc(v.id)}-${nx}">${icon('chevron')}${ST_LABEL[nx]} yap</label>`:`<span class="vc-next finished">${stIcon('done',true)}İşlemler tamamlandı</span>`}<button type="button" class="icon-btn wa-btn" data-action="wa-send" data-id="${esc(v.id)}" aria-label="${esc(v.plate)} bilgilerini WhatsApp ile gönder" title="WhatsApp ile müşteriye gönder">${icon('wa')}</button><button type="button" class="icon-btn danger" data-action="delete-visit" data-id="${esc(v.id)}" aria-label="${esc(v.plate)} gelişini sil">${icon('trash')}</button></div>
@@ -721,7 +727,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.classList?.contains(
 document.addEventListener('change',e=>{const t=e.target;if(t.classList?.contains('prio-color')||t.classList?.contains('prio-match')){prioDirty=true;return;}if(!t.classList?.contains('app-set'))return;const k=t.dataset.k;if(k.startsWith('color-')){setAppColor(t);if(t.classList.contains('app-hex')&&!/^#?[0-9a-f]{6}$/i.test(t.value.trim())){t.value=appearance.colors[k.slice(6)];toast('Renk kodu #RRGGBB biçiminde olmalı, örneğin #0f766e.',true);}return;}appearance[k]=t.value;appearanceDirty=true;applyAppearance();if(['boardView','plateBand','statusIcons'].includes(k)){if(k==='boardView'){try{localStorage.removeItem(STORE+'.view');}catch(_){}}render();}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
  if(['prio-up','prio-down','prio-del','prio-add'].includes(a)){prioDirty=true;return;}
- if(a==='app-design'){const v=b.dataset.v==='klasik'?'klasik':'kule';if(appearance.design===v)return;appearance.design=v;appearanceDirty=true;applyAppearance();render();toast(`${v==='kule'?'Kontrol Kulesi':'Klasik'} görünüm açıldı. Herkes için kalıcı olması için Kaydet’e basın.`);return;}
+ if(a==='app-design'){if(myDesign()!==b.dataset.v)setDesign(b.dataset.v);return;}
  if(a==='app-preset'){const p=APP_PRESETS[b.dataset.p];if(!p)return;const d=structuredClone(APP_DEFAULT);appearance={...d,...p[1],design:appearance.design,frameLook:appearance.frameLook,statusOrder:appearance.statusOrder,waitHours:appearance.waitHours,colors:{...d.colors,...(p[1].colors||{})}};appearanceDirty=true;applyAppearance();render();toast(`“${p[0]}” teması uygulandı. Kalıcı olması için Kaydet’e basın.`);return;}
  if(a==='app-reset'){appearance=structuredClone(APP_DEFAULT);appearanceDirty=true;applyAppearance();render();toast('Varsayılan görünüm yüklendi. Kalıcı olması için Kaydet’e basın.');return;}
  if(a==='app-save'){if(!canEdit())return;busy=true;onlineUI();try{let {error}=await client.rpc('save_app_setting',{p_key:'appearance',p_value:appearance});if(error&&error.code==='PGRST202'){const r=await client.from('app_settings').update({value:appearance,updated_at:new Date().toISOString()}).eq('key','appearance').select('key');error=r.error;if(!error&&!r.data?.length)error={code:'SETUP'};}if(error)throw error;generation++;appearanceDirty=false;busy=false;render();syncData();toast('Görünüm ayarları kaydedildi.');}catch(err){toast(err.code==='SETUP'||err.code==='42501'?'Görünüm kaydedilemedi: önce ayar-kaydetme-kurulumu.sql dosyasını Supabase’de çalıştırın.':friendly(err),true);}finally{busy=false;onlineUI();}return;}
@@ -867,9 +873,11 @@ window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',
 function liftColor(hex,minL){const n=parseInt(hex.slice(1),16);let r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0,l=(mx+mn)/2;
  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}if(l>=minL)return hex;l=minL;
  const k=x=>(x+h/30)%12,a=s*Math.min(l,1-l),f=x=>Math.round((l-a*Math.max(-1,Math.min(k(x)-3,Math.min(9-k(x),1))))*255);return '#'+[f(0),f(8),f(4)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-function applyTheme(){const r=document.documentElement,dark=getTheme()==='dark';if(dark)r.dataset.theme='dark';else delete r.dataset.theme;
- if(dark){r.style.setProperty('--bg','#0e1218');for(const k of ['brand','accent']){const c=/^#[0-9a-f]{6}$/i.test(appearance.colors?.[k]||'')?appearance.colors[k]:APP_DEFAULT.colors[k];const d=liftColor(c,k==='brand'?0.4:0.6);r.style.setProperty('--c-'+k,d);r.style.setProperty('--c-'+k+'-fg',textOn(d));}}
- document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0e1218':'#ffffff');}
+function applyTheme(){const r=document.documentElement,alt=altinOn(),dark=alt||getTheme()==='dark';if(dark)r.dataset.theme='dark';else delete r.dataset.theme;
+ if(dark){r.style.setProperty('--bg',alt?'#09090b':'#0e1218');for(const k of ['brand','accent']){const c=/^#[0-9a-f]{6}$/i.test(appearance.colors?.[k]||'')?appearance.colors[k]:APP_DEFAULT.colors[k];const d=liftColor(c,k==='brand'?0.4:0.6);r.style.setProperty('--c-'+k,d);r.style.setProperty('--c-'+k+'-fg',textOn(d));}}
+ if(alt){const set=(k,c)=>{r.style.setProperty('--c-'+k,c);r.style.setProperty('--c-'+k+'-fg',textOn(c));};set('brand','#e5bd45');set('accent','#e5bd45');
+  for(const [k,c] of [['onsite','#ffb000'],['t1','#2f86ff'],['done','#00d68f']])if((appearance.colors?.[k]||APP_DEFAULT.colors[k])===APP_DEFAULT.colors[k])set(k,c);}
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',alt?'#09090b':dark?'#0e1218':'#ffffff');}
 const applyAppearanceBase=applyAppearance;
 applyAppearance=function(){applyAppearanceBase();applyTheme();kVars();};
 function toggleTheme(){try{localStorage.setItem(THEME_KEY,getTheme()==='dark'?'light':'dark');}catch(_){}applyAppearance();render();}
@@ -887,7 +895,7 @@ function notices(){const list=[];
  if(old)list.push({lvl:'bad',t:'Uzun bekleyen',d:`${old} araç ${waitText(waitLimit())} süreyi aştı: tesise girdi, işlemleri bitmedi.`,act:'notif-pending',btn:'Bekleyenler'});
  return list;}
 function headerTools(){const n=notices(),lvl=n.some(x=>x.lvl==='bad')?'bad':n.length?'warn':'ok',dark=getTheme()==='dark';
- return `<div class="hdr-tools"><button type="button" class="hdr-btn" data-action="saha-open" title="Kapı ve rampa için büyük düğmeli ekran">${icon('tablet')}<span>Saha modu</span></button><button type="button" class="hdr-btn icon" data-action="theme-toggle" title="${dark?'Gündüz moduna geç':'Gece moduna geç'}" aria-label="${dark?'Gündüz moduna geç':'Gece moduna geç'}">${icon(dark?'sun':'moon')}</button><div class="notif"><button type="button" class="hdr-btn icon notif-btn ${lvl}" data-action="notif-toggle" aria-expanded="${!!ui.notifOpen}" aria-label="Bildirimler, ${n.length} uyarı" title="Bildirimler">${icon('bell')}${n.length?`<b class="notif-count">${n.length}</b>`:'<i class="notif-ok"></i>'}</button>${ui.notifOpen?`<div class="notif-panel" role="dialog" aria-label="Bildirimler"><div class="notif-head"><b>Bildirimler</b><span class="notif-state ${lvl}">${lvl==='ok'?'Her şey yolunda':n.length+' uyarı'}</span></div>${n.length?n.map(x=>`<div class="notif-item ${x.lvl}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div><button type="button" class="btn small" data-action="${x.act}">${esc(x.btn)}</button></div>`).join(''):`<p class="notif-empty">${icon('check')}Yedek güncel, bekleyen uyarı yok.</p>`}</div>`:''}</div></div>`;}
+ return `<div class="hdr-tools"><button type="button" class="hdr-btn" data-action="saha-open" title="Kapı ve rampa için büyük düğmeli ekran">${icon('tablet')}<span>Saha modu</span></button><div class="design-pick"><button type="button" class="hdr-btn icon" data-action="design-menu" aria-expanded="${!!ui.designOpen}" title="Tasarım seç" aria-label="Tasarım seç">${icon('palette')}</button>${ui.designOpen?`<div class="design-pop" role="group" aria-label="Tasarım">${DESIGNS.map(([k,l])=>`<button type="button" class="${myDesign()===k?'on':''}" data-action="design-pick" data-v="${k}" aria-pressed="${myDesign()===k}"><i class="sw-${k}" aria-hidden="true"></i>${l}</button>`).join('')}<small>Seçim yalnızca bu cihazda geçerli.</small></div>`:''}</div>${altinOn()?'':`<button type="button" class="hdr-btn icon" data-action="theme-toggle" title="${dark?'Gündüz moduna geç':'Gece moduna geç'}" aria-label="${dark?'Gündüz moduna geç':'Gece moduna geç'}">${icon(dark?'sun':'moon')}</button>`}<div class="notif"><button type="button" class="hdr-btn icon notif-btn ${lvl}" data-action="notif-toggle" aria-expanded="${!!ui.notifOpen}" aria-label="Bildirimler, ${n.length} uyarı" title="Bildirimler">${icon('bell')}${n.length?`<b class="notif-count">${n.length}</b>`:'<i class="notif-ok"></i>'}</button>${ui.notifOpen?`<div class="notif-panel" role="dialog" aria-label="Bildirimler"><div class="notif-head"><b>Bildirimler</b><span class="notif-state ${lvl}">${lvl==='ok'?'Her şey yolunda':n.length+' uyarı'}</span></div>${n.length?n.map(x=>`<div class="notif-item ${x.lvl}"><i></i><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div><button type="button" class="btn small" data-action="${x.act}">${esc(x.btn)}</button></div>`).join(''):`<p class="notif-empty">${icon('check')}Yedek güncel, bekleyen uyarı yok.</p>`}</div>`:''}</div></div>`;}
 
 /* saha / tablet modu */
 const SAHA_KEY=STORE+'.saha';let wakeLock=null;
@@ -923,7 +931,14 @@ async function sahaSubmit(){if(!canEdit())return;const raw=(document.getElementB
    Görünüm ayarlarındaki renkler, yazı tipi ve boyutları bu tasarımda da geçerlidir. */
 const K_NAVWIDE=STORE+'.navWide',K_PANEL=STORE+'.panelHidden';
 const K_FONT='"PCS Inter",Inter,"Segoe UI",Arial,sans-serif',K_HEAD='"PCS Jakarta","PCS Inter",Inter,"Segoe UI",Arial,sans-serif';
-function isKule(){return appearance?.design!=='klasik';}
+/* Tasarım kişiye özeldir: her cihaz kendi seçimini saklar; seçilmemişse ortak ayardaki (Kontrol Kulesi / Klasik) kullanılır */
+const K_DESIGN=STORE+'.design';
+const DESIGNS=[['altin','Siyah & Altın','Siyah zemin, altın vurgular, hareketli ışıklar'],['kule','Kontrol Kulesi','Koyu yan menü, özet kartları ve hızlı arama'],['klasik','Klasik','Önceki görünüm']];
+function myDesign(){let v='';try{v=localStorage.getItem(K_DESIGN)||'';}catch(_){}return DESIGNS.some(d=>d[0]===v)?v:(appearance?.design==='klasik'?'klasik':'kule');}
+function isKule(){return myDesign()!=='klasik';}
+const altinOn=()=>document.documentElement.classList.contains('altin');
+function setDesign(v){const d=DESIGNS.find(x=>x[0]===v);if(!d)return;ui.designOpen=false;try{localStorage.setItem(K_DESIGN,v);}catch(_){}
+ applyAppearance();const y=window.scrollY;render();window.scrollTo(0,y);toast(`${d[1]} görünümü açıldı. Bu seçim yalnızca bu cihazda geçerli.`);}
 const kGet=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
 const kSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}};
 const kWide=()=>kGet(K_NAVWIDE)==='1';
@@ -931,6 +946,7 @@ const K_MOTION=STORE+'.motion',K_HERO=STORE+'.hero',K_HEROMINI=STORE+'.heroMini'
 /* karşılama bandı varsayılan olarak kısa (ince çubuk); kullanıcı açarsa açık kalır */
 const kHeroMini=()=>kGet(K_HEROMINI)!=='0';
 const kHeroOn=()=>kGet(K_HERO)!=='off';
+const kPanelHidden=()=>{const v=kGet(K_PANEL);return v==='1'||(v==null&&myDesign()==='altin');};
 function kVars(){const r=document.documentElement,a=appearance,def=a.font==='varsayilan'||!APP_FONTS[a.font];
  const f=def?K_FONT:APP_FONTS[a.font][1],pf=(APP_PLATE_FONTS[a.plateFont]||[])[1];
  r.style.setProperty('--k-font',f);r.style.setProperty('--k-head',def?K_HEAD:f);r.style.setProperty('--k-plate-font',pf||f);
@@ -962,7 +978,7 @@ function kPinCheck(init){const w=document.querySelector('.k-pinwrap');if(w!==kPi
 let kPinRaf=0;const kPinLater=()=>{if(!kPinRaf)kPinRaf=requestAnimationFrame(()=>{kPinRaf=0;kPinCheck();});};
 addEventListener('scroll',kPinLater,{passive:true});addEventListener('resize',()=>{kPinTop=NaN;kPinLater();},{passive:true});
 /* panodaki genel bakış kartları: NCTS WhatsApp mesajı, haftanın durum dağılımı, en uzun bekleyenler, bugün */
-function kPanel(ctl=''){const hidden=kGet(K_PANEL)==='1';
+function kPanel(ctl=''){const hidden=kPanelHidden();
  const head=`<div class="k-panel-head"><span>Genel bakış</span><button type="button" class="k-link" data-action="k-panel" aria-expanded="${!hidden}">${hidden?'Göster':'Gizle'}</button></div>`;
  if(hidden)return `<section class="k-panel is-hidden" aria-label="Genel bakış">${head}</section>`;
  const wv=weekVisits(),st={wait:0,onsite:0,t1:0,done:0};for(const v of wv){if(v.done)st.done++;else if(v.t1)st.t1++;else if(v.onsite)st.onsite++;else st.wait++;}
@@ -1050,7 +1066,7 @@ document.addEventListener('mousemove',e=>{if(document.body.classList.contains('k
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action^="k-"]');if(!b||b.closest('#k-qs'))return;const a=b.dataset.action;
  if(a==='k-search')return kSearchOpen();
  if(a==='k-navwide'){kSet(K_NAVWIDE,kWide()?null:'1');return render();}
- if(a==='k-panel'){kSet(K_PANEL,kGet(K_PANEL)==='1'?null:'1');return render();}
+ if(a==='k-panel'){kSet(K_PANEL,kPanelHidden()?'0':'1');return render();}
  if(a==='k-hero-mini'){kSet(K_HEROMINI,kHeroMini()?'0':null);return render();}
  if(a==='k-saha'){kSet(K_SAHA,kSahaGizli()?'0':'1');return render();}
  if(a==='k-go')return kGoVisit(b.dataset.id);
@@ -1075,8 +1091,8 @@ function kSections(){const ed=role==='editor'&&!VIEW_TOKEN;return [
  {id:'about',ic:'ℹ️',t:'Hakkında',d:'Sistem ve hesap bilgileri',html:()=>kAboutHTML()}].filter(Boolean);}
 function kRows(id){const a=appearance,dev=false,sh=true,on=k=>a[k]!=='off';
  if(id==='look')return [
-  {t:'seg',k:'design',l:'Tasarım',h:'Kontrol Kulesi ya da önceki (klasik) görünüm',o:[['kule','Kontrol Kulesi'],['klasik','Klasik']],v:a.design||'kule',sh},
-  {t:'seg',k:'theme',l:'Tema',h:'Aydınlık, karanlık ya da cihazın ayarını izle',o:[['light','Aydınlık'],['dark','Karanlık'],['auto','Otomatik']],v:themePref(),sh:dev},
+  {t:'seg',k:'design',l:'Tasarım',h:'Herkes kendi cihazında dilediğini seçer',o:DESIGNS.map(([k,l])=>[k,l]),v:myDesign(),sh:dev},
+  ...(myDesign()==='altin'?[]:[{t:'seg',k:'theme',l:'Tema',h:'Aydınlık, karanlık ya da cihazın ayarını izle',o:[['light','Aydınlık'],['dark','Karanlık'],['auto','Otomatik']],v:themePref(),sh:dev}]),
   {t:'acc',k:'accent',l:'Vurgu rengi',h:'Düğmeler, menüde seçili sayfa ve vurgular',sh},
   {t:'seg',k:'density',l:'Yoğunluk',h:'Pano tablosunda satırların yüksekliği',o:[['sikisik','Sıkı'],['normal','Normal'],['genis','Ferah']],v:a.density,sh},
   {t:'seg',k:'size',l:'Yazı boyutu',h:'Tüm sayfayı büyütür veya küçültür',o:Object.entries(APP_SIZES).map(([k,x])=>[k,'%'+Math.round(x[1]*100)]),v:a.size,sh},
@@ -1088,7 +1104,7 @@ function kRows(id){const a=appearance,dev=false,sh=true,on=k=>a[k]!=='off';
  if(id==='layout')return [
   {t:'seg',k:'nav',l:'Sol menü',h:'Menü dar (yalnızca simgeler) mı geniş mi dursun',o:[['narrow','Dar (simge)'],['wide','Geniş']],v:kWide()?'wide':'narrow',sh:dev},
   {t:'sw',k:'hero',l:'Karşılama bandı',h:'Panonun üstündeki büyük renkli bölüm; kapalıyken haftalık sayılar kart olarak görünür',v:kHeroOn(),sh:dev},
-  {t:'sw',k:'panel',l:'Genel bakış kartları',h:'Panodaki grafik, durum dağılımı, bekleyenler ve bugün kartları',v:kGet(K_PANEL)!=='1',sh:dev},
+  {t:'sw',k:'panel',l:'Genel bakış kartları',h:'Panodaki grafik, durum dağılımı, bekleyenler ve bugün kartları',v:!kPanelHidden(),sh:dev},
   {t:'seg',k:'boardView',l:'Pano açılış görünümü',h:'Panodaki Tablo / Kartlar düğmesiyle her cihaz kendi tercihini de seçebilir',o:Object.entries(APP_BOARDVIEW),v:a.boardView,sh},
   {t:'seg',k:'rowStyle',l:'Satır renklendirme',h:'Sade: yalnızca bitenler hafif yeşil · Renkli: duruma göre tüm satır',o:[['minimal','Sade'],['full','Renkli']],v:a.rowStyle,sh},
   {t:'seg',k:'statusOrder',l:'Durum sıralaması',h:'Her müşterinin araçları bu sırayla dizilir. Başka bir sıra için sohbete yazın: “sıralamayı biten, tesiste, T1 işaretli olarak düzenle”',o:[['','Varsayılan'],['done,onsite,t1','Biten → Tesiste → T1'],...(a.statusOrder&&a.statusOrder!=='done,onsite,t1'&&statusOrder(a.statusOrder)?[[a.statusOrder,'Özel: '+a.statusOrder.split(',').filter(k=>ST_TXT[k]).map(k=>ST_TXT[k]).join(' → ')]]:[])],v:a.statusOrder||'',sh},
@@ -1139,18 +1155,19 @@ function kSettingsView(){const secs=kSections(),q=norm(ui.setQ||'');let body;
  return `<div class="k-set"><nav class="k-snav" aria-label="Ayar bölümleri">${nav}</nav><div class="k-sbody">${body}</div></div>
  <div class="save-bar${appearanceDirty?' show':''}" id="save-bar" role="status"><span>${icon('info')}Görünüm ayarlarında kaydedilmemiş değişiklik var. Kaydet’e basınca herkes için geçerli olur.</span>${button('app-cancel','Vazgeç')}${button('app-save','Kaydet','check','primary')}</div>`;}
 function kApply(k,v){const a=appearance;let shared=true;
+ if(k==='design'){if(myDesign()!==v)setDesign(v);return;}
  if(k==='theme'){shared=false;kSet(THEME_KEY,v==='dark'||v==='auto'?v:'light');}
  else if(k==='motion'){shared=false;kSet(K_MOTION,v==='off'?'off':null);}
  else if(k==='nav'){shared=false;kSet(K_NAVWIDE,v==='wide'?'1':null);}
  else if(k==='hero'){shared=false;kSet(K_HERO,v==='off'?'off':null);}
- else if(k==='panel'){shared=false;kSet(K_PANEL,v==='off'?'1':null);}
+ else if(k==='panel'){shared=false;kSet(K_PANEL,v==='off'?'1':'0');}
  else if(k==='accent'){if(!/^#[0-9a-f]{6}$/i.test(v))return;a.colors={...a.colors,accent:v.toLowerCase()};}
  else if(['statusIcons','plateBand','liveNotify'].includes(k))a[k]=v==='off'?'off':'on';
  else a[k]=v;
  if(shared){if(!canEdit())return;appearanceDirty=true;if(k==='boardView')kSet(STORE+'.view',null);}
  applyAppearance();const y=window.scrollY;render();window.scrollTo(0,y);}
 function kReset(id){const keys=kRows(id).filter(r=>r.k).map(r=>r.k);let shared=false;
- for(const k of keys){if(['theme','motion','nav','hero','panel'].includes(k)){kSet({theme:THEME_KEY,motion:K_MOTION,nav:K_NAVWIDE,hero:K_HERO,panel:K_PANEL}[k],null);continue;}
+ for(const k of keys){if(['theme','motion','nav','hero','panel','design'].includes(k)){kSet({theme:THEME_KEY,motion:K_MOTION,nav:K_NAVWIDE,hero:K_HERO,panel:K_PANEL,design:K_DESIGN}[k],null);continue;}
   if(!canEdit())continue;shared=true;if(k==='accent')appearance.colors={...appearance.colors,accent:APP_DEFAULT.colors.accent};else appearance[k]=APP_DEFAULT[k];}
  if(shared)appearanceDirty=true;applyAppearance();render();toast(`“${kSections().find(x=>x.id===id)?.t||''}” ayarları varsayılana döndü.${shared?' Herkes için kalıcı olması için Kaydet’e basın.':''}`);}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-stab]');if(t){ui.setTab=t.dataset.stab;ui.setQ='';if(ui.page!=='settings')ui.page='settings';render();window.scrollTo(0,0);return;}
@@ -1162,12 +1179,16 @@ document.addEventListener('input',e=>{if(e.target.id!=='set-q')return;ui.setQ=e.
 
 /* ekrana bağlama */
 const renderBase=render;
-render=function(){const K=!!account&&isKule()&&!inGuard()&&ui.page!=='saha';document.documentElement.classList.toggle('kule',K);document.body.classList.toggle('k-wide',K&&kWide());if(inGuard())renderGuard();else if(account&&ui.page==='saha')renderSaha();else{renderBase();const tr=document.querySelector('.topbar-right');if(tr&&account)tr.insertAdjacentHTML('afterbegin',headerTools());}kPinCheck(true);chatSync();};
+render=function(){const K=!!account&&isKule()&&!inGuard()&&ui.page!=='saha';document.documentElement.classList.toggle('kule',K);
+ const A=K&&myDesign()==='altin';if(A!==altinOn()){document.documentElement.classList.toggle('altin',A);applyAppearance();}document.body.classList.toggle('k-wide',K&&kWide());if(inGuard())renderGuard();else if(account&&ui.page==='saha')renderSaha();else{renderBase();const tr=document.querySelector('.topbar-right');if(tr&&account)tr.insertAdjacentHTML('afterbegin',headerTools());}kPinCheck(true);chatSync();};
 document.addEventListener('input',e=>{if(e.target.id!=='saha-plate')return;ui.sahaQ=e.target.value;renderSaha();});
 document.addEventListener('submit',e=>{if(e.target.id!=='saha-add')return;e.preventDefault();sahaSubmit();});
 document.addEventListener('click',async e=>{
  if(ui.notifOpen&&!e.target.closest('.notif')){ui.notifOpen=false;document.querySelector('.notif-panel')?.remove();document.querySelector('.notif-btn')?.setAttribute('aria-expanded','false');}
+ if(ui.designOpen&&!e.target.closest('.design-pick')){ui.designOpen=false;document.querySelector('.design-pop')?.remove();document.querySelector('[data-action="design-menu"]')?.setAttribute('aria-expanded','false');}
  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action;
+ if(a==='design-menu'){ui.designOpen=!ui.designOpen;return render();}
+ if(a==='design-pick'){if(myDesign()===b.dataset.v){ui.designOpen=false;return render();}return setDesign(b.dataset.v);}
  if(a==='theme-toggle')return toggleTheme();
  if(a==='notif-toggle'){ui.notifOpen=!ui.notifOpen;return render();}
  if(a==='backup'&&b.closest('.notif-panel')){ui.notifOpen=false;setTimeout(render,400);return;}
