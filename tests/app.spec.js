@@ -4435,7 +4435,7 @@ test('canlı saha: süzgeç sayıları, plaka arama ve araç kartı; karttaki d�
   await expect(card).toBeVisible();
   await expect(card).toContainText('B 123 XYZ');
   await expect(card).toContainText('LİN LOJ');
-  await expect(page.locator('.side-panel')).toContainText('B 123 XYZ');
+  await expect(page.locator('.sahne')).toContainText('B 123 XYZ');
   await expect(card.locator('[data-islem="t1"]')).toHaveAttribute('aria-pressed', 'true');
   await card.locator('[data-islem="done"]').click();
   await expect.poll(async () => (await visitRec(page, 'v7')).done).toBe(true);
@@ -4595,3 +4595,98 @@ for (const [design, plateSize, plateFont] of [['altin', 'buyuk', 'ayni'], ['alti
     expect(problems).toEqual([]);
   });
 }
+
+// Siyah & Altın: her müşteri ayrı panelde, seçili araç sahnede
+const altinAc = async (page, cfg = {}, size = { width: 1600, height: 1000 }) => {
+  await page.setViewportSize(size);
+  await page.addInitScript(() => { if (!localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', 'altin'); });
+  const problems = await openApp(page, cfg);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  return problems;
+};
+
+test('müşteri panelleri: her müşteri ayrı panelde; özet, daraltma, müşteriye araç ekleme; diğer tasarımlarda yok', async ({ page }) => {
+  test.setTimeout(90000);
+  const problems = await altinAc(page);
+  const panels = page.locator('section.cust-panel'), bul = panels.filter({ has: page.locator('.block-head-name', { hasText: 'BULTRANS' }) });
+  await expect(panels).toHaveCount(3);
+  await expect(bul.locator('table.operations tbody tr[data-row-id]')).toHaveCount(1);
+  await expect(bul.locator('thead')).toContainText('Nakliyeci');
+  await expect(bul.locator('.bh-stats')).toContainText('0 tamamlandı');
+  await expect(bul.locator('[data-action="clink-open"]')).toBeVisible();
+  // müşteri düğmesi o panele götürür
+  await expect(page.locator('.cust-jump [data-action="cust-jump"]')).toHaveCount(3);
+  // daraltınca satırlar gizlenir, tekrar açılır
+  await bul.locator('[data-action="cust-toggle"]').click();
+  await expect(bul.locator('tr[data-row-id]')).toBeHidden();
+  await bul.locator('[data-action="cust-toggle"]').click();
+  await expect(bul.locator('tr[data-row-id]')).toBeVisible();
+  // + Araç: kayıt penceresi müşteri dolu açılır
+  await bul.locator('[data-action="cust-add"]').click();
+  await expect(page.locator('#modal [name="customer"]')).toHaveValue('BULTRANS');
+  await page.locator('#modal [data-action="close-modal"]').first().click();
+  // başka tasarımda paneller yok
+  await page.evaluate(() => localStorage.setItem('pcs-transit-yys.v1.design', 'kule'));
+  await page.reload();
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  for (const sel of ['.cust-panel', '.sahne', '.cust-jump']) await expect(page.locator(sel)).toHaveCount(0);
+  await expect(page.locator('.side-panel')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('sahne: seçili araç, sıradaki işlem, ağırlık, önceki/sonraki; gizlenince yan kart döner; dar ekranda yok', async ({ page }) => {
+  test.setTimeout(90000);
+  const data = sampleData();
+  data.visits.forEach(v => { v.kantar_kg = null; });          // kantar sütunu kurulu
+  const problems = await altinAc(page, { data });
+  const sahne = page.locator('.sahne'), plate = sahne.locator('.sahne-plaka'), cta = sahne.locator('.sahne-cta');
+  await expect(sahne).toBeVisible();
+  await expect(page.locator('.side-panel')).toHaveCount(0);
+  await expect(page.locator('#side-activity')).toBeVisible();   // son hareketler listenin altında durur
+  // sahne listedeki ilk aracı gösterir (öncelikli müşteri LİN LOJ); v5'in plakasına basınca ona geçer, pencere açılmaz
+  await expect(plate).toContainText('B 123 XYZ');
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(plate).toContainText('34 ABC 123');
+  await expect(page.locator('#modal')).not.toBeVisible();
+  await expect(sahne).toContainText('KAAN LOJ.');
+  await expect(cta).toContainText('T1 yazıldı');
+  await cta.click();
+  await expect.poll(() => page.evaluate(() => window.__db.visits.find(v => v.id === 'v5').t1)).toBe(true);
+  await expect(cta).toContainText('İşlemler bitti');
+  // ağırlık sahneden kaydedilir
+  await sahne.locator('#sk-input').fill('38200');
+  await sahne.locator('#kantar-form [type="submit"]').click();
+  await expect.poll(() => page.evaluate(() => String(window.__db.visits.find(v => v.id === 'v5').kantar_kg))).toBe('38200');
+  // sonraki ve önceki araç
+  const first = await plate.textContent();
+  await sahne.locator('[data-action="sahne-next"]').click();
+  await expect(plate).not.toHaveText(first);
+  await sahne.locator('[data-action="sahne-prev"]').click();
+  await expect(plate).toHaveText(first);
+  await page.locator('tr[data-row-id="v7"] .plate-button').click();
+  await expect(plate).toContainText('B 123 XYZ');
+  // gizle → yan kart, göster → sahne
+  await sahne.locator('[data-action="sahne-gizle"]').click();
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  await expect(page.locator('.side-panel')).toContainText('B 123 XYZ');
+  await page.locator('[data-action="sahne-goster"]').click();
+  await expect(page.locator('.sahne')).toBeVisible();
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('sahne 3B: tır çizilir ve müşteri panellerinde küçük tır görüntüsü olur', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.addInitScript(() => localStorage.setItem('pcs-transit-yys.v1.sahne3d', '1'));
+  const problems = await altinAc(page);
+  await expect(page.locator('.sahne-yer canvas')).toBeVisible({ timeout: 90000 });   // modeller ve yazılım GL ilk seferde yavaş
+  await expect.poll(() => page.evaluate(() => window.PCSSahne && window.PCSSahne.durum.arac), { timeout: 120000 }).toBe('B 123 XYZ|LİN LOJ');
+  // ekran kartı olmayan (yazılımla çizen) cihazda sahne sabit çizilir; sürekli canlandırma sayfayı kilitlemez
+  expect(await page.evaluate(() => window.PCSSahne.durum.canli)).toBe(false);
+  await expect.poll(() => page.locator('.cust-panel img[data-kamyon]').first().evaluate(i => i.src.startsWith('data:image/png')), { timeout: 120000 }).toBe(true);
+  await page.locator('.sahne [data-action="sahne-next"]').click();
+  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).not.toBe('B 123 XYZ|LİN LOJ');
+  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).toBe('34 ABC 123|BULTRANS');
+  expect(problems).toEqual([]);
+});
