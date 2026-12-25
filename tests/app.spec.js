@@ -4398,8 +4398,8 @@ test('Siyah & Altın telefonda: her araç kısa bir satırdır, ayrıntı satır
 });
 
 // Canlı saha: pano içi araçlar (süzgeç, arama, araç kartı, en uzun bekleyenler) ve Siyah & Altın'da gece görünümü
-async function openSaha(page, cfg = {}, design = 'altin') {
-  await page.setViewportSize({ width: 1600, height: 1000 });
+async function openSaha(page, cfg = {}, design = 'altin', size = { width: 1600, height: 1000 }) {
+  await page.setViewportSize(size);
   await page.addInitScript(d => { if (window === top && !localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', d); }, design);
   const problems = await openApp(page, cfg);
   await expect(page.locator('#app')).toContainText('34 ABC 123');
@@ -4461,6 +4461,23 @@ test('canlı saha: görüntüleyici arayıp bakabilir, değiştiremez; Kontrol K
   await frame.evaluate(() => parent.postMessage({ tip: 'pcs-saha-islem', id: 'v5', islem: 'done' }, location.origin));
   await page.waitForTimeout(300);
   expect((await visitRec(page, 'v5')).done).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('canlı saha telefonda ve alçak ekranda: araç kartının düğmeleri kaydırmadan görünür', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page, {}, 'altin', { width: 390, height: 844 });
+  await frame.locator('#pov-q').fill('123 xyz');
+  await frame.locator('#pov-q').press('Enter');
+  const card = frame.locator('#pov-kart');
+  await expect(card).toBeVisible();
+  const fits = () => card.evaluate(c => { const k = c.getBoundingClientRect(), b = [...c.querySelectorAll('[data-islem]')]; return b.length === 4 && b.every(x => { const r = x.getBoundingClientRect(); return r.top >= k.top && r.bottom <= Math.min(k.bottom, innerHeight); }); });
+  expect(await fits()).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 660 });   // alçak dizüstü ekranı
+  await expect.poll(fits).toBe(true);
+  // kapat düğmesiyle kart gerçekten gizlenir
+  await card.locator('[data-kapat]').click();
+  await expect(card).toBeHidden();
   expect(problems).toEqual([]);
 });
 

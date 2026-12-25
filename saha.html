@@ -276,7 +276,18 @@ html.altin .pl3 .lp-num{color:#ffe9a8}
  .pov-uzun{display:none}
  .pov-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  .pov-ara input{width:170px}
- .pov-kart{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62%}
+ .pov-kart{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:calc(100% - 20px)}
+}
+/* telefonda ve alçak ekranda kart sıkışır: düğmeler kaydırmadan görünsün */
+@media (max-width:760px),(max-height:400px){
+ .pov-kart{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;column-gap:8px;padding:10px}
+ .pov-kart[hidden]{display:none}
+ .pov-pl,.pov-kv,.pov-btns,.pov-wa{grid-column:1/-1}
+ .pov-cust,.pov-sure{margin-top:6px;min-width:0}
+ .pov-sure{padding:4px 9px;font-size:11px}
+ .pov-kv{margin-top:6px}.pov-kv div:nth-child(n+3){display:none}
+ .pov-btns{margin-top:7px}.pov-btns button{height:30px}
+ .pov-wa{margin-top:6px;height:30px}
 }
 </style>
 </head>
