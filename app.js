@@ -1009,7 +1009,7 @@ const sahaDurum={gizli:false,kayiyor:false};let sahaDurSon=null,sahaKayT=0;
 function sahaDurUygula(){const d=sahaDurum.gizli||sahaDurum.kayiyor;if(d===sahaDurSon||!sahaFrame)return;sahaDurSon=d;try{sahaFrame.contentWindow.postMessage({tip:'pcs-saha-dur',dur:d},location.origin);}catch(e){}}
 addEventListener('scroll',()=>{if(!sahaFrame||sahaDurum.gizli)return;sahaDurum.kayiyor=true;sahaDurUygula();clearTimeout(sahaKayT);sahaKayT=setTimeout(()=>{sahaDurum.kayiyor=false;sahaDurUygula();},180);},{passive:true});
 function sahaVeri(){const t=TODAY;const z=state.visits.filter(v=>v.date===t||(v.onsite&&!v.done&&v.date<t)).map(v=>({id:v.id,plate:v.plate,customer:v.customer,declaration:v.declaration,carrier:v.carrier,registration:v.registration,visit_date:v.date,visit_time:v.time||'',onsite:!!v.onsite,t1:!!v.t1,done:!!v.done,onsite_at:v.onsite_at||null,t1_at:v.t1_at||null,done_at:v.done_at||null,exit_at:v.exit_at||null,created_at:v.created_at||v.createdAt||null}));
- const renkler={};for(const v of z)if(v.customer&&!renkler[v.customer])renkler[v.customer]=custColor(v.customer);return {tip:'pcs-saha',ziyaretler:z,renkler,secili:ui.selected||null};}
+ const renkler={};for(const v of z)if(v.customer&&!renkler[v.customer])renkler[v.customer]=custColor(v.customer);return {tip:'pcs-saha',ziyaretler:z,renkler,secili:ui.selected||null,tema:altinOn()?'altin':'',hareket:kGet(K_MOTION)!=='off',yetki:role==='editor'&&!VIEW_TOKEN};}
 function sahaGonder(){if(sahaFrame&&sahaHazir)try{sahaFrame.contentWindow.postMessage(sahaVeri(),location.origin);}catch(e){}}
 function sahaKonum(){const yer=document.getElementById('k-saha-yer');
  if(!yer){if(sahaFrame&&sahaFrame.style.visibility!=='hidden'){sahaFrame.style.visibility='hidden';sahaDurum.gizli=true;sahaDurUygula();}return;}
@@ -1019,7 +1019,13 @@ function sahaKonum(){const yer=document.getElementById('k-saha-yer');
  sahaGonder();}
 addEventListener('message',e=>{if(e.origin!==location.origin||!sahaFrame||e.source!==sahaFrame.contentWindow||!e.data)return;
  if(e.data.tip==='pcs-saha-hazir'){sahaHazir=true;sahaDurSon=null;sahaDurUygula();sahaGonder();}
- else if(e.data.tip==='pcs-saha-sec'){const id=e.data.id;if(id&&!state.visits.some(v=>v.id===id))return;ui.selected=id||null;render();}});
+ else if(e.data.tip==='pcs-saha-sec'){const id=e.data.id;if(id&&!state.visits.some(v=>v.id===id))return;ui.selected=id||null;render();}
+ else if(e.data.tip==='pcs-saha-islem')sahaIslem(e.data.id,e.data.islem);});
+/* sahadaki araç kartından: durum kutusu (Tesiste / T1 / Bitti) ya da WhatsApp; panodaki düğmelerle aynı kurallar geçerli */
+async function sahaIslem(id,k){const v=state.visits.find(x=>x.id===id);if(!v||role!=='editor'||VIEW_TOKEN)return;
+ if(k==='wa'){openWhatsApp([v]);return;}
+ if(!['onsite','t1','done'].includes(k))return;
+ if(!await mutate(s=>{const x=s.visits.find(y=>y.id===id);if(x)x[k]=!x[k];}))render();}
 addEventListener('resize',()=>{if(sahaFrame)sahaKonum();},{passive:true});
 if(typeof ResizeObserver!=='undefined'){let ro=0;new ResizeObserver(()=>{if(!ro)ro=requestAnimationFrame(()=>{ro=0;if(sahaFrame)sahaKonum();});}).observe(document.documentElement);}
 /* genel bakıştaki kontrol kartı: arama, tablo/kart, eksik bilgiler ve seçili günün düğmeleri */

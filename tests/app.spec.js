@@ -4396,3 +4396,70 @@ test('Siyah & Altın telefonda: her araç kısa bir satırdır, ayrıntı satır
   await expect(page.locator('.vcard[data-card-id="v5"] [data-action="card-more"]')).toBeHidden();
   expect(problems).toEqual([]);
 });
+
+// Canlı saha: pano içi araçlar (süzgeç, arama, araç kartı, en uzun bekleyenler) ve Siyah & Altın'da gece görünümü
+async function openSaha(page, cfg = {}, design = 'altin') {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.addInitScript(d => { if (window === top && !localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', d); }, design);
+  const problems = await openApp(page, cfg);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('[data-action="k-saha"]').click();
+  let frame;
+  await expect.poll(() => { frame = page.frames().find(f => f.url().includes('saha.html')); return !!frame; }).toBe(true);
+  await frame.waitForFunction(() => document.documentElement.classList.contains('gomulu'));
+  // yazılımla 3B çizim yavaş: çizim durdurulur, kayıtlar ve üstteki araçlar yine güncellenir
+  await page.evaluate(() => document.querySelector('iframe.k-saha-frame').contentWindow.postMessage({ tip: 'pcs-saha-dur', dur: true }, location.origin));
+  await frame.locator('.pov-chips button').first().waitFor({ timeout: 60000 });
+  return { problems, frame };
+}
+const visitRec = (page, id) => page.evaluate(x => window.__db.visits.find(v => v.id === x), id);
+
+test('canlı saha: süzgeç sayıları, plaka arama ve araç kartı; karttaki düğmeler panodaki kaydı değiştirir', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page);
+  await expect.poll(() => frame.evaluate(() => document.documentElement.classList.contains('altin'))).toBe(true);
+  // sahada bugün iki araç var: v5 tesiste, v7 T1 yazılmış (v6 gelmedi)
+  const chip = k => frame.locator(`.pov-chips [data-suz="${k}"]`);
+  await expect(chip('')).toHaveText(/Tümü\s*2/);
+  await expect(chip('on')).toHaveText(/Tesiste\s*1/);
+  await expect(chip('t1')).toHaveText(/T1 yazıldı\s*1/);
+  await expect(chip('done')).toHaveText(/Bitti\s*0/);
+  await chip('t1').click();
+  await expect(chip('t1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(frame.locator('#pov-uzun [data-git]')).toHaveCount(2);
+  await expect(frame.locator('#pov-kart')).toBeHidden();
+  // plaka arama kartı açar ve panoda da o aracı seçer
+  await frame.locator('#pov-q').fill('123 xyz');
+  await frame.locator('#pov-q').press('Enter');
+  const card = frame.locator('#pov-kart');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('B 123 XYZ');
+  await expect(card).toContainText('LİN LOJ');
+  await expect(page.locator('.side-panel')).toContainText('B 123 XYZ');
+  await expect(card.locator('[data-islem="t1"]')).toHaveAttribute('aria-pressed', 'true');
+  await card.locator('[data-islem="done"]').click();
+  await expect.poll(async () => (await visitRec(page, 'v7')).done).toBe(true);
+  await expect(card.locator('[data-islem="done"]')).toHaveAttribute('aria-pressed', 'true');
+  await frame.locator('#pov-q').fill('99 ZZ 999');
+  await expect(frame.locator('#pov-yok')).toBeVisible();
+  await card.locator('[data-kapat]').click();
+  await expect(card).toBeHidden();
+  // tanınmayan işlem hiçbir şey yazmaz
+  await frame.evaluate(() => parent.postMessage({ tip: 'pcs-saha-islem', id: 'v5', islem: 'sil' }, location.origin));
+  await page.waitForTimeout(300);
+  expect((await visitRec(page, 'v5')).done).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('canlı saha: görüntüleyici arayıp bakabilir, değiştiremez; Kontrol Kulesi’nde gece görünümü yoktur', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page, { role: 'viewer' }, 'kule');
+  expect(await frame.evaluate(() => document.documentElement.classList.contains('altin'))).toBe(false);
+  await frame.locator('#pov-uzun [data-git]').first().click();
+  await expect(frame.locator('#pov-kart')).toBeVisible();
+  await expect(frame.locator('#pov-kart [data-islem]')).toHaveCount(0);
+  await frame.evaluate(() => parent.postMessage({ tip: 'pcs-saha-islem', id: 'v5', islem: 'done' }, location.origin));
+  await page.waitForTimeout(300);
+  expect((await visitRec(page, 'v5')).done).toBe(false);
+  expect(problems).toEqual([]);
+});

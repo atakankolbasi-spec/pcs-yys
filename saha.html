@@ -228,6 +228,56 @@ html.gomulu .main{display:block;height:100%}
 html.gomulu .field{height:100%;border:0;border-radius:0;box-shadow:none;background:transparent}
 html.gomulu .field .cv{height:100%}
 html.gomulu .s3{min-height:0;max-height:none;height:100%;border-radius:0}
+/* pano içi araçlar (süzgeçler, plaka arama, araç kartı, en uzun bekleyenler). Siyah & Altın'da altın, diğerlerinde lacivert */
+.pov{position:absolute;inset:0;pointer-events:none;z-index:8;--ov-bg:#0f1a33e8;--ov-bd:#7aa2ff55;--ov-ink:#f1f5ff;--ov-mut:#a9b8da;--ov-ana:#5b7cf0;--ov-ana-ink:#fff}
+html.altin .pov{--ov-bg:#0d0c0aeb;--ov-bd:#d9ac3599;--ov-ink:#f8f2e2;--ov-mut:#aba28a;--ov-ana:linear-gradient(135deg,#fff0b3,#e5bd45 50%,#b4831c);--ov-ana-ink:#1f1500}
+.pov button,.pov input{font:inherit;color:var(--ov-ink)}
+.pov button{cursor:pointer}
+.pov-ust{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pov-chips{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;pointer-events:auto}
+.pov-chips button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:99px;background:var(--ov-bg);border:1.5px solid var(--ov-bd);font-size:12px;font-weight:800;white-space:nowrap}
+.pov-chips i{width:9px;height:9px;border-radius:50%;background:#8796ad}
+.pov-chips .on i{background:var(--s-on)}.pov-chips .t1 i{background:var(--s-t1)}.pov-chips .done i{background:var(--s-done)}.pov-chips .long i{background:var(--s-long)}
+.pov-chips b{padding:1px 7px;border-radius:99px;background:#ffffff17;font-size:11px}
+.pov-chips button[aria-pressed="true"]{background:var(--ov-ana);color:var(--ov-ana-ink);border-color:transparent}
+.pov-chips button[aria-pressed="true"] b{background:#00000021}
+.pov-chips .long.var{border-color:var(--s-long);box-shadow:0 0 16px -4px var(--s-long)}
+.pov-ara{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.pov-ara input{width:230px;height:36px;padding:0 13px;border-radius:12px;background:var(--ov-bg);border:1.5px solid var(--ov-bd);font-size:12.5px;font-weight:700;outline:none}
+.pov-ara input:focus{box-shadow:0 0 0 3px #ffd76a55}
+.pov-ara span{padding:5px 10px;border-radius:99px;background:#ff2d5530;border:1px solid #ff2d5588;color:#ffd0d8;font-size:11px;font-weight:800}
+.pov-uzun{position:absolute;left:12px;bottom:46px;width:214px;padding:10px 12px 6px;border-radius:14px;background:var(--ov-bg);border:1.5px solid var(--ov-bd);color:var(--ov-ink);pointer-events:auto}
+.pov-uzun h4{margin:0 0 4px;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ov-mut)}
+.pov-uzun button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 0;border:0;border-top:1px solid #ffffff17;background:none;font-size:12px;font-weight:800;text-align:left}
+.pov-uzun i{width:8px;height:8px;border-radius:50%;flex:none}
+.pov-uzun span{margin-left:auto;font-variant-numeric:tabular-nums}
+.pov-uzun .long span{color:var(--s-long)}
+.pov-kart{position:absolute;right:12px;top:12px;width:256px;max-height:calc(100% - 66px);overflow:auto;padding:13px;border-radius:16px;background:var(--ov-bg);border:1.5px solid var(--ov-bd);color:var(--ov-ink);box-shadow:0 16px 40px #0008;pointer-events:auto}
+.pov-x{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:8px;border:1px solid var(--ov-bd);background:none;font-size:12px}
+.pov-pl{padding-right:30px}.pov-pl .lp{height:25px}.pov-pl .lp-num{font-size:12.5px}
+.pov-cust{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;font-weight:800}
+.pov-cust i{width:9px;height:9px;border-radius:50%;flex:none}
+.pov-sure{margin-top:8px;padding:7px 10px;border-radius:10px;background:#ffffff12;font-size:12px;font-weight:800}
+.pov-sure.long{background:#ff2d5526;border:1px solid #ff2d5580;color:#ff9db1}
+.pov-kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:8px;font-size:11.5px;font-weight:700}
+.pov-kv div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pov-kv small{display:block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ov-mut)}
+.pov-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+.pov-btns button{height:32px;border-radius:9px;background:none;border:1px solid var(--ov-bd);font-size:11.5px;font-weight:800;color:var(--ov-mut)}
+.pov-btns .on.onsite{background:var(--s-on);color:#201400;border-color:transparent}
+.pov-btns .on.t1{background:var(--s-t1);color:#fff;border-color:transparent}
+.pov-btns .on.done{background:var(--s-done);color:#04210f;border-color:transparent}
+.pov-wa{width:100%;height:34px;margin-top:7px;border:0;border-radius:10px;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff!important;font-size:12px;font-weight:800}
+/* Siyah & Altın: saha renkleri daha canlı, plaka etiketleri koyu-altın */
+html.altin{--s-on:#ffb000;--s-t1:#2f86ff;--s-done:#00e08f;--s-long:#ff3b6b;--accent:#ffd76a}
+html.altin .pl3 .lp{background:#111013;color:#ffe9a8;border:1px solid #e5bd45;box-shadow:0 0 14px #e5bd4577}
+html.altin .pl3 .lp-num{color:#ffe9a8}
+@media (max-width:760px){
+ .pov-uzun{display:none}
+ .pov-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .pov-ara input{width:170px}
+ .pov-kart{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:62%}
+}
 </style>
 </head>
 <body>

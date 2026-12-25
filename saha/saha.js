@@ -12,6 +12,9 @@
    Bu sayfada anahtar ya da adres YOKTUR.
    ===================================================================================== */
 const GOMULU=(()=>{try{return new URLSearchParams(location.search).has('gomulu');}catch(e){return false;}})();
+/* Pano içindeyken panodan gelen ayarlar: altin = Siyah & Altın (gece görünümü), hareket = canlandırmalar açık, yetki = düzenleyici */
+const AYAR={altin:false,hareket:true,yetki:false};
+let SUZ='';   // saha süzgeci: '' tümü, on, t1, done, long (uzun bekleyen)
 if(GOMULU)document.documentElement.classList.add('gomulu');
 let TODAY='2026-10-28',GUN0=Date.UTC(2026,9,28)-3*3600000; // İstanbul gece yarısı (UTC+3)
 const CUSTOMERS={'BULTRANS':'#3b82f6','TORNADO':'#f97316','LİN LOJ':'#ec4899','PLASTNAK':'#14b8a6','ETL LOJ':'#8b5cf6','ATEŞER':'#eab308'};
@@ -760,8 +763,9 @@ function kur3B(){
   let pm=null;const envYap=()=>{try{const s2=new T.Scene();s2.add(gok.clone());const yer=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshBasicMaterial({color:'#b9b2a4'}));yer.rotation.x=-Math.PI/2;yer.position.y=-5;s2.add(yer);
     pm=pm||new T.PMREMGenerator(R);const rt=pm.fromScene(s2,.02);SC.environment=rt.texture;}catch(e){}};
   const C=(a)=>new T.Color(a),lerpC=(a,b,t)=>a.clone().lerp(b,t);
-  let sonFaz=-1,sonEnv=-1;
-  function isik(sim){const h=((sim/60)%24+24)%24;const el=Math.sin(Math.PI*(h-6.2)/13.4);const gun=Math.max(0,Math.min(1,(el+.05)/.35)),aksam=Math.max(0,1-Math.abs(el-.08)/.22)*(h>11?1:.6);
+  let sonFaz=-1,sonEnv=-1,sonAltin=false;const lambaRenk=mat.lamba.emissive.clone();
+  function isik(sim){if(AYAR.altin!==sonAltin){sonAltin=AYAR.altin;sonFaz=-1;sonEnv=-1;   // görünüm değişti: gündüz/gece renklerini baştan kur
+      if(!sonAltin){gece.forEach(p=>p.color.set('#ffd9a8'));mat.lamba.emissive.copy(lambaRenk);SC.fog.near=320;SC.fog.far=1500;}}const h=((sim/60)%24+24)%24;const el=Math.sin(Math.PI*(h-6.2)/13.4);const gun=Math.max(0,Math.min(1,(el+.05)/.35)),aksam=Math.max(0,1-Math.abs(el-.08)/.22)*(h>11?1:.6);
     const az=Math.PI*(h-6)/13;const gx_=Math.cos(az)*-260,gy=Math.max(26,el*300),gz=-160+Math.sin(az)*120;gunes.position.set(gx_,gy,gz);
     gunes.intensity=Math.max(3.1*gun,.3);gunes.color.copy(gun>.02?lerpC(C('#fff4e2'),C('#ffad66'),aksam):C('#9db4ff'));if(gun<=.02)gunes.position.set(160,220,-80);
     hemi.intensity=.2+.9*gun;hemi.color.copy(lerpC(C('#4b5d8a'),C('#d8e8ff'),gun));hemi.groundColor.copy(lerpC(C('#1c2030'),C('#a59a84'),gun));
@@ -772,7 +776,13 @@ function kur3B(){
     const gk=1-gun;gece.forEach(p=>p.intensity=gk*150);mat.lamba.emissiveIntensity=gk*5;kapiIsiklari.forEach(l=>l.material.emissiveIntensity=gk*3);pMat.opacity=gk*.9;
     tabela.material.emissiveIntensity=gk*.4;pano.material.emissiveIntensity=gk*.25;mat.far.emissiveIntensity=.15+gk*3.5;
     const envI=.25+.75*gun;tumMat.forEach(m=>m.envMapIntensity=envI);mat.cam.envMapIntensity=.6+1.9*gun;
-    R.toneMappingExposure=1.0+gk*.12;return gk;}
+    R.toneMappingExposure=1.0+gk*.12;
+    if(!AYAR.altin)return gk;
+    // Siyah & Altın: her saatte gece; altın projektörler, koyu gökyüzü
+    gunes.intensity=.42;gunes.color.set('#ffd27a');gunes.position.set(-90,240,120);hemi.intensity=.34;hemi.color.set('#8fa0c8');hemi.groundColor.set('#171208');
+    gokU.ust.value.set('#030305');gokU.alt.value.set('#2a1f08');gokU.parla.value=0;SC.fog.color.set('#141005');SC.fog.near=260;SC.fog.far=900;bulutM.color.set('#14100a');
+    gece.forEach(p=>{p.color.set('#ffbf4d');p.intensity=150;});mat.lamba.emissiveIntensity=7;mat.lamba.emissive.set('#ffd57a');kapiIsiklari.forEach(l=>l.material.emissiveIntensity=4);pMat.opacity=1;
+    mat.far.emissiveIntensity=3.6;tabela.material.emissiveIntensity=.55;pano.material.emissiveIntensity=.4;tumMat.forEach(m=>m.envMapIntensity=.18);R.toneMappingExposure=1.08;return 1;}
   // ---------- hareketli tır ----------
   const plakaParca=(p,i)=>(String(p).split('/')[i]||String(p).split('/')[0]).trim();
   function tirYap(v){
@@ -789,8 +799,13 @@ function kur3B(){
     g.traverse(o=>{o.userData.id=v.id;});
     SC.add(g);
     const el=document.createElement('div');el.className='pl3';el.dataset.id=v.id;el.innerHTML=plateHTML(v.plate.split('/')[0].trim())+'<span class="tm"></span>';el.addEventListener('pointerdown',e=>{intro=null;e.stopPropagation();sec(v.id);});ov.appendChild(el);
-    return {g,tek,st:[{material:stopM}],halka,dolgu,el,tm:el.querySelector('.tm'),son:null,w:0,secili:false};
+    const havuz=new T.Mesh(new T.PlaneGeometry(24,11),new T.MeshBasicMaterial({map:havuzDoku(),transparent:true,depthWrite:false,fog:false,toneMapped:false}));
+    havuz.rotation.x=-Math.PI/2;havuz.position.set(.15,.09,0);havuz.renderOrder=3;havuz.visible=false;g.add(havuz);
+    return {havuz,uyar:true,g,tek,st:[{material:stopM}],halka,dolgu,el,tm:el.querySelector('.tm'),son:null,w:0,secili:false};
   }
+  let havuzT=null;
+  function havuzDoku(){if(havuzT)return havuzT;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,6,64,64,64);
+    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return havuzT=new T.CanvasTexture(c);}
   const tirlar=new Map();
   // ---------- kamera ----------
   // Varsayılan: uydu görüntüsü gibi güneyden kuzeye, hafif eğik kuşbakışı. KAPI: videodaki giriş yakın açısı.
@@ -866,7 +881,7 @@ function kur3B(){
   function boyut(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);CAM.aspect=w/h;CAM.updateProjectionMatrix();const yeni=112*Math.pow(Math.max(1,1.75/CAM.aspect),.85);if(!takip&&Math.abs(hedef.r-VARS.r)<1)hedef.r=yeni;VARS.r=yeni;}
   new ResizeObserver(boyut).observe(box);
   // ---------- kare ----------
-  let sonSecim=null,zaman=0,tur=0;const v3=new T.Vector3();
+  let sonSecim=null,zaman=0,tur=0,salin=0,taban=0;const v3=new T.Vector3();
   function kare(dt){zaman+=dt;const sim=kaynak.simdi(),gk=isik(sim);const byId=new Map(son.map(v=>[v.id,v]));
     for(const [id,a] of araclar){const v=byId.get(id);if(!v)continue;let t=tirlar.get(id);if(!t){if(!modelDurum)continue;t=tirYap(v);tirlar.set(id,t);}
       const [X,Z]=P3(a.x,a.y);const ry=-a.ang;
@@ -875,7 +890,10 @@ function kur3B(){
       // kantar üzerindeyken platform yüksekliği
       const kod=durumKodu(v,sim),uz=uzunMu(v,sim);const renk=uz?tok('--s-long'):{wait:'#8796ad',on:tok('--s-on'),t1:tok('--s-t1'),done:tok('--s-done'),out:tok('--s-done')}[kod];
       const nab=(uz||kod==='wait')&&!reduce?(Math.sin(zaman*4)+1)/2:1,sec_=id===secim;
-      t.halka.material.color.set(sec_?tok('--accent'):renk);t.halka.material.opacity=sec_?1:.55+.4*nab;t.dolgu.material.color.set(sec_?tok('--accent'):renk);t.dolgu.material.opacity=(sec_?.26:.1+.1*nab);
+      const uyar=t.uyar=suzUyar(v,sim);
+      t.halka.material.color.set(sec_?tok('--accent'):renk);t.halka.material.opacity=sec_?1:!uyar?.1:.55+.4*nab;t.dolgu.material.color.set(sec_?tok('--accent'):renk);t.dolgu.material.opacity=sec_?.26:!uyar?.02:.1+.1*nab;
+      t.havuz.visible=AYAR.altin&&uyar;if(t.havuz.visible){const canli=AYAR.hareket&&!reduce,d=canli?(Math.sin(zaman*(uz?5:2.2)+hash(id))+1)/2:.6;
+        t.havuz.material.color.set(renk);t.havuz.material.opacity=uz?.35+.6*d:.5+.3*d;t.havuz.scale.setScalar(.9+(uz?.34:.14)*d);}
       const fren=(a.mv&&(a.mv.L-a.mv.d)<40)||a.bekle>0;t.st.forEach(s=>s.material.emissiveIntensity=fren||(a.mv&&a.mv.rev)?3.5:.3+gk*1.2);
       t.el.classList.toggle('sel',sec_);t.secili=sec_;
       const tm=t.tm;tm.className='tm '+(uz?'long':kod==='on'?'':kod==='t1'?'t1':kod==='done'||kod==='out'?'done':'wait');tm.textContent=a.bekle>0?'KANTARDA':v.onsite?sureKisa(kalis(v,sim)):a.state==='yolda'?'YOLDA':'';tm.hidden=!tm.textContent;
@@ -887,6 +905,8 @@ function kur3B(){
     if(takip&&tirlar.has(takip)){const p=tirlar.get(takip).g.position;hedef.tx=p.x;hedef.tz=p.z;}
     // TV modu: kullanıcı bir süre dokunmazsa sahanın üstünde yavaşça dönen, yükselip alçalan sinematik tur
     const tv=document.body.classList.contains('tv');if(tv&&!reduce&&!takip&&!intro&&performance.now()-sonEtk>8000){tur+=dt;hedef.th+=dt*.03;hedef.ph=VARS.ph+.42+.2*Math.sin(tur*.05);hedef.r=VARS.r*(.82+.16*Math.sin(tur*.037));hedef.tx=VARS.tx+14*Math.sin(tur*.041);hedef.tz=VARS.tz+8*Math.sin(tur*.029);}else tur=0;
+    // Siyah & Altın: kimse dokunmuyorsa kamera bulunduğu açının çevresinde yavaşça salınır
+    if(GOMULU&&AYAR.altin&&AYAR.hareket&&!reduce&&!takip&&!intro&&!surukle&&performance.now()-sonEtk>6000){if(!salin)taban=hedef.th;salin+=dt;hedef.th=taban+.2*Math.sin(salin*.14);}else salin=0;
     if(!reduce)bulutlar.forEach((b,i)=>{b.position.x+=dt*(1.2+i%3*.4);if(b.position.x>1500)b.position.x=-1500;});
     kopekAdim(dt);
     if(intro){intro.t+=dt;const u=Math.min(1,intro.t/intro.sure),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;for(const n of ['tx','tz','r','th','ph'])cam[n]=intro.bas[n]+(hedef[n]-intro.bas[n])*e;if(u>=1)intro=null;}
@@ -895,14 +915,14 @@ function kur3B(){
     const W2=box.clientWidth,H2=box.clientHeight,dar=W2<640;const kutular=[];
     const sirali=[...tirlar.entries()].sort((a,b)=>(b[1].secili?1:0)-(a[1].secili?1:0)||CAM.position.distanceTo(a[1].g.position)-CAM.position.distanceTo(b[1].g.position));
     for(const [id,t] of sirali){v3.set(t.g.position.x,5.8,t.g.position.z).project(CAM);const x=(v3.x+1)/2*W2,y=(1-v3.y)/2*H2;
-      let gor=v3.z<1&&x>-60&&x<W2+60&&y>-40&&y<H2+40&&(!dar||t.secili);
+      let gor=v3.z<1&&x>-60&&x<W2+60&&y>-40&&y<H2+40&&(!dar||t.secili)&&(t.uyar||t.secili);
       const w=t.el.offsetWidth||90,h=t.el.offsetHeight||40;const r=[x-w/2,y-h,x+w/2,y];
       if(gor&&!t.secili&&kutular.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))gor=false;
       if(gor)kutular.push(r);t.el.style.opacity=gor?1:0;t.el.style.pointerEvents=gor?'auto':'none';t.el.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(y-h).toFixed(1)}px)`;}
   }
   function ilkSecim(){sonSecim=secim;}
   isik(kaynak.simdi());kameraUygula();
-  return {kare,boyut,ilkSecim,_kopekAdim:kopekAdim,_kopek:()=>({x:K.x,z:K.z,hiz:K.hiz,sinir:[kx0,kx1,kz0,kz1],bacak:kopek.bacak.map(h=>h.rotation.z)}),_bilgi:()=>({...R.info.render,geo:R.info.memory.geometries,tex:R.info.memory.textures}),_kamera:(o)=>{Object.assign(hedef,o);Object.assign(cam,o);takip=null;}};
+  return {kare,boyut,ilkSecim,yeniden:()=>{sonSecim=undefined;intro=null;sonEtk=performance.now();},_kopekAdim:kopekAdim,_kopek:()=>({x:K.x,z:K.z,hiz:K.hiz,sinir:[kx0,kx1,kz0,kz1],bacak:kopek.bacak.map(h=>h.rotation.z)}),_bilgi:()=>({...R.info.render,geo:R.info.memory.geometries,tex:R.info.memory.textures}),_kamera:(o)=>{Object.assign(hedef,o);Object.assign(cam,o);takip=null;}};
 }
 
 /* =========================== LİSTE VE PANELLER =========================== */
@@ -963,8 +983,46 @@ function kpi(liste,sim){
   if(uz.length)$('alert-t').textContent=`${uz.length} araç 6 saatten uzun süredir tesiste: `+uz.map(v=>`${v.plate.split('/')[0].trim()} (${sure(kalis(v,sim))})`).join(' · ');
 }
 
+/* ---------- pano içi araçlar: süzgeçler, plaka arama, araç kartı, en uzun bekleyenler (yalnızca pano içinde) ---------- */
+const SUZ_AD=[['','Tümü'],['on','Tesiste'],['t1','T1 yazıldı'],['done','Bitti'],['long','Uzun bekleyen']];
+const sahada=v=>!v.out_at&&(v.onsite||v.arriving);
+function suzUyar(v,sim){return !SUZ||(SUZ==='long'?uzunMu(v,sim):durumKodu(v,sim)===SUZ);}
+const sade=x=>String(x||'').toLocaleUpperCase('tr-TR').replace(/İ/g,'I').replace(/[^A-Z0-9]/g,'');
+const durumRengi=(v,sim)=>uzunMu(v,sim)?tok('--s-long'):({wait:'#8796ad',on:tok('--s-on'),t1:tok('--s-t1'),done:tok('--s-done'),out:tok('--s-done')})[durumKodu(v,sim)];
+let ov=null;const ovSon={};
+function ovYaz(id,html){if(ovSon[id]!==html){ovSon[id]=html;$(id).innerHTML=html;}}   // yalnızca değişince yazılır: düğme odağı kaybolmasın
+function panoKur(){ov=document.createElement('div');ov.className='pov';
+  ov.innerHTML=`<div class="pov-ust"><div class="pov-chips" id="pov-chips" role="group" aria-label="Saha süzgeci"></div><div class="pov-ara"><input id="pov-q" type="search" placeholder="Plaka ara…" aria-label="Sahada plaka ara" autocomplete="off" spellcheck="false"><span id="pov-yok" hidden>Sahada yok</span></div></div>
+    <div class="pov-uzun" id="pov-uzun" hidden></div><aside class="pov-kart" id="pov-kart" aria-label="Araç kartı" hidden></aside>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('pointerdown',e=>e.stopPropagation());
+  ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.suz!=null){SUZ=b.dataset.suz===SUZ?'':b.dataset.suz;yenile(true);}
+    else if(b.dataset.git)git(b.dataset.git);
+    else if('kapat' in b.dataset){secim=null;yenile(true);if(disSecim)disSecim(null);}
+    else if(b.dataset.islem&&secim&&disIslem)disIslem(secim,b.dataset.islem);});
+  const q=$('pov-q'),bul=()=>{const x=sade(q.value);return x.length<3?null:son.filter(v=>sahada(v)&&sade(v.plate).includes(x));};
+  q.addEventListener('input',()=>{const l=bul();$('pov-yok').hidden=!(l&&!l.length);if(l&&l.length===1&&sade(q.value).length>=5)git(l[0].id);});
+  q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const l=bul();$('pov-yok').hidden=!(l&&!l.length);if(l&&l.length)git(l[0].id);});}
+/* aracı seç ve kamerayı ona götür */
+function git(id){if(secim!==id){secim=id;yenile(true);if(disSecim)disSecim(id);}if(G3)G3.yeniden();}
+function panoCiz(liste,sim){if(!ov)return;
+  const icerde=liste.filter(sahada);
+  ovYaz('pov-chips',SUZ_AD.map(([k,ad])=>{const n=k===''?icerde.length:icerde.filter(v=>k==='long'?uzunMu(v,sim):durumKodu(v,sim)===k).length;
+    return `<button type="button" data-suz="${k}" class="${k}${k==='long'&&n?' var':''}" aria-pressed="${SUZ===k}">${k?'<i></i>':''}${ad}<b>${n}</b></button>`;}).join(''));
+  const uz=liste.filter(v=>v.onsite&&!v.done&&!v.out_at).sort((a,b)=>kalis(b,sim)-kalis(a,sim)).slice(0,3);$('pov-uzun').hidden=!uz.length;
+  ovYaz('pov-uzun','<h4>En uzun bekleyenler</h4>'+uz.map(v=>`<button type="button" data-git="${esc(v.id)}" class="${uzunMu(v,sim)?'long':''}"><i style="background:${durumRengi(v,sim)}"></i>${esc(v.plate.split('/')[0].trim())}<span>${sureKisa(kalis(v,sim))}</span></button>`).join(''));
+  const v=liste.find(x=>x.id===secim),kart=$('pov-kart');kart.hidden=!v||!!v.out_at;if(kart.hidden)return;
+  const slot=araclar.get(v.id)?.slot;
+  ovYaz('pov-kart',`<button type="button" class="pov-x" data-kapat aria-label="Kartı kapat">✕</button><div class="pov-pl">${plateHTML(v.plate)}</div>
+    <div class="pov-cust"><i style="background:${CUSTOMERS[v.customer]||'#94a3b8'}"></i>${esc(v.customer||'Müşterisiz')}</div>
+    <div class="pov-sure${uzunMu(v,sim)?' long':''}">${v.onsite?'⏱ '+sure(kalis(v,sim))+' içeride':v.arriving?'Yolda':'Gelmedi'}</div>
+    <div class="pov-kv"><div><small>Beyanname</small>${esc(v.declaration||'—')}</div><div><small>Nakliyeci</small>${esc(v.carrier||'—')}</div><div><small>Ruhsat</small>${esc(v.registration||'—')}</div><div><small>Park yeri</small>${slot?'P'+String(slot.no).padStart(2,'0'):'—'}</div></div>
+    ${AYAR.yetki?`<div class="pov-btns">${[['onsite','Tesiste',v.onsite],['t1','T1',v.t1],['done','Bitti',v.done]].map(([k,l,on])=>`<button type="button" class="pov-d ${k}${on?' on':''}" data-islem="${k}" aria-pressed="${!!on}">${l}</button>`).join('')}</div><button type="button" class="pov-wa" data-islem="wa">Müşteriye WhatsApp</button>`:''}`);
+}
+
 /* =========================== ETKİLEŞİM =========================== */
-let disSecim=null;function sec(id){secim=secim===id?null:id;yenile(true);if(disSecim)disSecim(secim);}
+let disSecim=null,disIslem=null;function sec(id){secim=secim===id?null:id;yenile(true);if(disSecim)disSecim(secim);}
 $('rows').addEventListener('pointerdown',e=>{if(e.button>0)return;const r=e.target.closest('.row');if(r)sec(r.dataset.id);});
 $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('row')){e.preventDefault();sec(e.target.dataset.id);}});
 $('longs').addEventListener('pointerdown',e=>{if(e.button>0)return;const r=e.target.closest('.lw');if(r)sec(r.dataset.id);});
@@ -988,7 +1046,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 
 /* =========================== DÖNGÜ =========================== */
 let sonListe=0;
-function yenile(zorla){const sim=kaynak.simdi();son=kaynak.liste();senkron(son,sim);ilk=false;olaylar(son,sim);kpi(son,sim);listeCiz(son,sim);uzunlarCiz(son,sim);seciliCiz(son,sim);}
+function yenile(zorla){const sim=kaynak.simdi();son=kaynak.liste();senkron(son,sim);ilk=false;olaylar(son,sim);kpi(son,sim);listeCiz(son,sim);uzunlarCiz(son,sim);seciliCiz(son,sim);panoCiz(son,sim);}
 let last=performance.now(),acc=0,gorunur=true,sonKare=0;
 /* gömülüyken: ekranda görünmüyorsa (sayfanın altında kaldı) hiç çizilmez; görünürken en çok ~30 kare/sn */
 if(GOMULU&&typeof IntersectionObserver!=='undefined')try{new IntersectionObserver(es=>{gorunur=es[es.length-1].isIntersecting;}).observe(document.documentElement);}catch(e){}
@@ -1007,10 +1065,13 @@ if(GOMULU){
   const ana=window.parent!==window?window.parent:null,O=location.origin;
   addEventListener('message',e=>{if(e.origin!==O||!e.data||typeof e.data!=='object')return;const m=e.data;
     if(m.tip==='pcs-saha'){if(m.renkler&&typeof m.renkler==='object')for(const [k,c] of Object.entries(m.renkler))if(/^#[0-9a-f]{6}$/i.test(c))CUSTOMERS[k]=c;
+      AYAR.altin=m.tema==='altin';AYAR.hareket=m.hareket!==false;AYAR.yetki=!!m.yetki;document.documentElement.classList.toggle('altin',AYAR.altin);
       if(Array.isArray(m.ziyaretler))kaynak.yukle(m.ziyaretler);
       const s=m.secili&&kaynak.liste().some(v=>v.id===m.secili)?m.secili:null;if(s!==secim){secim=s;}yenile(true);}
     else if(m.tip==='pcs-saha-dur'){dur=!!m.dur;}});
   disSecim=id=>{if(ana)ana.postMessage({tip:'pcs-saha-sec',id},O);};
+  disIslem=(id,islem)=>{if(ana)ana.postMessage({tip:'pcs-saha-islem',id,islem},O);};
+  panoKur();
   if(ana)ana.postMessage({tip:'pcs-saha-hazir'},O);
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{resize();draw();});
