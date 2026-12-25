@@ -781,8 +781,8 @@ function kur3B(){
     // Siyah & Altın: her saatte gece; altın projektörler, koyu gökyüzü
     gunes.intensity=.42;gunes.color.set('#ffd27a');gunes.position.set(-90,240,120);hemi.intensity=.34;hemi.color.set('#8fa0c8');hemi.groundColor.set('#171208');
     gokU.ust.value.set('#030305');gokU.alt.value.set('#2a1f08');gokU.parla.value=0;SC.fog.color.set('#141005');SC.fog.near=260;SC.fog.far=900;bulutM.color.set('#14100a');
-    gece.forEach(p=>{p.color.set('#ffbf4d');p.intensity=150;});mat.lamba.emissiveIntensity=7;mat.lamba.emissive.set('#ffd57a');kapiIsiklari.forEach(l=>l.material.emissiveIntensity=4);pMat.opacity=1;
-    mat.far.emissiveIntensity=3.6;tabela.material.emissiveIntensity=.55;pano.material.emissiveIntensity=.4;tumMat.forEach(m=>m.envMapIntensity=.18);R.toneMappingExposure=1.08;return 1;}
+    gece.forEach(p=>{p.color.set('#ffbf4d');p.intensity=92;});mat.lamba.emissiveIntensity=2.6;mat.lamba.emissive.set('#ffd57a');kapiIsiklari.forEach(l=>l.material.emissiveIntensity=2.8);pMat.opacity=.42;
+    mat.far.emissiveIntensity=3.6;tabela.material.emissiveIntensity=.55;pano.material.emissiveIntensity=.4;tumMat.forEach(m=>m.envMapIntensity=.18);R.toneMappingExposure=1.0;return 1;}
   // ---------- hareketli tır ----------
   const plakaParca=(p,i)=>(String(p).split('/')[i]||String(p).split('/')[0]).trim();
   function tirYap(v){

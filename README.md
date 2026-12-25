@@ -14,7 +14,7 @@ Site GitHub Pages'te yayınlanır: https://atakankolbasi-spec.github.io/pcs-yys/
 | `gizlilik.html` | Herkese açık gizlilik politikası (Meta/WhatsApp uygulaması bu adresi ister). Veri silme bölümü: `gizlilik.html#veri-silme` |
 | `app.css` | Tüm görünüm / stil (Klasik tasarım) |
 | `kule.css` | "Kontrol Kulesi" tasarımı: yüzen koyu yan menü, cam üst çubuk, renkli çerçeveli karşılama bandı (aşağı inince kısa hali üstte sabit kalır), genel bakış kartları, hızlı arama (Ctrl+K). Varsayılan budur; Ayarlar > Tasarım ve hazır temalar > Klasik ile önceki görünüme dönülür. Güvenlik ve saha ekranını değiştirmez |
-| `altin.css` | "Siyah & Altın" tasarımı: siyah zemin, altın vurgular, hareketli ışıklar, telefonda tek satırlık araç listesi. Tasarım kişiye özeldir: üst çubuktaki palet düğmesinden ya da Ayarlar > Görünüm'den her cihazda ayrı seçilir |
+| `altin.css` | "Siyah & Altın" tasarımı: siyah zemin, altın vurgular, hareketli ışıklar, premium araç tablosu (müşteri özeti, duruma göre süzgeç), telefonda tek satırlık araç listesi. Tasarım kişiye özeldir: üst çubuktaki palet düğmesinden ya da Ayarlar > Görünüm'den her cihazda ayrı seçilir |
 | `saha.html`, `saha/` | Panoya gömülü 3D "Canlı saha" (tek başına açılınca örnek verilerle çalışır): durum süzgeçleri, plaka arama, araç kartı (süre, beyanname, Tesiste / T1 / Bitti düğmeleri, WhatsApp) ve en uzun bekleyenler. Siyah & Altın'da gece görünümü |
 | `app.js` | Uygulamanın kendisi (pano, raporlar, saha modu, senkron) |
 | `nakliye.js`, `nakliye.css` | Nakliye programı (operatör ekranı): müşteri yükleri, boşta yükler, araca atama, seferler. Kurulum ve kullanım: `supabase/NAKLIYE.md` |

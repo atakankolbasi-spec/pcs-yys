@@ -4463,3 +4463,38 @@ test('canlı saha: görüntüleyici arayıp bakabilir, değiştiremez; Kontrol K
   expect((await visitRec(page, 'v5')).done).toBe(false);
   expect(problems).toEqual([]);
 });
+
+test('Siyah & Altın tablo: müşteri özeti, duruma göre süzme, eksik beyannameyi tıklayıp yazma; diğer tasarımlar değişmez', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.addInitScript(() => { if (!localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', 'altin'); });
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const rows = page.locator('table.operations tbody tr[data-row-id]'), chip = k => page.locator(`.st-filter [data-st="${k}"]`);
+  // bugün (23 Eylül): v5 tesiste, v6 gelecek, v7 T1 yazılmış
+  await expect(chip('')).toHaveText(/Tümü\s*3/);
+  await expect(chip('wait')).toHaveText(/Gelecek\s*1/);
+  await expect(chip('onsite')).toHaveText(/Tesiste\s*1/);
+  await expect(chip('t1')).toHaveText(/T1 yazıldı\s*1/);
+  await chip('onsite').click();
+  await expect(chip('onsite')).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAttribute('data-row-id', 'v5');
+  await expect(rows.first().locator('.decl-sub')).toHaveText('KAAN LOJ.');
+  await chip('done').click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('.st-empty')).toContainText('Bu durumda araç yok');
+  await chip('').click();
+  await expect(rows).toHaveCount(3);
+  await expect(page.locator('.block-head-bar', { hasText: 'BULTRANS' }).locator('.bh-stats')).toContainText('0 tamamlandı');
+  // beyanname yazılmamışsa "Eksik" düğmesine basınca kayıt penceresi açılır
+  await page.locator('[data-row-id="v6"] .miss-fill').click();
+  await expect(page.locator('#modal')).toContainText('CB 1234 AB');
+  await page.locator('#modal [data-action="close-modal"]').first().click();
+  // diğer tasarımlarda tablo eskisi gibi
+  await page.evaluate(() => localStorage.setItem('pcs-transit-yys.v1.design', 'kule'));
+  await page.reload();
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  for (const s of ['.st-filter', '.bh-stats', '.decl-sub', '.miss-fill']) await expect(page.locator(s)).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
