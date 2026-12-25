@@ -7,6 +7,7 @@
   let kutuphane = null, T = null, modelC = null, modelD = null, bozuk = false;
   let istek = null;               /* sahnede gösterilmesi istenen son araç */
   let sahne = null;               /* kurulan büyük sahne (tek tuval, ekran yenilense de korunur) */
+  let kuruluyor = null;
   const kucuk = new Map();        /* müşteri adı + rengi -> küçük tır görseli */
   let kuyrukBekliyor = false;
 
@@ -78,41 +79,50 @@
     scene.add(new T.HemisphereLight('#8a9ac0', '#1a1206', .35));
     return arka;
   }
-  /* seçili araca göre boyanmış tır: beyaz çekici, müşteri renginde dorse, dorsede müşteri adı */
-  function tirKur(a, cekiciRengi) {
-    const g = new T.Group(), atilacak = [];
-    const at = x => { atilacak.push(x); return x; };
-    const boya = at(new T.MeshPhysicalMaterial({ color: cekiciRengi, metalness: .55, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 }));
-    const govde = at(new T.MeshPhysicalMaterial({ color: a.color, metalness: .35, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }));
+  /* tır bir kez kurulur; araç değişince yalnızca renk ve yazılar yenilenir. Yeni boya / doku nesnesi açılmadığı için
+     gölgelendiriciler yeniden derlenmez (derleme sayfayı saniyelerce dondurabiliyordu) */
+  function tirKur(cekiciRengi) {
+    const g = new T.Group();
+    const boya = new T.MeshPhysicalMaterial({ color: cekiciRengi, metalness: .55, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 });
+    const govde = new T.MeshPhysicalMaterial({ color: '#888888', metalness: .35, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
     const c = modelC.clone(true); c.traverse(o => { if (o.isMesh && o.material.name === 'Grey') o.material = boya; }); g.add(c);
     const d = modelD.clone(true); d.traverse(o => { if (o.isMesh && /^paint_trailer|^Paint_trailer_botton|^grayish/.test(o.material.name)) o.material = govde; }); g.add(d);
-    const ad = String(a.customer || '').toLocaleUpperCase('tr-TR');
-    const yanDoku = at(doku(2048, 128, (x, w, h) => {
+    const yanDoku = doku(2048, 128, () => {}), plakaDoku = doku(256, 56, () => {});
+    const yanBoya = new T.MeshPhysicalMaterial({ map: yanDoku, roughness: .35, metalness: .15, clearcoat: 1 });
+    const yanGeo = new T.PlaneGeometry(13.3, .95);
+    [-1, 1].forEach(y => { const m = new T.Mesh(yanGeo, yanBoya); m.position.set(-1.66, 2.05, y * 1.285); m.rotation.y = y > 0 ? 0 : Math.PI; g.add(m); });
+    const p = new T.Mesh(new T.PlaneGeometry(.62, .136), new T.MeshBasicMaterial({ map: plakaDoku }));
+    p.position.set(8.64, .5, 0); p.rotation.y = Math.PI / 2; g.add(p);
+    function giydir(a) {
+      govde.color.set(a.color);
+      const ad = String(a.customer || '').toLocaleUpperCase('tr-TR');
+      let x = yanDoku.image.getContext('2d'); const w = 2048, h = 128;
       x.fillStyle = a.color; x.fillRect(0, 0, w, h);
       const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffffff40'); gr.addColorStop(.5, '#ffffff00'); gr.addColorStop(1, '#00000055'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
       x.fillStyle = '#e8c46a'; x.fillRect(0, h - 10, w, 4);
       x.fillStyle = '#fff'; x.font = '700 82px "PCS Barlow", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ad, w / 2, h / 2, w - 60);
-    }));
-    const yanBoya = at(new T.MeshPhysicalMaterial({ map: yanDoku, roughness: .35, metalness: .15, clearcoat: 1 }));
-    const yanGeo = at(new T.PlaneGeometry(13.3, .95));
-    [-1, 1].forEach(y => { const m = new T.Mesh(yanGeo, yanBoya); m.position.set(-1.66, 2.05, y * 1.285); m.rotation.y = y > 0 ? 0 : Math.PI; g.add(m); });
-    const plaka = String(a.plate || '').split(/\s*[/|]\s*/)[0];
-    const plakaDoku = at(doku(256, 56, (x, w, h) => {
-      x.fillStyle = '#f4f5f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f4fb8'; x.fillRect(0, 0, 26, h);
-      x.fillStyle = '#111'; x.font = '700 38px "PCS Barlow", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaka, (w + 26) / 2, h / 2 + 2, w - 34);
-    }));
-    const p = new T.Mesh(at(new T.PlaneGeometry(.62, .136)), at(new T.MeshBasicMaterial({ map: plakaDoku })));
-    p.position.set(8.64, .5, 0); p.rotation.y = Math.PI / 2; g.add(p);
-    return { grup: g, birak: () => atilacak.forEach(x => x.dispose()) };
+      yanDoku.needsUpdate = true;
+      const plaka = String(a.plate || '').split(/\s*[/|]\s*/)[0];
+      x = plakaDoku.image.getContext('2d');
+      x.fillStyle = '#f4f5f2'; x.fillRect(0, 0, 256, 56); x.fillStyle = '#1f4fb8'; x.fillRect(0, 0, 26, 56);
+      x.fillStyle = '#111'; x.font = '700 38px "PCS Barlow", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaka, (256 + 26) / 2, 30, 256 - 34);
+      plakaDoku.needsUpdate = true;
+    }
+    return { grup: g, giydir };
   }
+  const bosta = () => new Promise(ok => { if (window.requestIdleCallback) requestIdleCallback(() => ok(), { timeout: 400 }); else setTimeout(ok, 30); });
+  /* gölgelendiriciler mümkünse sayfayı kilitlemeden, arka planda derlenir */
+  const derle = async (R, scene, cam) => { if (R.compileAsync) await R.compileAsync(scene, cam); };
 
   /* ---------- büyük sahne ---------- */
-  function sahneKur() {
+  const SURE = 6000;   /* yeni araç bu kadar döner, sonra durur; fare tırın üstündeyken yine döner */
+  async function sahneKur() {
     const cv = document.createElement('canvas'), R = cizici(cv, true), scene = new T.Scene();
     /* ekran kartı yoksa (yazılımla çizim) her kare çok uzun sürer ve sayfa kilitlenir: gölgesiz, düşük çözünürlükte, durağan çizilir */
     const gl = R.getContext(), bilgi = gl.getExtension('WEBGL_debug_renderer_info');
     const yazilim = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(bilgi ? String(gl.getParameter(bilgi.UNMASKED_RENDERER_WEBGL)) : '');
     R.shadowMap.enabled = !yazilim;
+    R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;   /* tır ve ışıklar yerinde durur: gölge bir kez hesaplanır */
     scene.environment = ortam(R);
     const arka = isiklar(scene, !yazilim);
     const zemin = new T.Mesh(new T.CircleGeometry(30, 96), new T.MeshStandardMaterial({ color: '#070605', roughness: .46, metalness: .5, transparent: true, opacity: .93, alphaMap: isima([[0, '#ffffff'], [.55, '#e8e8e8'], [1, '#000000']]), envMapIntensity: .35 }));
@@ -136,11 +146,15 @@
     scene.add(toz);
     [-.93, .93].forEach(z => { const sp = new T.Sprite(new T.SpriteMaterial({ map: nokta, color: '#fff1cc', transparent: true, opacity: .7, blending: T.AdditiveBlending, depthWrite: false })); sp.position.set(8.75, 1.02, z); sp.scale.set(.95, .95, 1); scene.add(sp); });
     const cam = new T.PerspectiveCamera(24, 2, .5, 400);
+    const tir = tirKur('#eceae4'), ayna = tir.grup.clone(true);
+    ayna.scale.y = -1; ayna.traverse(o => { o.castShadow = false; });
+    scene.add(tir.grup, ayna);
+    await derle(R, scene, cam);
 
-    let anahtar = '', tir = null, yer = null, hareket = false, kare = 0, son = 0, baslangic = performance.now(), gorunur = true, kaydirma = 0, yavas = 0, W = 0, H = 0;
+    let anahtar = '', yer = null, hareket = false, uzerinde = false, bitis = 0, zaman = 0, kare = 0, son = 0, gorunur = true, kaydirma = 0, yavas = 0, W = 0, H = 0, oran = 0;
 
-    function ciz(simdi) {
-      const t = hareket ? (simdi - baslangic) / 1000 : 0, w = t * 2 * Math.PI / 6, k = t * 2 * Math.PI / 16;
+    function ciz() {
+      const t = zaman, w = t * 2 * Math.PI / 6, k = t * 2 * Math.PI / 16;
       const aci = (57 + 6 * Math.sin(k)) * Math.PI / 180, r = 30.2 - .8 * Math.cos(k);
       cam.position.set(Math.cos(aci) * r, 5.9 + .3 * Math.sin(k), Math.sin(aci) * r); cam.lookAt(.25, 1.55, 0);
       yay.rotation.z = w; halkalar.forEach((m, i) => { m.material.opacity = [.95, .55, .3][i] * (.82 + .18 * Math.sin(w * 2 - i)); });
@@ -153,45 +167,49 @@
     function sigdir() {
       if (!yer || !yer.isConnected) return false;
       const k = yer.getBoundingClientRect(); if (!k.width || !k.height) return false;
-      W = Math.round(k.width); H = Math.round(k.height);
+      const w = Math.round(k.width), h = Math.round(k.height), o = yazilim ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      /* ölçü değişmediyse tuval yeniden ayrılmaz */
+      if (w !== W || h !== H || o !== oran) { W = w; H = h; oran = o; R.setPixelRatio(o); R.setSize(W, H, false); }
       const kap = yer.parentElement, sol = kap.querySelector('.sahne-sol'), sag = kap.querySelector('.sahne-sag');
       const l = sol ? Math.max(0, sol.getBoundingClientRect().right - k.left) : 0, sg = sag ? Math.max(0, k.right - sag.getBoundingClientRect().left) : 0;
       const bosluk = Math.max(260, W - l - sg), olcek = Math.max(1, 1.38 * H / bosluk);
-      R.setPixelRatio(yazilim ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); R.setSize(W, H, false);
       cam.aspect = W / H; cam.fov = 2 * Math.atan(Math.tan(12 * Math.PI / 180) * olcek) * 180 / Math.PI;
       cam.setViewOffset(W, H, (sg - l) / 2, 0, W, H); cam.updateProjectionMatrix();
       return true;
     }
     function dongu(simdi) {
       kare = 0;
-      if (!hareket || !gorunur || !yer || !yer.isConnected) return;
+      if (!hareket || !gorunur || !yer || !yer.isConnected || (!uzerinde && simdi > bitis)) { durum.canli = false; return; }
       kare = requestAnimationFrame(dongu);
       if (document.hidden || simdi - kaydirma < 160 || simdi - son < 32) return;
       /* cihaz yetişemiyorsa (art arda çok geç kare) hareketi bırak, durağan görüntü kalsın */
       if (son && simdi - son > 140 && simdi - kaydirma > 1000) { if (++yavas > 5) { hareket = durum.canli = false; return; } } else yavas = 0;
-      son = simdi; ciz(simdi);
+      zaman += (son ? Math.min(100, simdi - son) : 33) / 1000; son = simdi; ciz();
     }
-    const oynat = () => { son = 0; if (!kare && hareket) kare = requestAnimationFrame(dongu); };
-    const boyutGozcu = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (yer && sigdir()) ciz(performance.now()); }) : null;
+    function oynat() {
+      if (kare || !hareket || !gorunur || !yer || (!uzerinde && performance.now() > bitis)) return;
+      son = 0; durum.canli = true; kare = requestAnimationFrame(dongu);
+    }
+    /* fare tırın üstünde mi (iki yandaki paneller sayılmaz) */
+    const fare = u => { if (u === uzerinde) return; uzerinde = u; if (u) oynat(); else bitis = performance.now() + 1500; };
+    document.addEventListener('pointerover', e => { const t = e.target; fare(!!t.closest?.('.sahne') && !t.closest('.sahne-sol, .sahne-sag')); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => fare(false));
+    const boyutGozcu = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (yer && sigdir()) ciz(); }) : null;
     const gorusGozcu = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(l => { gorunur = l[l.length - 1].isIntersecting; if (gorunur) oynat(); }) : null;
     addEventListener('scroll', () => { kaydirma = performance.now(); }, { passive: true, capture: true });
 
     return {
       goster(hedef, arac, hareketli) {
-        yer = hedef; hareket = durum.canli = !!hareketli && !yazilim && !matchMedia('(prefers-reduced-motion: reduce)').matches && yavas <= 5; gorunur = true;
-        if (cv.parentNode !== yer) yer.append(cv);
-        boyutGozcu?.disconnect(); boyutGozcu?.observe(yer); gorusGozcu?.disconnect(); gorusGozcu?.observe(yer);
+        const tasindi = cv.parentNode !== hedef;
+        yer = hedef; hareket = !!hareketli && !yazilim && !matchMedia('(prefers-reduced-motion: reduce)').matches && yavas <= 5; gorunur = true;
+        if (tasindi) { yer.append(cv); boyutGozcu?.disconnect(); boyutGozcu?.observe(yer); gorusGozcu?.disconnect(); gorusGozcu?.observe(yer); }
         const yeni = arac.plate + '|' + arac.customer, tam = yeni + '|' + arac.color;
-        if (tam !== anahtar) {
-          if (tir) { scene.remove(tir.grup, tir.ayna); tir.birak(); }
-          tir = tirKur(arac, '#eceae4');
-          tir.ayna = tir.grup.clone(true); tir.ayna.scale.y = -1; tir.ayna.traverse(o => { o.castShadow = false; });
-          scene.add(tir.grup, tir.ayna); arka.color.set(arac.color); anahtar = tam;
-        }
-        if (sigdir()) { ciz(performance.now()); durum.arac = yeni; }
+        if (tam !== anahtar) { tir.giydir(arac); arka.color.set(arac.color); anahtar = tam; bitis = performance.now() + SURE; }
+        if (!hareket) durum.canli = false;
+        if (sigdir()) { ciz(); durum.arac = yeni; }
         oynat();
       },
-      dur() { if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; durum.canli = false; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
+      dur() { if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; uzerinde = false; durum.canli = false; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
     };
   }
 
@@ -199,6 +217,16 @@
   const anahtarOf = img => img.dataset.ad + '|' + img.dataset.renk;
   function kucukleriYaz() {
     document.querySelectorAll('img[data-kamyon]').forEach(img => { const g = kucuk.get(anahtarOf(img)); if (g && img.getAttribute('src') !== g) img.src = g; });
+  }
+  let kucukSahne = null;
+  async function kucukKur() {
+    const cv = document.createElement('canvas'), r = cizici(cv, false); r.setPixelRatio(1.5); r.setSize(340, 120, false);
+    const scene = new T.Scene(); scene.environment = ortam(r);
+    const arka = isiklar(scene, false), tir = tirKur('#e8e8ee'); scene.add(tir.grup);
+    const cam = new T.PerspectiveCamera(13, 340 / 120, 1, 300), a = 60 * Math.PI / 180;
+    cam.position.set(Math.cos(a) * 36, 7.4, Math.sin(a) * 36); cam.lookAt(.1, 1.8, 0);
+    await derle(r, scene, cam);
+    return { cv, r, scene, arka, tir, cam };
   }
   async function kucukleriUret() {
     if (kuyrukBekliyor) return;
@@ -208,20 +236,24 @@
       const eksik = () => [...document.querySelectorAll('img[data-kamyon]')].filter(i => !kucuk.has(anahtarOf(i)));
       let liste = eksik(); if (!liste.length) return;
       await yaziHazir(liste.map(i => i.dataset.ad.toLocaleUpperCase('tr-TR')).join(' ') + ' 0123456789');
-      const cv = document.createElement('canvas'), r = cizici(cv, false); r.setPixelRatio(1.5); r.setSize(340, 120, false);
-      const env = ortam(r), cam = new T.PerspectiveCamera(13, 340 / 120, 1, 300), a = 60 * Math.PI / 180;
-      cam.position.set(Math.cos(a) * 36, 7.4, Math.sin(a) * 36); cam.lookAt(.1, 1.8, 0);
-      /* her turda bir görsel: ekran donmasın */
+      await bosta();
+      const k = kucukSahne || (kucukSahne = await kucukKur());
+      /* boş anlarda, her turda bir görsel: ekran donmasın */
       while ((liste = eksik()).length) {
-        const img = liste[0], renk = img.dataset.renk, scene = new T.Scene(); scene.environment = env;
-        isiklar(scene, false).color.set(renk);
-        const tir = tirKur({ plate: '', customer: img.dataset.ad, color: renk }, '#e8e8ee'); scene.add(tir.grup);
-        r.render(scene, cam); kucuk.set(anahtarOf(img), cv.toDataURL('image/png')); tir.birak(); kucukleriYaz();
-        await new Promise(ok => setTimeout(ok, 16));
+        const img = liste[0], renk = img.dataset.renk;
+        k.arka.color.set(renk); k.tir.giydir({ plate: '', customer: img.dataset.ad, color: renk });
+        k.r.render(k.scene, k.cam); kucuk.set(anahtarOf(img), k.cv.toDataURL('image/png')); kucukleriYaz();
+        await bosta();
       }
-      env.dispose(); r.dispose(); r.forceContextLoss();
     } catch (e) { bozuk = true; console.warn('3B görseller çizilemedi:', e); }
     finally { kuyrukBekliyor = false; }
+  }
+
+  /* kurulum sürerken ekran yenilenmiş olabilir: her zaman son istek uygulanır */
+  function uygula() {
+    if (!sahne || !istek || !istek.yer.isConnected) return;
+    try { sahne.goster(istek.yer, istek.arac, istek.hareketli); }
+    catch (e) { bozuk = true; console.warn('3B sahne açılamadı:', e); }
   }
 
   window.PCSSahne = {
@@ -229,14 +261,10 @@
     goster(yer, arac, hareketli) {
       istek = { yer, arac, hareketli };
       if (!izinli()) return;
-      /* istek sırasında ekran yenilenmiş olabilir: her zaman son istek uygulanır */
-      const uygula = () => {
-        if (!istek || !istek.yer.isConnected) return;
-        try { if (!sahne) sahne = sahneKur(); sahne.goster(istek.yer, istek.arac, istek.hareketli); }
-        catch (e) { bozuk = true; console.warn('3B sahne açılamadı:', e); }
-      };
       if (sahne) { uygula(); return; }
-      yukle().then(() => yaziHazir(String(arac.customer || '').toLocaleUpperCase('tr-TR') + ' ' + arac.plate)).then(uygula).catch(() => {});
+      /* sahne bir kez, sayfa boşaldığında kurulur */
+      if (!kuruluyor) kuruluyor = yukle().then(() => yaziHazir(String(arac.customer || '').toLocaleUpperCase('tr-TR') + ' ' + arac.plate)).then(bosta).then(sahneKur)
+        .then(x => { sahne = x; uygula(); }).catch(e => { bozuk = true; console.warn('3B sahne açılamadı:', e); });
     },
     dur() { istek = null; sahne?.dur(); },
     kucukler(imgs) {

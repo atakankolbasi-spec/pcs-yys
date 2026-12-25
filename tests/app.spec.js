@@ -4665,6 +4665,19 @@ test('sahne: seçili araç, sıradaki işlem, ağırlık, önceki/sonraki; gizle
   await expect(plate).toHaveText(first);
   await page.locator('tr[data-row-id="v7"] .plate-button').click();
   await expect(plate).toContainText('B 123 XYZ');
+  // sayfanın aşağısındayken satıra tıklayınca ekran sahneye gider (aynı araç yeniden tıklansa da)
+  await page.setViewportSize({ width: 1600, height: 700 });
+  const sahneUstu = () => sahne.evaluate(e => Math.round(e.getBoundingClientRect().top));
+  for (const id of ['v6', 'v6']) {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    expect(await sahneUstu()).toBeLessThan(0);
+    await page.locator(`tr[data-row-id="${id}"] td.declaration`).click();
+    await expect.poll(sahneUstu).toBeGreaterThanOrEqual(0);
+    await expect.poll(sahneUstu).toBeLessThan(160);
+  }
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.locator('tr[data-row-id="v7"] .plate-button').click();
+  await expect(plate).toContainText('B 123 XYZ');
   // gizle → yan kart, göster → sahne
   await sahne.locator('[data-action="sahne-gizle"]').click();
   await expect(page.locator('.sahne')).toHaveCount(0);
@@ -4688,5 +4701,71 @@ test('sahne 3B: tır çizilir ve müşteri panellerinde küçük tır görüntü
   await page.locator('.sahne [data-action="sahne-next"]').click();
   await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).not.toBe('B 123 XYZ|LİN LOJ');
   await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac), { timeout: 60000 }).toBe('34 ABC 123|BULTRANS');
+  expect(problems).toEqual([]);
+});
+
+/* 3B sayaçları: derlenen gölgelendirici ve açılan WebGL bağlamı. ekranKarti: yazılım çizicisini gerçek ekran kartı gibi gösterir */
+const ucBoyutSay = ekranKarti => {
+  localStorage.setItem('pcs-transit-yys.v1.sahne3d', '1');
+  const say = window.__ucb = { derle: 0, baglam: 0 };
+  for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) {
+    const p = C.prototype, cs = p.compileShader, gp = p.getParameter;
+    p.compileShader = function (x) { say.derle++; return cs.call(this, x); };
+    if (ekranKarti) p.getParameter = function (k) { return k === 0x9246 ? 'ANGLE (Intel, Intel(R) UHD Graphics)' : gp.call(this, k); };
+  }
+  const gc = HTMLCanvasElement.prototype.getContext, gorulen = new WeakSet();
+  HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t) && !gorulen.has(this)) { gorulen.add(this); say.baglam++; } return gc.call(this, t, ...a); };
+};
+
+test('sahne 3B donmaz: araç değişince yeniden derleme yok; birkaç saniye dönüp durur, fareyle yeniden döner', async ({ page }) => {
+  test.setTimeout(240000);
+  await page.addInitScript(ucBoyutSay, true);
+  const problems = await altinAc(page);
+  await page.clock.pauseAt(new Date(NOW.getTime() + 60000));   // kareler yalnızca saat ilerletilince çizilir
+  const hazir = () => page.evaluate(() => !!(window.PCSSahne && window.PCSSahne.durum.arac) && [...document.querySelectorAll('img[data-kamyon]')].every(i => i.src.startsWith('data:')));
+  await expect.poll(async () => { await page.clock.runFor(100); return hazir(); }, { timeout: 180000 }).toBe(true);
+  const say = () => page.evaluate(() => ({ ...window.__ucb }));
+  const canli = () => page.evaluate(() => window.PCSSahne.durum.canli);
+  const once = await say();
+  await page.locator('.sahne [data-action="sahne-next"]').click();
+  await expect.poll(() => page.evaluate(() => window.PCSSahne.durum.arac)).toBe('34 ABC 123|BULTRANS');
+  expect(await say()).toEqual(once);                           // yeni derleme de yeni bağlam da yok
+  expect(await canli()).toBe(true);                            // yeni araç dönerek gelir
+  await page.clock.fastForward(8000);
+  await expect.poll(canli).toBe(false);                        // sonra durur: tabloda çalışırken ekran kartı boşta
+  await page.locator('.sahne-durum').hover();                  // tırın üstüne gelince yeniden döner
+  await expect.poll(canli).toBe(true);
+  await page.mouse.move(2, 2);
+  await page.clock.fastForward(4000);
+  await expect.poll(canli).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+// 3) uyruk: biçimden tanınmayan ya da birkaç ülkede ortak olan plakada nakliyecinin şirket eki yol gösterir
+test('plaka uyruğu: Lehistan ve diğer ülkeler nakliyeciden ve biçimden tanınır; kesin biçimler değişmez', async ({ page }) => {
+  const data = sampleData();
+  Object.assign(data.visits.find(v => v.id === 'v5'), { plate: 'TKI 7824 C / NO 1455 T', carrier: 'POLTUR LOGISTIC SP. Z.O.O.' });
+  const problems = await openApp(page, { data });
+  const lp = page.locator('.lp', { hasText: 'TKI 7824 C' }).first();
+  await expect(lp.locator('.lp-band b')).toHaveText('PL');
+  await expect(lp).toHaveAttribute('title', /Çekici: Polonya · Dorse: Polonya/);
+  await expect(lp.locator('.lp-band svg')).toHaveCount(1);     // AB yıldızları
+  await expect(lp.locator('.lp-cc2')).toHaveCount(0);
+  const ornek = [
+    ['NO 1455 T', '', 'PL'], ['WGM 1234A', '', 'PL'], ['TKI 7824C', '', 'PL'],
+    ['WGM 1234', 'ABC SP. Z O.O.', 'PL'], ['WGM 1234', '', 'GR'],
+    ['ZG 1234 AB', 'ADRIA D.O.O. ZAGREB', 'HR'], ['BG 1234 AB', 'MILSPED D.O.O. BEOGRAD', 'RS'], ['SK 1234 AB', 'FERSPED DOOEL', 'MK'],
+    ['A12 B 345', 'TRANS DOO SARAJEVO', 'BA'], ['LJ 12 ABC', 'PRIMORJE SLOVENIJA', 'SI'],
+    ['BA 123 AB', 'DOPRAVA S.R.O.', 'SK'], ['AB 123 CD', '', 'AL'],
+    ['ABC 123', 'UAB BALTIJA', 'LT'], ['ABC 123', '', 'MD'], ['AB 1234', 'SIA CARGO', 'LV'], ['123 ABC', 'CARGO OÜ', 'EE'],
+    ['M AB 1234', 'SPEDITION GMBH', 'DE'], ['W 12345 A', 'WIEN TRANSPORT GMBH', 'AT'], ['XK 882 LL', 'ROSSI TRASPORTI S.P.A.', 'IT'],
+    // kesin biçimler nakliyeciye bakılmadan aynı kalır
+    ['PB 1234 AB', 'POLTUR SP. Z.O.O.', 'BG'], ['34 ABC 123', 'ABC GMBH', 'TR'], ['B 123 XYZ', 'SIA CARGO', 'RO'],
+    ['XY 99', '', ''], ['XY 99', 'ADSIZ NAKLİYE', ''],
+  ];
+  const sonuc = await page.evaluate(l => l.map(([p, c]) => window.PCS_TEST.plateCountries(p, c)[0]), ornek);
+  expect(sonuc.map((cc, i) => `${ornek[i][0]} | ${ornek[i][1]} → ${cc}`)).toEqual(ornek.map(([p, c, cc]) => `${p} | ${c} → ${cc}`));
+  // ruhsat okumadaki sıkı denetim gevşemez: yanlış okunan plaka geçerli sayılmaz
+  expect(await page.evaluate(() => ['PBI824TC', 'NO1455T'].map(p => window.PCS_TEST.plateCountry(p)))).toEqual(['', '']);
   expect(problems).toEqual([]);
 });
