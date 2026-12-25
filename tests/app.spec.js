@@ -4396,3 +4396,122 @@ test('Siyah & Altın telefonda: her araç kısa bir satırdır, ayrıntı satır
   await expect(page.locator('.vcard[data-card-id="v5"] [data-action="card-more"]')).toBeHidden();
   expect(problems).toEqual([]);
 });
+
+// Canlı saha: pano içi araçlar (süzgeç, arama, araç kartı, en uzun bekleyenler) ve Siyah & Altın'da gece görünümü
+async function openSaha(page, cfg = {}, design = 'altin', size = { width: 1600, height: 1000 }) {
+  await page.setViewportSize(size);
+  await page.addInitScript(d => { if (window === top && !localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', d); }, design);
+  const problems = await openApp(page, cfg);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  await page.locator('[data-action="k-saha"]').click();
+  let frame;
+  await expect.poll(() => { frame = page.frames().find(f => f.url().includes('saha.html')); return !!frame; }).toBe(true);
+  await frame.waitForFunction(() => document.documentElement.classList.contains('gomulu'));
+  // yazılımla 3B çizim yavaş: çizim durdurulur, kayıtlar ve üstteki araçlar yine güncellenir
+  await page.evaluate(() => document.querySelector('iframe.k-saha-frame').contentWindow.postMessage({ tip: 'pcs-saha-dur', dur: true }, location.origin));
+  await frame.locator('.pov-chips button').first().waitFor({ timeout: 60000 });
+  return { problems, frame };
+}
+const visitRec = (page, id) => page.evaluate(x => window.__db.visits.find(v => v.id === x), id);
+
+test('canlı saha: süzgeç sayıları, plaka arama ve araç kartı; karttaki düğmeler panodaki kaydı değiştirir', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page);
+  await expect.poll(() => frame.evaluate(() => document.documentElement.classList.contains('altin'))).toBe(true);
+  // sahada bugün iki araç var: v5 tesiste, v7 T1 yazılmış (v6 gelmedi)
+  const chip = k => frame.locator(`.pov-chips [data-suz="${k}"]`);
+  await expect(chip('')).toHaveText(/Tümü\s*2/);
+  await expect(chip('on')).toHaveText(/Tesiste\s*1/);
+  await expect(chip('t1')).toHaveText(/T1 yazıldı\s*1/);
+  await expect(chip('done')).toHaveText(/Bitti\s*0/);
+  await chip('t1').click();
+  await expect(chip('t1')).toHaveAttribute('aria-pressed', 'true');
+  await expect(frame.locator('#pov-uzun [data-git]')).toHaveCount(2);
+  await expect(frame.locator('#pov-kart')).toBeHidden();
+  // plaka arama kartı açar ve panoda da o aracı seçer
+  await frame.locator('#pov-q').fill('123 xyz');
+  await frame.locator('#pov-q').press('Enter');
+  const card = frame.locator('#pov-kart');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('B 123 XYZ');
+  await expect(card).toContainText('LİN LOJ');
+  await expect(page.locator('.side-panel')).toContainText('B 123 XYZ');
+  await expect(card.locator('[data-islem="t1"]')).toHaveAttribute('aria-pressed', 'true');
+  await card.locator('[data-islem="done"]').click();
+  await expect.poll(async () => (await visitRec(page, 'v7')).done).toBe(true);
+  await expect(card.locator('[data-islem="done"]')).toHaveAttribute('aria-pressed', 'true');
+  await frame.locator('#pov-q').fill('99 ZZ 999');
+  await expect(frame.locator('#pov-yok')).toBeVisible();
+  await card.locator('[data-kapat]').click();
+  await expect(card).toBeHidden();
+  // tanınmayan işlem hiçbir şey yazmaz
+  await frame.evaluate(() => parent.postMessage({ tip: 'pcs-saha-islem', id: 'v5', islem: 'sil' }, location.origin));
+  await page.waitForTimeout(300);
+  expect((await visitRec(page, 'v5')).done).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('canlı saha: görüntüleyici arayıp bakabilir, değiştiremez; Kontrol Kulesi’nde gece görünümü yoktur', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page, { role: 'viewer' }, 'kule');
+  expect(await frame.evaluate(() => document.documentElement.classList.contains('altin'))).toBe(false);
+  await frame.locator('#pov-uzun [data-git]').first().click();
+  await expect(frame.locator('#pov-kart')).toBeVisible();
+  await expect(frame.locator('#pov-kart [data-islem]')).toHaveCount(0);
+  await frame.evaluate(() => parent.postMessage({ tip: 'pcs-saha-islem', id: 'v5', islem: 'done' }, location.origin));
+  await page.waitForTimeout(300);
+  expect((await visitRec(page, 'v5')).done).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('canlı saha telefonda ve alçak ekranda: araç kartının düğmeleri kaydırmadan görünür', async ({ page }) => {
+  test.setTimeout(150000);
+  const { problems, frame } = await openSaha(page, {}, 'altin', { width: 390, height: 844 });
+  await frame.locator('#pov-q').fill('123 xyz');
+  await frame.locator('#pov-q').press('Enter');
+  const card = frame.locator('#pov-kart');
+  await expect(card).toBeVisible();
+  const fits = () => card.evaluate(c => { const k = c.getBoundingClientRect(), b = [...c.querySelectorAll('[data-islem]')]; return b.length === 4 && b.every(x => { const r = x.getBoundingClientRect(); return r.top >= k.top && r.bottom <= Math.min(k.bottom, innerHeight); }); });
+  expect(await fits()).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 660 });   // alçak dizüstü ekranı
+  await expect.poll(fits).toBe(true);
+  // kapat düğmesiyle kart gerçekten gizlenir
+  await card.locator('[data-kapat]').click();
+  await expect(card).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test('Siyah & Altın tablo: müşteri özeti, duruma göre süzme, eksik beyannameyi tıklayıp yazma; diğer tasarımlar değişmez', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.addInitScript(() => { if (!localStorage.getItem('pcs-transit-yys.v1.design')) localStorage.setItem('pcs-transit-yys.v1.design', 'altin'); });
+  const problems = await openApp(page);
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  const rows = page.locator('table.operations tbody tr[data-row-id]'), chip = k => page.locator(`.st-filter [data-st="${k}"]`);
+  // bugün (23 Eylül): v5 tesiste, v6 gelecek, v7 T1 yazılmış
+  await expect(chip('')).toHaveText(/Tümü\s*3/);
+  await expect(chip('wait')).toHaveText(/Gelecek\s*1/);
+  await expect(chip('onsite')).toHaveText(/Tesiste\s*1/);
+  await expect(chip('t1')).toHaveText(/T1 yazıldı\s*1/);
+  await chip('onsite').click();
+  await expect(chip('onsite')).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toHaveAttribute('data-row-id', 'v5');
+  await expect(rows.first().locator('.decl-sub')).toHaveText('KAAN LOJ.');
+  await chip('done').click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('.st-empty')).toContainText('Bu durumda araç yok');
+  await chip('').click();
+  await expect(rows).toHaveCount(3);
+  await expect(page.locator('.block-head-bar', { hasText: 'BULTRANS' }).locator('.bh-stats')).toContainText('0 tamamlandı');
+  // beyanname yazılmamışsa "Eksik" düğmesine basınca kayıt penceresi açılır
+  await page.locator('[data-row-id="v6"] .miss-fill').click();
+  await expect(page.locator('#modal')).toContainText('CB 1234 AB');
+  await page.locator('#modal [data-action="close-modal"]').first().click();
+  // diğer tasarımlarda tablo eskisi gibi
+  await page.evaluate(() => localStorage.setItem('pcs-transit-yys.v1.design', 'kule'));
+  await page.reload();
+  await expect(page.locator('#app')).toContainText('34 ABC 123');
+  for (const s of ['.st-filter', '.bh-stats', '.decl-sub', '.miss-fill']) await expect(page.locator(s)).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
