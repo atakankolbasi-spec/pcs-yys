@@ -695,8 +695,8 @@ function kur3B(){
     yanCache.set(k,mk({map:t,transparent:true,alphaTest:.05,roughness:.45,metalness:.1}));}return yanCache.get(k);};
   function glbCekici(g,renk,plaka,stopM){const c=modelC.clone(true);c.traverse(o=>{if(!o.isMesh)return;if(o.material.name==='Grey')o.material=cekBoya(renk);else if(o.material.name==='Red_Light_Back')o.material=stopM;});g.add(c);
     if(plaka)g.add(dikey(.52,.114,plakaMat(plaka),8.63,.5,0,Math.PI/2));}
-  function glbDorse(g,renk,plaka,stopM,park){const d=modelD.clone(true);d.traverse(o=>{if(!o.isMesh)return;if(stopM&&o.material.name==='Red_glass_trailer.001')o.material=stopM;});g.add(d);
-    if(renk){const ad=Object.keys(CUSTOMERS).find(k=>CUSTOMERS[k]===renk)||'';[-1,1].forEach(sd=>g.add(dikey(13.3,.62,yanMat(renk,sd>0?ad:''),-1.66,1.5,sd*1.272,sd>0?0:Math.PI)));}
+  function glbDorse(g,renk,plaka,stopM,park,isim){const d=modelD.clone(true);d.traverse(o=>{if(!o.isMesh)return;if(stopM&&o.material.name==='Red_glass_trailer.001')o.material=stopM;});g.add(d);
+    if(renk){const ad=isim||Object.keys(CUSTOMERS).find(k=>CUSTOMERS[k]===renk)||'';/* isim: aracın müşterisi; renkten ad aramak yanlış firmayı yazdırabilir */[-1,1].forEach(sd=>g.add(dikey(13.3,.62,yanMat(renk,sd>0?ad:''),-1.66,1.5,sd*1.272,sd>0?0:Math.PI)));}
     if(plaka)g.add(dikey(.52,.114,plakaMat(plaka),-8.47,.62,0,-Math.PI/2));
     if(park)[-1,1].forEach(sd=>g.add(kutu(.13,.5,.13,gri2,1.15,.25,sd*1.12),kutu(.32,.04,.32,kirli,1.15,.02,sd*1.12,false)));}
   {const G=window.GLTF3;const bitti=()=>{sabitDorseler();};
@@ -787,7 +787,7 @@ function kur3B(){
   const plakaParca=(p,i)=>(String(p).split('/')[i]||String(p).split('/')[0]).trim();
   function tirYap(v){
     const g=new T.Group(),tek=[];const hs=hash(v.id+v.plate);const tarz=KT[hs%KT.length];const stopM=mat.stop.clone();
-    if(modelC){stopM.color.set('#5a0d0a');stopM.emissive.set('#ff2a1a');glbCekici(g,CEK_RENK[hs%CEK_RENK.length],plakaParca(v.plate,0),stopM);glbDorse(g,CUSTOMERS[v.customer]||null,plakaParca(v.plate,1),stopM,false);}
+    if(modelC){stopM.color.set('#5a0d0a');stopM.emissive.set('#ff2a1a');glbCekici(g,CEK_RENK[hs%CEK_RENK.length],plakaParca(v.plate,0),stopM);glbDorse(g,CUSTOMERS[v.customer]||null,plakaParca(v.plate,1),stopM,false,v.customer);}
     else{cekiciYap(g,tarz,tek,plakaParca(v.plate,0),stopM);
       dorseYap(g,{euro:tarz==='euro'||hs%3===0,renk:CUSTOMERS[v.customer]||null,tip:hs%7===3?'frigo':'tente',tek,plaka:plakaParca(v.plate,1),stopM});
       birlestir(g,new Set(tek));}

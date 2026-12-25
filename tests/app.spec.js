@@ -4551,3 +4551,16 @@ test('müşteri renkleri: seçilmeyen her müşteri kendi otomatik rengini alır
   await p2.close();
   expect(problems).toEqual([]);
 });
+
+test('canlı saha: dorsenin yanında aracın kendi müşterisi yazar (renk hazır bir firmanınkiyle aynı olsa da)', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.__yazilar = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__yazilar.push(String(t)); return f.call(this, t, ...a); }; });
+  const data = sampleData();
+  data.visits.find(v => v.id === 'v5').customer = 'ZED LOJ';
+  data.app_settings.push({ key: 'customer_priority', value: [{ match: 'ZED', color: '#eab308' }], updated_at: '2026-09-01T08:00:00Z' });   // '#eab308' sahada hazır duran ATEŞER rengi
+  const { problems, frame } = await openSaha(page, { data });
+  // çizim sürsün: tırlar çizim döngüsünde kurulur
+  await page.evaluate(() => document.querySelector('iframe.k-saha-frame').contentWindow.postMessage({ tip: 'pcs-saha-dur', dur: false }, location.origin));
+  await expect.poll(() => frame.evaluate(() => window.__yazilar.some(t => t.includes('ZED LOJ'))), { timeout: 30000 }).toBe(true);
+  expect(problems).toEqual([]);
+});
