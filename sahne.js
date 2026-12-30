@@ -172,8 +172,9 @@
       if (w !== W || h !== H || o !== oran) { W = w; H = h; oran = o; R.setPixelRatio(o); R.setSize(W, H, false); }
       const kap = yer.parentElement, sol = kap.querySelector('.sahne-sol'), sag = kap.querySelector('.sahne-sag');
       const l = sol ? Math.max(0, sol.getBoundingClientRect().right - k.left) : 0, sg = sag ? Math.max(0, k.right - sag.getBoundingClientRect().left) : 0;
-      const bosluk = Math.max(260, W - l - sg), olcek = Math.max(1, 1.38 * H / bosluk);
-      cam.aspect = W / H; cam.fov = 2 * Math.atan(Math.tan(12 * Math.PI / 180) * olcek) * 180 / Math.PI;
+      const v2 = kap.classList.contains('sig2-scene');
+      const bosluk = Math.max(260, W - l - sg), olcek = Math.max(1, (v2 ? 1.85 : 1.38) * H / bosluk);
+      cam.aspect = W / H; cam.fov = 2 * Math.atan(Math.tan((v2 ? 9.5 : 12) * Math.PI / 180) * olcek) * 180 / Math.PI;
       cam.setViewOffset(W, H, (sg - l) / 2, 0, W, H); cam.updateProjectionMatrix();
       return true;
     }

@@ -4872,7 +4872,7 @@ test('PCS Signature V2: kompakt masaüstü, fotoğraflar, gerçek filtreler, ayr
   await page.setViewportSize({ width: 1733, height: 907 });
   await page.addInitScript(() => {
     const p='pcs-transit-yys.v1.';
-    const presets={design:'signature',heroMini:'1',panelHidden:'0',sahne:'acik',sahaHidden:'1',view:'table',motion:'off'};
+    const presets={design:'signature',heroMini:'1',panelHidden:'0',sahne:'acik',sahaHidden:'1',view:'table',motion:'off','signatureV2.panelHidden':'1','signatureV2.scene':'gizli'};
     for(const [key,val] of Object.entries(presets))if(localStorage.getItem(p+key)==null)localStorage.setItem(p+key,val);
   });
   const problems=await openApp(page,{heroMini:true});
@@ -4973,5 +4973,88 @@ test('PCS Signature V2: mobil görünüm ve yetkilerin korunması', async ({ pag
   await page.locator('[data-action="k-sig2-tools"]').click();
   expect(await page.evaluate(()=>window.__calls.filter(c=>c.fn==='save_app_setting'||(c.table==='app_settings'&&c.op!=='select')).length)).toBe(0);
   await testInfo.attach('signature-v2-mobile',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+  expect(problems).toEqual([]);
+});
+
+
+test('PCS Signature V2: tam üst pano, 5 gerçek kart, tarih ve canlı araç sahnesi', async ({page},testInfo) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({width:1920,height:1080});
+  await page.addInitScript(() => {
+    const p='pcs-transit-yys.v1.';
+    for (const [k,v] of Object.entries({design:'signature-v2',motion:'off',panelHidden:'1',sahne:'gizli'})) if(localStorage.getItem(p+k)==null)localStorage.setItem(p+k,v);
+  });
+  const problems=await openApp(page);
+  const hero=page.locator('.sig2-full-banner');
+  const overview=page.locator('.sig2-overview');
+  const scene=page.locator('.sig2-scene');
+  await expect(hero).toBeVisible();
+  await expect(hero.locator('.sig2-title h1')).toContainText(/araç operasyon panosu/i);
+  expect(await hero.locator('.sig2-metric b').allTextContents()).toEqual(['3','2','1','0']);
+  await expect(hero.locator('[data-action="add-visit"]')).toBeVisible();
+  expect(await hero.locator('.sig2-hero-picture').evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-assets/hero.webp');
+  await expect(overview.locator('.k-cards > .k-card')).toHaveCount(5);
+  await expect(overview.locator('.k-donut b')).toHaveText('7');
+  expect(await overview.locator('.k-legend li b').allTextContents()).toEqual(['1','1','1','4']);
+  expect(await overview.locator('.sig-bar b').allTextContents()).toEqual(['2','2','3','0','0','0']);
+  await expect(overview.locator('.sig-bar.today small')).toHaveText('Çar');
+  await expect(overview.locator('.k-waits li')).toHaveCount(3);
+  await expect(page.locator('.sig2-period #week-select')).toBeVisible();
+  await expect(page.locator('.sig2-period .day-tab.active')).toContainText('Çarşamba');
+  await expect(page.locator('#board-search')).toHaveCount(1);
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('.sahne-plaka')).toBeVisible();
+  await expect(scene.locator('.sahne-adim')).toHaveCount(4);
+  expect(await scene.evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-assets/showroom.webp');
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
+  const geom=await page.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const cards=[...document.querySelectorAll('.sig2-overview .k-cards > .k-card')].map(e=>e.getBoundingClientRect());
+    return {width:document.documentElement.scrollWidth,hero:rect('.sig2-full-banner').height,
+      cardsOnRow:cards.every(c=>Math.abs(c.top-cards[0].top)<2),
+      cardStart:cards[0].top,sceneTop:rect('.sig2-scene').top,sceneHeight:rect('.sig2-scene').height,
+      sceneCenter:rect('.sahne-sag').left-rect('.sahne-sol').right,firstPanel:rect('.sig2-board').top};
+  });
+  expect(geom.width).toBeLessThanOrEqual(1922);
+  expect(geom.hero).toBeLessThan(270);
+  expect(geom.cardsOnRow).toBe(true);
+  expect(geom.sceneTop).toBeGreaterThan(geom.cardStart);
+  expect(geom.sceneHeight).toBeLessThan(575);
+  expect(geom.sceneCenter).toBeGreaterThan(600);
+  expect(geom.firstPanel).toBeGreaterThan(geom.sceneTop);
+  const before=await page.evaluate(()=>JSON.stringify(window.__db.visits));
+  await testInfo.attach('signature-v2-full-upper',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+  // The control card uses the existing search/filter/view actions. Expanded tools
+  // must never render duplicate input IDs or dates.
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  await expect(page.locator('#sig2-tools')).toBeVisible();
+  await expect(page.locator('#board-search')).toHaveCount(1);
+  await expect(page.locator('#week-select')).toHaveCount(1);
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  await overview.locator('[data-action="view-mode"][data-v="cards"]').click();
+  await expect(page.locator('.vcard[data-card-id="v5"]')).toBeVisible();
+  await overview.locator('[data-action="view-mode"][data-v="table"]').click();
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(scene.locator('.sahne-plaka')).toContainText('34 ABC 123');
+  await expect(scene.locator('.sahne-adim.next')).toContainText('T1 yazıldı');
+  await expect(scene.locator('#side-v5-onsite')).toBeChecked();
+  await expect(scene.locator('#side-v5-t1')).not.toBeChecked();
+  await scene.locator('[data-action="sahne-next"]').click();
+  await expect(scene.locator('.sahne-plaka')).not.toContainText('34 ABC 123');
+  await scene.locator('[data-action="sahne-gizle"]').click();
+  await expect(scene).toHaveCount(0);
+  await page.locator('.sig2-utility [data-action="k-panel"]').click();
+  await expect(overview).toHaveCount(0);
+  await expect(hero).toHaveCount(0);
+  await expect(page.locator('.sig2-actionbar [data-action="add-visit"]')).toBeVisible();
+  await page.reload();
+  await expect(overview).toHaveCount(0);
+  await expect(scene).toHaveCount(0);
+  await page.locator('.sig2-utility [data-action="k-panel"]').click();
+  await expect(overview).toBeVisible();
+  await expect(scene).toHaveCount(0); // explicit scene preference is preserved
+  expect(await page.evaluate(()=>JSON.stringify(window.__db.visits))).toBe(before);
+  expect(await page.evaluate(()=>[localStorage.getItem('pcs-transit-yys.v1.panelHidden'),localStorage.getItem('pcs-transit-yys.v1.sahne')])).toEqual(['1','gizli']);
+  expect(await page.evaluate(()=>window.__calls.filter(c=>c.fn==='save_app_setting'||(c.table==='app_settings'&&c.op!=='select')).length)).toBe(0);
   expect(problems).toEqual([]);
 });
