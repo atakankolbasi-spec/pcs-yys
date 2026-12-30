@@ -49,6 +49,56 @@ async function openApp(page, cfg = {}, url = '/') {
 
 test.use({ serviceWorkers: 'block' });
 
+// Reference review renders the actual application against a completely synthetic fixture.
+test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async ({page},testInfo) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({width:1733,height:907});
+  await page.addInitScript(()=>{
+    const p='pcs-transit-yys.v1.';
+    for(const [k,v] of Object.entries({design:'signature-v2',motion:'off','signatureV2.panelHidden':'0','signatureV2.scene':'acik','signatureV2.model':'photo','signatureV2.tools':'0','signatureV2.view':'table',view:'table'})) localStorage.setItem(p+k,v);
+  });
+  const data=sampleData();
+  const customers=['BULTRANS','PLASTNAK LOJİSTİK','PLASTNAK LOJİSTİK','ETL LOJ - KAAN ÇOKAL'];
+  data.app_settings=[{key:'customer_priority',value:[{match:'BULTRANS',color:'#4e73ee'},{match:'PLASTNAK',color:'#16bad0'},{match:'ETL LOJ - KAAN',color:'#9761e1'}]}];
+  data.visits=Array.from({length:26},(_,i)=>{
+    const idx=i<4?i:i%4, base=data.visits[4+i%3], date=i<4?'2026-09-23':i<16?'2026-09-21':'2026-09-22', past=i>=4;
+    return {...base,id:'ref'+i,kantar_kg:null,plate:['PB 1000 HX | PB 1001 EH','42 AOF 100','42 S 1000','PP 1000 AA'][idx],customer:customers[idx],
+      declaration:idx===0?'POLİCAP - TEST':'',carrier:['ÖRNEK NAKLİYE LTD','ÖRNEK TAŞIMACI','ÖRNEK TAŞIMACI','ÖRNEK LOJİSTİK'][idx],registration:[15447,15578,'',18293][idx]?String([15447,15578,'',18293][idx])+' KG':'',visit_date:date,visit_time:'08:30',onsite:past||i===3,t1:past,done:past,created_at:date+'T04:00:00Z',updated_at:date+'T06:00:00Z',onsite_at:past||i===3?date+'T05:30:00Z':null,done_at:past?date+'T06:00:00Z':null};
+  });
+  const problems=await openApp(page,{data});
+  await expect(page.locator('.sig2-full-banner')).toBeVisible();
+  await expect(page.locator('.sig2-metric b')).toHaveText(['4','1','3','0']);
+  await page.locator('tr[data-row-id="ref0"] .plate-button').click();
+  await expect(page.locator('.sig2-scene-photo')).toHaveAttribute('src',/exact\/showroom-bultrans\.webp/);
+  await expect(page.locator('#kantar-form')).toBeVisible();
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
+  const capture=async key=>{
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+      window.scrollTo(0,0);
+    });
+    await page.mouse.move(1100,20);
+    const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
+    await testInfo.attach('signature-v2-reference-'+key,{body:buf,contentType:'image/jpeg'});
+    // Only the dedicated, temporary review branch prints the synthetic visual captures.
+    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-exact'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-exact'){
+      const b=buf.toString('base64');
+      for(let i=0;i<b.length;i+=6000) console.log('PCS_PIX_'+key+'_'+String(i/6000).padStart(4,'0')+' '+b.slice(i,i+6000));
+    }
+  };
+  await capture('UPPER');
+  await page.locator('.sidebar [data-action="k-sig2-mode"][data-v="list"]').click();
+  await expect(page.locator('.sig2-actionbar')).toBeVisible();
+  await expect(page.locator('.sig2-full-banner')).toHaveCount(0);
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
+  await capture('LOWER');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1735);
+  expect(problems).toEqual([]);
+});
+
+
+
 test('giriş ekranı: hesap oluşturma düğmesi yok', async ({ page }) => {
   const problems = await openApp(page, { session: false });
   await expect(page.getByRole('button', { name: 'Giriş yap' })).toBeVisible();
@@ -4992,7 +5042,7 @@ test('PCS Signature V2: tam üst pano, 5 gerçek kart, tarih ve canlı araç sah
   await expect(hero.locator('.sig2-title h1')).toContainText(/araç operasyon panosu/i);
   expect(await hero.locator('.sig2-metric b').allTextContents()).toEqual(['3','2','1','0']);
   await expect(hero.locator('[data-action="add-visit"]')).toBeVisible();
-  expect(await hero.locator('.sig2-hero-picture').evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-assets/hero.webp');
+  expect(await hero.locator('.sig2-hero-picture').evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-v2-assets/exact/map-warehouse.webp');
   await expect(overview.locator('.k-cards > .k-card')).toHaveCount(5);
   await expect(overview.locator('.k-donut b')).toHaveText('7');
   expect(await overview.locator('.k-legend li b').allTextContents()).toEqual(['1','1','1','4']);
@@ -5005,7 +5055,11 @@ test('PCS Signature V2: tam üst pano, 5 gerçek kart, tarih ve canlı araç sah
   await expect(scene).toBeVisible();
   await expect(scene.locator('.sahne-plaka')).toBeVisible();
   await expect(scene.locator('.sahne-adim')).toHaveCount(4);
-  expect(await scene.evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-assets/showroom.webp');
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(scene.locator('.sig2-scene-photo')).toHaveAttribute('src', /exact\/showroom-bultrans\.webp/);
+  await scene.locator('[data-action="k-sig2-angle"][data-v="rear"]').click();
+  await expect(scene.locator('.sig2-scene-photo')).toHaveAttribute('src', /exact\/showroom-rear\.webp/);
+  await scene.locator('[data-action="k-sig2-angle"][data-v="side"]').click();
   await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
   const geom=await page.evaluate(()=>{
     const rect=s=>document.querySelector(s).getBoundingClientRect();
