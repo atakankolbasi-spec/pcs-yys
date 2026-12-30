@@ -177,6 +177,9 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   });
   const problems=await openApp(page,{data});
   await expect(page.locator('.sig2-full-banner')).toBeVisible();
+  await expect(page.locator('.brand-mark.sig2-mark img')).toHaveAttribute('src','signature-v2-assets/exact/pcs-logo-reference.webp');
+  await expect(page.locator('.sig2-full-banner .sig2-metric.done svg circle')).toHaveCount(1);
+  await expect(page.locator('.sig2-full-banner .sig2-metric.onsite svg path')).toHaveCount(1);
   await expect(page.locator('.sig2-metric b')).toHaveText(['4','1','3','0']);
   await page.locator('tr[data-row-id="ref0"] .plate-button').click();
   await expect(page.locator('.sig2-scene-photo')).toHaveAttribute('src',/exact\/showroom-bultrans\.webp/);
@@ -192,7 +195,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
     const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
     await testInfo.attach('signature-v2-reference-'+key,{body:buf,contentType:'image/jpeg'});
     // Only the dedicated, temporary review branch prints the synthetic visual captures.
-    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-exact'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-exact'){
+    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-details'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-details'){
       const b=buf.toString('base64');
       for(let i=0;i<b.length;i+=6000) console.log('PCS_PIX_'+key+'_'+String(i/6000).padStart(4,'0')+' '+b.slice(i,i+6000));
     }
@@ -202,6 +205,10 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   await expect(page.locator('.sig2-actionbar')).toBeVisible();
   await expect(page.locator('.sig2-full-banner')).toHaveCount(0);
   await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
+  await expect(page.locator('tr[data-row-id="ref0"] .sig2-weight > svg')).toBeVisible();
+  await expect(page.locator('tr[data-row-id="ref1"] .miss-fill svg')).toBeVisible();
+  await expect(page.locator('tr[data-row-id="ref0"] .chk-toggle.green svg circle')).toHaveCount(1);
+  expect(await page.evaluate(()=>[...document.querySelectorAll('.cust-panel .table-scroll')].every(e=>e.scrollWidth-e.clientWidth<=1))).toBe(true);
   await capture('LOWER');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1735);
   expect(problems).toEqual([]);
