@@ -1,0 +1,347 @@
+/*
+ * PCS Signature · isteğe bağlı sinematik operasyon arayüzü.
+ * Siyah & Altın'ın çalışan tablo/sahne bileşenlerini kullanır. Bu dosya yalnızca
+ * html.signature olduğunda çalışır; yalnız tema seçicisindeki örnek renk hariç.
+ * Görseller dekoratiftir, hiçbir kayıt veya operasyon durumu içermez.
+ */
+.design-pop .sw-signature, .k-design.signature i {
+  background: linear-gradient(120deg,#111927 0 18%,transparent 18%),
+              linear-gradient(15deg,#0a1019 0 45%,#d6a64f 45% 48%,#233b62 48% 75%,#080b12 75%);
+  border: 1px solid #d6a64f7a;
+}
+@media screen {
+  html.kule.altin.signature {
+    --sig-gold:#f3ce78; --sig-metal:#c5a15e; --sig-navy:#0a111c;
+    --sig-edge:#536178; --sig-surface:linear-gradient(160deg,#1a2636,#0d1520 35%,#070c14);
+    --sig-goldfill:linear-gradient(180deg,#fff4c9 0%,#efc96b 22%,#d09b31 68%,#a7771a 100%);
+    --sig-size:14px;
+    scrollbar-color:#49566b #090f17;
+  }
+  html.kule.altin.signature[data-radius="keskin"] { --sig-size:8px; }
+  html.kule.altin.signature[data-radius="yuvarlak"] { --sig-size:24px; }
+  html.kule.altin.signature:not([data-frame-look="sade"]) {
+    --k-frame:linear-gradient(135deg,#dcb86a 0%,#56657b 26%,#273449 55%,#8a6b30 80%,#f5d48c 100%);
+    --k-fw:1px;
+    --k-glow:0 12px 24px -19px #e5b764a0;
+  }
+  html.kule.altin.signature[data-theme="dark"] body {
+    --k-ink:#f2f4f7; --k-ink2:#d6deea; --k-mut:#a4afbf; --k-line:#344358;
+    --k-card:#0e1622; --k-soft:#182333; --k-wait:#8591a4; --k-bg:#080e17;
+    --k-a-soft:#292316; --k-a2:#f6d68d; --k-brand2:#172332;
+    background:radial-gradient(1000px 550px at 55% -15%,#142b49 0%,transparent 67%),#080d15;
+  }
+  html.kule.altin.signature body::before { animation:none; background:none; }
+
+  /* Marka, menü, araç çubuğu: aynı menü genişliği / işlevleri. */
+  html.kule.altin.signature .sidebar {
+    background:linear-gradient(140deg,#1b283a,#090e17 48%,#060a11) !important;
+    border:1px solid #ab895279; box-shadow:0 14px 40px #0008,inset 0 1px 0 #ffffff1c;
+    border-radius:var(--sig-size);
+  }
+  html.kule.altin.signature .sidebar::before { background:radial-gradient(circle,#c29b4a21,transparent 69%); }
+  html.kule.altin.signature .sidebar .brand-mark.sig-mark {
+    flex:0 0 51px;width:51px;height:48px;overflow:hidden;border:1px solid #dcb86a80;
+    background:#080d15 !important;border-radius:9px;
+    box-shadow:0 0 14px #e5b35e24;
+  }
+  html.kule.altin.signature .sig-mark img { display:block;width:100%;height:100%;object-fit:contain; }
+  html.kule.altin.signature .sidebar .nav-item {
+    color:#d9e1ec; border:1px solid transparent;
+  }
+  html.kule.altin.signature .sidebar .nav-item svg { background:transparent;color:currentColor; }
+  html.kule.altin.signature .sidebar .nav-item.active {
+    background:linear-gradient(155deg,#f2d28e,#96702e 75%) !important; color:#10131a !important;
+    border-color:#ffe3a7;box-shadow:inset 0 1px 1px #fff8,0 0 20px #dfaa3b38;
+  }
+  html.kule.altin.signature .sidebar .nav-item.active svg { color:#13171c; }
+  html.kule.altin.signature .topbar {
+    background:linear-gradient(180deg,#1a2636f6,#0c131eea);
+    border:1px solid #7d6a4580; border-radius:var(--sig-size);
+    box-shadow:0 12px 28px #0008,inset 0 1px 0 #ffffff14;
+  }
+  html.kule.altin.signature :is(.topbar,.k-pinbar)::after {
+    left:0;right:0;width:auto;bottom:0;height:1px;
+    background:linear-gradient(90deg,transparent,#eac97f 40%,transparent 75%);
+    animation:none;
+  }
+  html.kule.altin.signature[data-theme="dark"] :is(.hdr-btn,.btn:not(.primary):not(.text),.k-search) {
+    background:linear-gradient(180deg,#25334780,#101923ac);border-color:#536178;color:#edf2f9;
+    box-shadow:inset 0 1px 0 #ffffff12;
+  }
+  html.kule.altin.signature #app .btn.primary,
+  html.kule.altin.signature .k-pinbar .actions .btn.primary {
+    background:var(--sig-goldfill) !important;color:#15171a !important;
+    border:1px solid #fff1c2 !important;box-shadow:0 4px 18px #e7b95332,inset 0 1px 0 #fff9;
+  }
+  html.kule.altin.signature #app .btn.primary::after,
+  html.kule.altin.signature .chat-fab:not(.open)::after { animation:none;opacity:0; }
+  html.kule.altin.signature :is(.hdr-btn,.btn,.st-chip,.cp-add,.wa-head,.icon-btn):hover {
+    border-color:#e7c27d;transition:border-color .16s,background-color .16s;
+  }
+
+  /* Fotoğrafla birleşen ancak tamamen gerçek veri ve düğmelerden oluşan üst pano. */
+  html.kule.altin.signature #app .heading.k-hero {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,auto);
+    grid-template-areas:"title actions" "stats actions";gap:10px 24px;align-items:center;
+    min-height:185px;margin:12px 0 12px;padding:20px 30px 15px 23px;
+    background:
+      linear-gradient(90deg,#080d15f5 0%,#080d15a6 24%,#080d1522 61%,#080d15b8 78%,#080d15f5 100%),
+      linear-gradient(0deg,#0b121cfa 0%,#0b121c00 66%),
+      url("signature-assets/hero.webp") center 47% / cover no-repeat #080d15;
+    border:1px solid #9b8151; border-radius:var(--sig-size);
+    box-shadow:0 12px 32px -18px #d6a64f5e,inset 0 1px 0 #ffffff1f;
+  }
+  html.kule.altin.signature #app .heading.k-hero::before,
+  html.kule.altin.signature #app .heading.k-hero::after { display:none; }
+  html.kule.altin.signature #app .k-hero-txt { grid-area:title;min-width:0; }
+  html.kule.altin.signature #app .k-hero h1 {
+    color:#fff5df;text-transform:uppercase;font-size:clamp(23px,2.3vw,35px);
+    line-height:1.12;max-width:24ch;letter-spacing:-.025em;font-weight:800;
+    text-shadow:0 3px 12px #000e;
+  }
+  html.kule.altin.signature .k-hero .k-hi { color:var(--sig-gold);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase; }
+  html.kule.altin.signature .k-hero .k-date { color:#e4eaf1;font-size:12px;text-shadow:0 2px 4px #000; }
+  html.kule.altin.signature .k-hero .actions { grid-area:actions;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-self:center;padding-top:14px; }
+  html.kule.altin.signature .k-hero .actions .btn { min-height:36px;border-radius:9px;white-space:nowrap;font-size:11px; }
+  html.kule.altin.signature .k-hero .actions .btn.primary { min-height:45px;font-size:13px; }
+  html.kule.altin.signature .k-hero .k-stats {
+    grid-area:stats;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;
+    grid-auto-columns:auto;gap:9px;padding-top:0;min-width:0;
+  }
+  html.kule.altin.signature .k-stats-label { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+  html.kule.altin.signature .k-stat {
+    --metric:#e8bb62;
+    position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;
+    gap:3px 9px;align-items:center;min-width:0;padding:10px 13px;
+    border:1px solid color-mix(in srgb,var(--metric) 72%,#172131);border-radius:10px;
+    background:linear-gradient(155deg,color-mix(in srgb,var(--metric) 20%,#111b2c),#09101b 58%,color-mix(in srgb,var(--metric) 20%,#04070d));
+    backdrop-filter:none;box-shadow:inset 0 -2px 12px -7px var(--metric),0 7px 18px -14px var(--metric);
+  }
+  html.kule.altin.signature .k-stat.onsite { --metric:var(--c-onsite); }
+  html.kule.altin.signature .k-stat.coming { --metric:#6ab5ff; }
+  html.kule.altin.signature .k-stat.done { --metric:var(--c-done); }
+  html.kule.altin.signature .k-stat i {
+    display:grid;place-items:center;width:30px;height:30px;grid-row:1/3;grid-column:1;
+    color:var(--metric);background:none;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--metric) 40%,transparent));
+  }
+  html.kule.altin.signature .k-stat i svg { width:27px;height:27px; }
+  html.kule.altin.signature .k-stat b { grid-column:2;grid-row:1;font-size:clamp(25px,2.3vw,36px);line-height:1;color:#fff;font-weight:800; }
+  html.kule.altin.signature .k-stat span { grid-column:2;grid-row:2;color:#dce5f1;font-size:10px;letter-spacing:.04em;white-space:normal;line-height:1.15; }
+  html.kule.altin.signature #app .k-pinbar {
+    background:linear-gradient(135deg,#1d2b3d,#0c141f 52%,#201a12);
+    border:1px solid #a8874f;border-radius:var(--sig-size);
+  }
+
+  /* Genel bakış ve haftanın veriye bağlı işi. */
+  html.kule.altin.signature #app .k-panel { margin:0 0 12px; }
+  html.kule.altin.signature #app .k-panel-head span:first-child { color:#d9bd87;font-size:11px;letter-spacing:.11em; }
+  html.kule.altin.signature #app .k-cards {
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;
+  }
+  html.kule.altin.signature #app .k-cards.k-cards-3 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  html.kule.altin.signature #app .k-card {
+    min-width:0;padding:12px 13px;background:var(--sig-surface);
+    border:1px solid #536178;border-radius:var(--sig-size);
+    box-shadow:inset 0 1px 0 #ffffff14,0 7px 16px #0004;
+  }
+  html.kule.altin.signature #app .k-card-h { gap:6px;margin-bottom:8px; }
+  html.kule.altin.signature #app .k-card-h span { color:#eff2f7;font-size:11px;letter-spacing:.015em; }
+  html.kule.altin.signature #app .k-card .k-link { color:var(--sig-gold); }
+  html.kule.altin.signature #app .k-donut-wrap { gap:8px; }
+  html.kule.altin.signature #app .k-donut { width:78px;height:78px; flex:0 0 78px;box-shadow:0 0 16px #3fd6a323; }
+  html.kule.altin.signature #app .k-donut div { width:54px;height:54px;background:#0b131f; }
+  html.kule.altin.signature #app .k-donut b { color:#fff; }
+  html.kule.altin.signature #app .k-legend { min-width:0; }
+  html.kule.altin.signature #app .k-legend li { font-size:10px;letter-spacing:0;gap:4px; }
+  html.kule.altin.signature #app .k-waits button { grid-template-columns:minmax(0,1fr) auto;gap:1px 5px; }
+  html.kule.altin.signature #app .k-waits button b { font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  html.kule.altin.signature #app .k-waits button small { grid-column:1;grid-row:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+  html.kule.altin.signature #app .k-waits button .age-badge { grid-column:2;grid-row:1/3;font-size:9px; }
+  html.kule.altin.signature #app .sig-trend { min-height:132px; }
+  html.kule.altin.signature .sig-bars {
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;min-height:87px;
+  }
+  html.kule.altin.signature .sig-bar {
+    display:grid;grid-template-rows:14px 58px 14px;align-items:end;text-align:center;gap:3px;
+    min-width:0;font-size:10px;color:#bac6d6;font-variant-numeric:tabular-nums;
+  }
+  html.kule.altin.signature .sig-bar b { color:#e6edf7;font-weight:750; }
+  html.kule.altin.signature .sig-bar small { font-size:9px;color:inherit; }
+  html.kule.altin.signature .sig-bar.today small { color:#f8d787;font-weight:800; }
+  html.kule.altin.signature .sig-bar-track {
+    height:100%;display:flex;align-items:flex-end;justify-content:center;
+    border-bottom:1px solid #66798b5c;background:repeating-linear-gradient(to top,#60718b1c 0 1px,transparent 1px 18px);
+  }
+  html.kule.altin.signature .sig-bar-track > i {
+    display:block;position:relative;overflow:hidden;width:72%;height:var(--height);min-height:0;
+    border-radius:3px 3px 0 0;background:linear-gradient(#b4cff6,#507ab5);
+  }
+  html.kule.altin.signature .sig-bar-track > i u {
+    display:block;position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#53edba,#039c70);
+  }
+  html.kule.altin.signature .sig-bar.today .sig-bar-track > i { outline:1px solid #eac26f;outline-offset:1px; }
+  html.kule.altin.signature .sig-legend { display:flex;justify-content:center;gap:12px;margin-top:8px;font-size:9px;color:#aebcce;flex-wrap:wrap; }
+  html.kule.altin.signature .sig-legend span { display:flex;align-items:center;gap:4px; }
+  html.kule.altin.signature .sig-legend i { display:block;width:6px;height:6px;border-radius:2px;background:#8fb3e4; }
+  html.kule.altin.signature .sig-legend span+span i { background:#43d5a7; }
+
+  /* Hafta, filtre ve müşteri operasyon tabloları. */
+  html.kule.altin.signature #app .period-panel {
+    background:#101925;border:1px solid #536178;border-radius:var(--sig-size);padding:10px 12px;
+  }
+  html.kule.altin.signature #app .day-tab:not(.active) {
+    background:linear-gradient(180deg,#263448,#111b29);border-color:#49607a;
+  }
+  html.kule.altin.signature #app .day-tab.active { background:var(--sig-goldfill) !important;box-shadow:0 4px 16px #efbb4334; }
+  html.kule.altin.signature #app .day-tab.active::after,
+  html.kule.altin.signature #app .block-head-bar::after { animation:none;display:none; }
+  html.kule.altin.signature #app .st-chip { background:linear-gradient(180deg,#213044,#0d1723);border-color:#485c76; }
+  html.kule.altin.signature #app .st-chip.on { border-color:var(--sig-gold); }
+  html.kule.altin.signature #app .cust-panel {
+    margin-bottom:12px;background:linear-gradient(150deg,#101a28,#090f18);
+    border:1px solid color-mix(in srgb,var(--bc) 60%,#ad8e57);border-radius:var(--sig-size);
+    box-shadow:0 4px 12px #0008,0 0 16px -9px var(--bc),inset 0 1px 0 #fff1;
+  }
+  html.kule.altin.signature #app .cust-panel::before { width:3px;box-shadow:0 0 12px var(--bc); }
+  html.kule.altin.signature #app .cust-panel > .cp-head {
+    min-height:79px;padding:6px 15px 6px 17px;gap:12px;
+    background:
+      linear-gradient(90deg,color-mix(in srgb,var(--bc) 31%,#090f1a) 0%,#0b1626d6 27%,#0b16262b 45%,#080f1ac9 68%,#080f1afb 100%),
+      url("signature-assets/road.webp") center 62% / cover no-repeat #0d1621 !important;
+    border-bottom:1px solid color-mix(in srgb,var(--bc) 40%,#536178);
+  }
+  html.kule.altin.signature #app .bh-mono {
+    width:49px;height:49px;border-width:1px;color:#fff;
+    background:radial-gradient(circle at 28% 22%,color-mix(in srgb,var(--bc) 65%,#162738),#07101b 75%) padding-box,
+               linear-gradient(145deg,#eff5ff,var(--bc)) border-box;
+    box-shadow:0 0 12px color-mix(in srgb,var(--bc) 46%,transparent);
+  }
+  html.kule.altin.signature #app .cust-panel .block-head-name { color:#f6f6f7;font-size:clamp(17px,1.55vw,25px);letter-spacing:.02em; }
+  html.kule.altin.signature #app .bh-title { gap:5px; }
+  html.kule.altin.signature #app .bh-sub { font-size:10px;letter-spacing:.015em;color:#e6ecf3;gap:4px 9px;text-shadow:0 1px 3px #000; }
+  html.kule.altin.signature #app .bh-prog { width:clamp(95px,10vw,150px); }
+  html.kule.altin.signature #app .bh-prog::before { color:#c9d3e2;letter-spacing:.08em; }
+  html.kule.altin.signature #app .bh-prog i { box-shadow:inset 0 0 0 1px #8294af45;background:#8b9cb43b; }
+  html.kule.altin.signature #app .cp-kamyon { filter:drop-shadow(0 6px 6px #000d); }
+  html.kule.altin.signature #app .cust-panel > .cp-head :is(.wa-head,.cp-toggle) {
+    background:linear-gradient(180deg,#1b2b3a,#0b1420);border-color:#7c8ea6;
+  }
+  html.kule.altin.signature #app .cust-panel > .cp-head .cp-add { background:var(--sig-goldfill);border:1px solid #f2d386; }
+  html.kule.altin.signature[data-theme="dark"] #app .cust-panel table.operations.premium thead th {
+    background:linear-gradient(180deg,#233247,#141f30);color:#f3d695;
+    letter-spacing:.10em;font-size:10px;border-bottom:1px solid #5a6477;
+  }
+  html.kule.altin.signature[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id] > td {
+    border-bottom:1px solid #344358 !important;
+  }
+  html.kule.altin.signature #app .cust-panel table.premium td.declaration {
+    font-family:var(--k-font);font-size:13px;letter-spacing:.015em;color:#eff1f5;
+  }
+  html.kule.altin.signature #app .cust-panel table.premium td.carrier { font-size:11.5px;color:#c8d5e6;letter-spacing:.01em; }
+  html.kule.altin.signature #app .cust-panel table.premium td.check-cell::before { background:#060b13c0;border-color:#4b5b7154; }
+  html.kule.altin.signature #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle {
+    color:#b0bece;border:1px solid #5361785c;
+  }
+  html.kule.altin.signature #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle svg { opacity:.8; }
+  html.kule.altin.signature #app .cust-panel table.premium .check-native:checked + .chk-toggle {
+    animation:none;background-size:100% 100% !important;
+    box-shadow:0 0 10px -5px var(--alt-c),inset 0 1px 0 #fff6 !important;
+  }
+  html.kule.altin.signature #app .miss-fill { color:#fbd078;background:#3a2605;border-color:#e7b56a75; }
+
+  /* Showroom: boş fotoğraf yalnızca arka plan, üstte mevcut dinamik WebGL tırı. */
+  html.kule.altin.signature #app .sahne {
+    min-height:465px;border-radius:var(--sig-size);border-color:#9b8051;
+    background:url("signature-assets/showroom.webp") center center/cover no-repeat #080d15;
+    box-shadow:0 9px 26px #0008,inset 0 1px 0 #f9d38b3d;
+  }
+  html.kule.altin.signature #app .sahne::after {
+    background:linear-gradient(90deg,#060b13f5 0%,#060b13df 15%,#060b1370 24%,transparent 37%,transparent 68%,#060b13ae 81%,#060b13f5 100%),
+               linear-gradient(0deg,#070b12ac,transparent 20%);
+  }
+  html.kule.altin.signature #app .sahne-sol { padding-top:15px;padding-bottom:18px; }
+  html.kule.altin.signature #app .sahne-ust { color:var(--sig-gold);letter-spacing:.19em; }
+  html.kule.altin.signature #app .sahne-musteri { color:#fff7e4;font-size:clamp(23px,2.1vw,31px);margin:8px 0 10px; }
+  html.kule.altin.signature #app .sahne-plaka .lp { border-radius:9px;box-shadow:0 0 0 1px #d0b57a,0 8px 15px #0008; }
+  html.kule.altin.signature #app .sahne-bilgi dt,html.kule.altin.signature #app .sahne-ruhsat span { color:#b9c6d9;letter-spacing:.1em; }
+  html.kule.altin.signature #app .sahne-bilgi dd { color:#f1f4f8; }
+  html.kule.altin.signature #app .sahne-sag {
+    align-self:stretch;display:flex;flex-direction:column;justify-content:center;
+    margin:10px 10px 10px 0;padding:12px 14px;background:linear-gradient(160deg,#1a2635df,#070c15f2);
+    border:1px solid #b6925a;border-radius:var(--sig-size);
+    box-shadow:0 7px 24px #0008,inset 0 1px 0 #f2d28a34;
+  }
+  html.kule.altin.signature #app .sahne-sag h3 { color:var(--sig-gold);font-size:12px;letter-spacing:.12em; }
+  html.kule.altin.signature #app .sahne-adim { min-height:50px;gap:9px; }
+  html.kule.altin.signature #app .sahne-adim i { width:36px;height:36px;background:#111c29;color:#9daabd;border-color:#607287; }
+  html.kule.altin.signature #app .sahne-adim::before { left:17px;top:-10px;height:17px;background:#46556c; }
+  html.kule.altin.signature #app .sahne-adim b { color:#b8c4d4;letter-spacing:.075em; }
+  html.kule.altin.signature #app .sahne-adim small { color:#9facbe;font-size:15px;letter-spacing:.025em; }
+  html.kule.altin.signature #app .sahne-cta { margin-top:8px;min-height:43px;border-radius:10px;background:var(--sig-goldfill);font-size:12px;letter-spacing:.07em; }
+  html.kule.altin.signature #app .sahne-cta.bitti { background:#113627; }
+  html.kule.altin.signature #app label.sahne-cta::after { display:none; }
+  html.kule.altin.signature #app .sahne-dugmeler { gap:5px;margin-top:7px; }
+  html.kule.altin.signature #app .sahne-dugmeler button { min-height:34px;border-radius:8px;letter-spacing:.04em; }
+  html.kule.altin.signature #app .sahne-diger { gap:1px 8px;margin-top:6px; }
+  html.kule.altin.signature #app .sahne-diger button { color:#b8c4d4;letter-spacing:.01em; }
+  html.kule.altin.signature #app .sahne-durum { background:#0b1420ee;color:#e9eff7;letter-spacing:.06em; }
+  html.kule.altin.signature #app .sahne-gizle { background:#0b1420e8;color:#d9e1eb; }
+  html.kule.altin.signature #app .sahne-goster { background:#111b29;color:var(--sig-gold); }
+
+  /* Son hareketler, mevcut gerçek işlem renkleri ve metinleri ile. */
+  html.kule.altin.signature #app .side-card {
+    border:1px solid #8e784f !important;background:var(--sig-surface) !important;
+    border-radius:var(--sig-size);box-shadow:0 7px 18px #0007;
+  }
+  html.kule.altin.signature #app .side-card::after { animation:none;box-shadow:inset 0 1px 0 #fff2; }
+  html.kule.altin.signature #app .son-hareket {
+    margin:0 0 12px;padding:12px 16px;
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;
+  }
+  html.kule.altin.signature #app .son-hareket h3 { color:var(--sig-gold);margin:0;white-space:nowrap; }
+  html.kule.altin.signature #app .son-hareket .activity-list {
+    grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  }
+  html.kule.altin.signature #app .activity { border:0;border-left:1px solid #5060796b;border-radius:0;background:transparent;min-width:0;padding:4px 8px; }
+  html.kule.altin.signature #app .activity i { box-shadow:0 0 10px #d8e7ff56;width:10px;height:10px;flex:none; }
+  html.kule.altin.signature #app .activity span { min-width:0; }
+  html.kule.altin.signature #app .activity b { color:#e9edf4; }
+  html.kule.altin.signature #app .activity small { color:#aebdd0; }
+}
+@media screen and (max-width:1400px) {
+  html.kule.altin.signature #app .k-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html.kule.altin.signature #app .k-cards.k-cards-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.kule.altin.signature #app .son-hareket { grid-template-columns:1fr;gap:9px; }
+  html.kule.altin.signature #app .cust-panel > .cp-head { gap:7px; }
+}
+@media screen and (min-width:1401px) {
+  html.kule.altin.signature body.k-wide #app .k-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media screen and (max-width:950px) {
+  html.kule.altin.signature #app .heading.k-hero {
+    grid-template-columns:1fr;grid-template-areas:"title" "stats" "actions";
+    min-height:0;padding:16px 18px;background-position:center center;
+  }
+  html.kule.altin.signature #app .k-hero .actions { padding-top:0;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.kule.altin.signature #app .k-card-h span { font-size:12px; }
+  html.kule.altin.signature #app .k-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.kule.altin.signature #app .son-hareket .activity-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width:700px) {
+  html.kule.altin.signature #app .k-hero .k-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html.kule.altin.signature #app .k-stat { padding:9px; }
+  html.kule.altin.signature #app .k-stat b { font-size:26px; }
+  html.kule.altin.signature #app :is(.k-cards,.k-cards.k-cards-3) { grid-template-columns:1fr; }
+  html.kule.altin.signature #app .heading.k-hero { padding:14px 10px; }
+  html.kule.altin.signature #app .k-hero h1 { max-width:20ch; padding-right:25px; }
+  html.kule.altin.signature #app .k-card { padding:12px; }
+  html.kule.altin.signature #app .cust-panel > .cp-head { min-height:0; }
+  html.kule.altin.signature #app .period-panel { padding:8px; }
+}
+/* Cihazın hareket azaltma tercihine ve mevcut uygulama ayarına saygı. */
+@media (prefers-reduced-motion:reduce) {
+  html.kule.altin.signature *,html.kule.altin.signature *::before,html.kule.altin.signature *::after { animation:none !important;transition:none !important; }
+}
+html.kule.altin.signature.k-nomotion *,
+html.kule.altin.signature.k-nomotion *::before,
+html.kule.altin.signature.k-nomotion *::after { animation:none !important;transition:none !important; }
