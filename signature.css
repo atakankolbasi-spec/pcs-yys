@@ -345,3 +345,9 @@
 html.kule.altin.signature.k-nomotion *,
 html.kule.altin.signature.k-nomotion *::before,
 html.kule.altin.signature.k-nomotion *::after { animation:none !important;transition:none !important; }
+
+/* seçili Tablo / Kartlar düğmesi: koyu zeminde lacivert yazı kalıyor, düğme görünmüyordu */
+html.kule.altin.signature #app .view-seg button[aria-pressed="true"] { background-color:#efc96b;background-image:var(--sig-goldfill);border-color:transparent;color:#1c1300; }
+/* işlem akışı kartı: içerik üstten başlar, düğmeler altta durur (ortalanınca üstte büyük boşluk kalıyordu) */
+html.kule.altin.signature #app .sahne-sag { justify-content:flex-start; }
+html.kule.altin.signature #app .sahne-sag .sahne-akis { margin-bottom:auto; }

@@ -4837,3 +4837,30 @@ test('PCS Signature: seçim, grafik, araç işlemleri, mobil ve eski temaya güv
   await expect(page.locator('.cust-panel')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
+
+// PCS Signature: iki görsel kusur (seçili görünüm düğmesi görünmüyordu; işlem akışı kartı ortalanıp üstte boşluk bırakıyordu)
+test('PCS Signature: seçili Tablo/Kartlar düğmesi okunur; işlem akışı kartı üstten başlar, düğmeleri altta durur', async ({ page }) => {
+  await page.setViewportSize({ width: 1733, height: 907 });
+  await page.addInitScript(() => { const p = 'pcs-transit-yys.v1.'; localStorage.setItem(p + 'design', 'signature'); localStorage.setItem(p + 'panelHidden', '0'); });
+  const problems = await openApp(page);
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('signature'))).toBe(true);
+  // yazı ile zemin arasındaki karşıtlık (WCAG): en az 4,5
+  const karsitlik = el => el.evaluate(e => {
+    const c = getComputedStyle(e), rgb = s => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const isik = s => { const [r, g, b] = rgb(s).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const a = isik(c.color), b = isik(c.backgroundColor); return +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2);
+  });
+  const secili = page.locator('.k-ctl .view-seg button[aria-pressed="true"]');
+  await expect(secili).toHaveText(/Tablo/i);
+  expect(await karsitlik(secili)).toBeGreaterThanOrEqual(4.5);
+  await page.locator('.k-ctl .view-seg button[data-v="cards"]').click();
+  expect(await karsitlik(page.locator('.k-ctl .view-seg button[aria-pressed="true"]'))).toBeGreaterThanOrEqual(4.5);
+  await page.locator('.k-ctl .view-seg button[data-v="table"]').click();
+  // işlem akışı kartı: başlık üst kenarda, düğmeler alt kenarda; ortada asılı kalmaz
+  const kart = await page.locator('.sahne-sag').evaluate(e => { const k = e.getBoundingClientRect(); return { ust: Math.round(e.querySelector('h3').getBoundingClientRect().top - k.top), alt: Math.round(k.bottom - e.lastElementChild.getBoundingClientRect().bottom) }; });
+  expect(kart.ust).toBeLessThanOrEqual(24);
+  expect(kart.alt).toBeGreaterThanOrEqual(0);
+  expect(kart.alt).toBeLessThanOrEqual(24);
+  expect(problems).toEqual([]);
+});
