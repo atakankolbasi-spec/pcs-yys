@@ -62,7 +62,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   data.app_settings=[{key:'customer_priority',value:[{match:'BULTRANS',color:'#4e73ee'},{match:'PLASTNAK',color:'#16bad0'},{match:'ETL LOJ - KAAN',color:'#9761e1'}]}];
   data.visits=Array.from({length:26},(_,i)=>{
     const idx=i<4?i:i%4, base=data.visits[4+i%3], date=i<4?'2026-09-23':i<16?'2026-09-21':'2026-09-22', past=i>=4;
-    return {...base,id:'ref'+i,plate:['PB 1000 AA | PB 1001 BB','42 AOF 100','42 S 1000','PP 1000 AA'][idx],customer:customers[idx],
+    return {...base,id:'ref'+i,kantar_kg:null,plate:['PB 1000 HX | PB 1001 EH','42 AOF 100','42 S 1000','PP 1000 AA'][idx],customer:customers[idx],
       declaration:idx===0?'POLİCAP - TEST':'',carrier:['ÖRNEK NAKLİYE LTD','ÖRNEK TAŞIMACI','ÖRNEK TAŞIMACI','ÖRNEK LOJİSTİK'][idx],registration:[15447,15578,'',18293][idx]?String([15447,15578,'',18293][idx])+' KG':'',visit_date:date,visit_time:'08:30',onsite:past||i===3,t1:past,done:past,created_at:date+'T04:00:00Z',updated_at:date+'T06:00:00Z',onsite_at:past||i===3?date+'T05:30:00Z':null,done_at:past?date+'T06:00:00Z':null};
   });
   const problems=await openApp(page,{data});
@@ -70,6 +70,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   await expect(page.locator('.sig2-metric b')).toHaveText(['4','1','3','0']);
   await page.locator('tr[data-row-id="ref0"] .plate-button').click();
   await expect(page.locator('.sig2-scene-photo')).toHaveAttribute('src',/exact\/showroom-bultrans\.webp/);
+  await expect(page.locator('#kantar-form')).toBeVisible();
   await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
   const capture=async key=>{
     await page.evaluate(async()=>{

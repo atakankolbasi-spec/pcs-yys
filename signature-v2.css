@@ -1057,3 +1057,32 @@ html.kule.altin.signature-v2.k-nomotion *::after {animation:none !important;tran
  html.kule.altin.signature-v2 .sidebar nav .nav-item {flex:0 0 60px;min-width:60px;}
  html.kule.altin.signature-v2 .sidebar nav .nav-item .nav-text {font-size:9px;white-space:normal;line-height:1.1;text-transform:none;}
 }
+
+/* The 1733×907 reference fits the whole upper dashboard, including the activity
+   strip. The live controls remain visible; unusual extra actions can still wrap. */
+@media screen and (min-width:1500px) {
+ html.kule.altin.signature-v2 #app .sig2-full-banner .sig2-metrics {width:91.5%;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-card {padding:9px 12px;min-height:145px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-card-h {padding-bottom:5px;margin-bottom:5px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-card.k-ctl {gap:4px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-card.k-ctl .k-card-h {margin-bottom:2px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-ctl-row:has(> .gate-day-btn):has(> .carry-btn):not(:has(> :nth-child(3))) {flex-wrap:nowrap;gap:4px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-ctl-row .gate-day-btn {flex:0 1 34%;min-width:0;white-space:nowrap;padding-inline:5px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-ctl-row .carry-btn {flex:1 1 auto;min-width:0;font-size:9.5px;white-space:nowrap;padding-inline:4px;gap:3px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-ctl-row .carry-btn svg {width:12px;flex:none;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-ctl-row .carry-btn b {min-width:16px;padding:1px 3px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .sig-bars {min-height:85px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .sig-legend {margin-top:3px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-wa-empty {gap:2px 8px;margin:0;font-size:10.5px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-wa-st > svg {height:32px;}
+ html.kule.altin.signature-v2 #app .sig2-overview .k-wa-st .k-link {min-height:28px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .sahne-sol {padding-top:8px;padding-bottom:7px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .sahne-bilgi {padding-block:6px;margin-top:5px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .side-kantar .sk-res {grid-column:1;grid-row:4;min-width:0;padding:2px 0;}
+ html.kule.altin.signature-v2 #app .sig2-scene .side-kantar .sk-res em {white-space:normal;}
+ html.kule.altin.signature-v2 #app .sig2-scene .side-kantar .btn {grid-column:2;grid-row:4;align-self:end;margin:0 0 4px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .side-kantar .sk-res b {font-size:23px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .side-kantar .sk-res small {font-size:9px;}
+ html.kule.altin.signature-v2 #app .sig2-actions .btn.primary {background:var(--v2-goldfill)!important;color:#211400!important;border-color:#ffdf88!important;}
+ html.kule.altin.signature-v2 #app .sig2-actions .btn.primary::after {display:none;}
+}
