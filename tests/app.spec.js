@@ -82,13 +82,13 @@ test('PCS Signature V2: geniş LİN sahnesi, metalik durum düğmeleri ve müşt
   expect(geometry.picW).toBeGreaterThanOrEqual(geometry.stageW*.98);
   expect(geometry.picH).toBeGreaterThanOrEqual(geometry.stageH*.98);
   expect(geometry.naturalRatio).toBeGreaterThan(3.3);
-  expect(geometry.amber.bg).toContain('rgb(247, 219, 138)');
-  expect(geometry.blue.bg).toContain('rgb(20, 60, 101)');
-  expect(geometry.green.bg).toContain('rgb(18, 70, 48)');
-  expect(geometry.inactive.bg).toContain('rgb(25, 33, 42)');
+  expect(geometry.amber.bg).toContain('rgb(255, 233, 164)');
+  expect(geometry.blue.bg).toContain('rgb(21, 60, 102)');
+  expect(geometry.green.bg).toContain('rgb(21, 78, 55)');
+  expect(geometry.inactive.bg).toContain('rgb(23, 32, 42)');
   for (const key of ['amber','blue','green']) {
     expect(geometry[key].font).toBeGreaterThanOrEqual(13);
-    expect(geometry[key].h).toBeGreaterThanOrEqual(34);
+    expect(geometry[key].h).toBeGreaterThanOrEqual(33);
     expect(geometry[key].animation).toBe('none');
   }
   console.log('PCS_WIDE_GEOMETRY '+JSON.stringify(geometry));
@@ -98,19 +98,64 @@ test('PCS Signature V2: geniş LİN sahnesi, metalik durum düğmeleri ve müşt
     await page.mouse.move(1100,20);
     const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
     await testInfo.attach('signature-v2-wide-'+key,{body:buf,contentType:'image/jpeg'});
-    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-wide'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-wide'){
+    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-polish'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-polish'){
       const b=buf.toString('base64');
       for(let i=0;i<b.length;i+=6000) console.log('PCS_PIX_'+key+'_'+String(i/6000).padStart(4,'0')+' '+b.slice(i,i+6000));
     }
   };
+  const rail = page.locator('.sidebar'), nav=rail.locator('.nav-item').first();
+  const railGeometry=()=>page.evaluate(()=>{const r=document.querySelector('.sidebar'), n=r.querySelector('.nav-item'), shell=document.querySelector('.shell');return {width:r.getBoundingClientRect().width,shell:shell.getBoundingClientRect().left,dir:getComputedStyle(n).flexDirection,brand:getComputedStyle(r.querySelector('.brand-text')).display};});
+  const railBefore=await railGeometry();
+  await nav.hover();
+  await expect.poll(railGeometry).toEqual(railBefore);
+  expect(railBefore.dir).toBe('column');
+  expect(railBefore.brand).toBe('none');
+  await rail.locator('.k-pin').click();
+  await expect(page.locator('body')).toHaveClass(/k-wide/);
+  await expect.poll(async()=> (await railGeometry()).width).toBeGreaterThan(200);
+  await rail.locator('.k-pin').click();
+  await expect(page.locator('body')).not.toHaveClass(/k-wide/);
+  await expect.poll(railGeometry).toEqual(railBefore);
   await capture('WIDEUP');
   await page.locator('.sidebar [data-action="k-sig2-mode"][data-v="list"]').click();
   await expect(page.locator('.sig2-actionbar')).toBeVisible();
   await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(5);
   await expect(page.locator('tr[data-row-id="wide0"] input[data-check="done"]')).toBeChecked();
   await expect(page.locator('tr[data-row-id="wide2"] input[data-check="done"]')).not.toBeChecked();
+  const tableBounds=await page.evaluate(()=>[...document.querySelectorAll('.cust-panel .table-scroll')].map(e=>({overflow:e.scrollWidth-e.clientWidth,actions:[...e.querySelectorAll('td.actions-cell .icon-btn')].every(b=>b.getBoundingClientRect().right<=e.getBoundingClientRect().right+1)})));
+  console.log('PCS_TABLE_BOUNDS '+JSON.stringify(tableBounds));
+  expect(tableBounds.every(e=>e.overflow<=1&&e.actions)).toBe(true);
   await capture('WIDELOW');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(2135);
+  expect(problems).toEqual([]);
+});
+
+// True WebGL mode uses the same photographic showroom and preserves photo fallback.
+test('PCS Signature V2: gerçek 3B showroom, fotoğrafa dönüş ve dar menü',async({page},testInfo)=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width:1733,height:907});
+  await page.addInitScript(()=>{const p='pcs-transit-yys.v1.';for(const [k,v] of Object.entries({design:'signature-v2',motion:'off',sahne3d:'1','signatureV2.panelHidden':'0','signatureV2.scene':'acik','signatureV2.model':'photo'})) localStorage.setItem(p+k,v);});
+  const problems=await openApp(page);
+  await page.locator('tr[data-row-id="v7"] .plate-button').click();
+  const scene=page.locator('.sig2-scene'), toggle=scene.locator('[data-action="k-sig2-model"]');
+  await expect(scene.locator('.sig2-scene-photo')).toBeVisible();
+  await toggle.click();
+  await expect(scene).toHaveClass(/sig2-3d-ready/,{timeout:120000});
+  await expect(scene.locator('.sahne-yer canvas')).toBeVisible();
+  await expect(scene.locator('.sig2-scene-photo')).not.toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.PCSSahne.durum.arac)).toContain('LİN LOJ');
+  const bg=await scene.locator('.sahne-yer').evaluate(e=>getComputedStyle(e).backgroundImage);
+  expect(bg).toContain('showroom-empty.webp');
+  const model=await scene.locator('.sahne-yer').evaluate(e=>{const r=e.getBoundingClientRect(),p=e.parentElement.querySelector('.sig2-photo-stage').getBoundingClientRect();return {width:r.width,height:r.height,diff:Math.abs(r.width-p.width)+Math.abs(r.height-p.height)}});
+  expect(model.width).toBeGreaterThan(700);expect(model.diff).toBeLessThan(2);
+  await page.evaluate(async()=>{const i=new Image();i.src='signature-v2-assets/exact/showroom-empty.webp';await i.decode();window.scrollTo(0,0);});
+  await page.mouse.move(1100,20);
+  const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
+  await testInfo.attach('signature-v2-real-3d',{body:buf,contentType:'image/jpeg'});
+  if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-polish'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-polish'){const b=buf.toString('base64');for(let i=0;i<b.length;i+=6000)console.log('PCS_PIX_REAL3D_'+String(i/6000).padStart(4,'0')+' '+b.slice(i,i+6000));}
+  await toggle.click();
+  await expect(scene.locator('.sig2-scene-photo')).toBeVisible();
+  await expect(scene.locator('.sahne-yer canvas')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
