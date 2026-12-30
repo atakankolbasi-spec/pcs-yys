@@ -59,6 +59,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   });
   const data=sampleData();
   const customers=['BULTRANS','PLASTNAK LOJİSTİK','PLASTNAK LOJİSTİK','ETL LOJ - KAAN ÇOKAL'];
+  data.app_settings=[{key:'customer_priority',value:[{match:'BULTRANS',color:'#4e73ee'},{match:'PLASTNAK',color:'#16bad0'},{match:'ETL LOJ - KAAN',color:'#9761e1'}]}];
   data.visits=Array.from({length:26},(_,i)=>{
     const idx=i<4?i:i%4, base=data.visits[4+i%3], date=i<4?'2026-09-23':i<16?'2026-09-21':'2026-09-22', past=i>=4;
     return {...base,id:'ref'+i,plate:['PB 1000 AA | PB 1001 BB','42 AOF 100','42 S 1000','PP 1000 AA'][idx],customer:customers[idx],
@@ -67,6 +68,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
   const problems=await openApp(page,{data});
   await expect(page.locator('.sig2-full-banner')).toBeVisible();
   await expect(page.locator('.sig2-metric b')).toHaveText(['4','1','3','0']);
+  await page.locator('tr[data-row-id="ref0"] .plate-button').click();
   await expect(page.locator('.sig2-scene-photo')).toHaveAttribute('src',/exact\/showroom-bultrans\.webp/);
   await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
   const capture=async key=>{
@@ -75,6 +77,7 @@ test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async 
       await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
       window.scrollTo(0,0);
     });
+    await page.mouse.move(1100,20);
     const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
     await testInfo.attach('signature-v2-reference-'+key,{body:buf,contentType:'image/jpeg'});
     // Only the dedicated, temporary review branch prints the synthetic visual captures.
@@ -5051,6 +5054,7 @@ test('PCS Signature V2: tam üst pano, 5 gerçek kart, tarih ve canlı araç sah
   await expect(scene).toBeVisible();
   await expect(scene.locator('.sahne-plaka')).toBeVisible();
   await expect(scene.locator('.sahne-adim')).toHaveCount(4);
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
   await expect(scene.locator('.sig2-scene-photo')).toHaveAttribute('src', /exact\/showroom-bultrans\.webp/);
   await scene.locator('[data-action="k-sig2-angle"][data-v="rear"]').click();
   await expect(scene.locator('.sig2-scene-photo')).toHaveAttribute('src', /exact\/showroom-rear\.webp/);
