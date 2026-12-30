@@ -49,6 +49,71 @@ async function openApp(page, cfg = {}, url = '/') {
 
 test.use({ serviceWorkers: 'block' });
 
+// Regression: non-BULTRANS photos must fill the same stage and the old Altın
+// neon button fills must never leak into Signature V2, including wide/zoomed screens.
+test('PCS Signature V2: geniş LİN sahnesi, metalik durum düğmeleri ve müşteri renkleri', async ({page},testInfo) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({width:2133,height:1119});
+  await page.addInitScript(()=>{
+    const p='pcs-transit-yys.v1.';
+    for(const [k,v] of Object.entries({design:'signature-v2',motion:'off','signatureV2.panelHidden':'0','signatureV2.scene':'acik','signatureV2.model':'photo','signatureV2.tools':'0','signatureV2.view':'table',view:'table'})) localStorage.setItem(p+k,v);
+  });
+  const data=sampleData();
+  const customers=['LİN LOJİSTİK','LİN LOJİSTİK','PLASTNAK LOJİSTİK','PLASTNAK LOJİSTİK','BBL LOJİSTİK','ETL LOJ - KAAN ÇOKAL','EUROTÜRK LOJİSTİK'];
+  data.app_settings=[{key:'customer_priority',value:[{match:'LİN LOJİSTİK',color:'#278a31'},{match:'PLASTNAK',color:'#16bad0'},{match:'BBL',color:'#a81d44'},{match:'ETL LOJ - KAAN',color:'#9761e1'},{match:'EUROTÜRK',color:'#d592a6'}]}];
+  data.visits=Array.from({length:29},(_,i)=>{
+    const j=i%7,base=data.visits[4+i%3],date=i<7?'2026-09-23':i<19?'2026-09-21':'2026-09-22',past=i>=7,onsite=past||[0,1,4,5].includes(j),t1=past||[0,4,5].includes(j),done=past||[0,5].includes(j);
+    return {...base,id:'wide'+i,customer:customers[j],plate:['AG 10 AAA | AG 20 BBB','34 TST 100 | 34 TST 101','42 TST 100','42 TST 101','34 TST 102','PP 1000 AA','34 TST 103'][j],declaration:['ÖRNEK ELEKTROLİTİK','','','','ÖRNEK OTOMOTİV','ÖRNEK ENERJİ','PARSİYEL'][j],carrier:['ÖRNEK LOJİSTİK SRL','ÖRNEK NAKLİYAT','ÖRNEK TAŞIMACI','ÖRNEK TAŞIMACI','ÖRNEK NAKLİYAT','ÖRNEK TRANSPORT','ÖRNEK'][j],registration:([14750,15840,15578,'',15409,15187,15614][j]||'')?String([14750,15840,15578,'',15409,15187,15614][j])+' KG':'',kantar_kg:[36960,28300,null,null,null,33480,null][j],visit_date:date,visit_time:'08:30',onsite,t1,done,created_at:date+'T04:00:00Z',updated_at:date+'T06:00:00Z',onsite_at:onsite?date+'T05:30:00Z':null,done_at:done?date+'T06:00:00Z':null};
+  });
+  const problems=await openApp(page,{data});
+  await expect(page.locator('.sig2-full-banner')).toBeVisible();
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(5);
+  await page.locator('tr[data-row-id="wide0"] .plate-button').click();
+  await expect(page.locator(".sig2-scene-photo")).toHaveAttribute("src","signature-v2-assets/exact/showroom-wide.webp");
+  await expect(page.locator('.sig2-trailer-name')).toHaveText('LİN LOJİSTİK');
+  await page.locator('.sig2-scene-photo').evaluate(img=>img.decode());
+  const geometry=await page.evaluate(()=>{
+    const box=s=>document.querySelector(s).getBoundingClientRect();
+    const im=document.querySelector('.sig2-scene-photo'),stage=box('.sig2-photo-stage'),pic=box('.sig2-scene-photo');
+    const style=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundImage,color:c.color,font:parseFloat(c.fontSize),h:e.getBoundingClientRect().height,animation:c.animationName}};
+    return {stageW:stage.width,stageH:stage.height,picW:pic.width,picH:pic.height,naturalRatio:im.naturalWidth/im.naturalHeight,amber:style('tr[data-row-id="wide0"] .chk-toggle.amber'),blue:style('tr[data-row-id="wide0"] .chk-toggle.blue'),green:style('tr[data-row-id="wide0"] .chk-toggle.green'),inactive:style('tr[data-row-id="wide2"] .chk-toggle.blue')};
+  });
+  expect(geometry.stageW).toBeGreaterThan(1000);
+  expect(geometry.picW).toBeGreaterThanOrEqual(geometry.stageW*.98);
+  expect(geometry.picH).toBeGreaterThanOrEqual(geometry.stageH*.98);
+  expect(geometry.naturalRatio).toBeGreaterThan(3.3);
+  expect(geometry.amber.bg).toContain('rgb(247, 219, 138)');
+  expect(geometry.blue.bg).toContain('rgb(20, 60, 101)');
+  expect(geometry.green.bg).toContain('rgb(18, 70, 48)');
+  expect(geometry.inactive.bg).toContain('rgb(25, 33, 42)');
+  for (const key of ['amber','blue','green']) {
+    expect(geometry[key].font).toBeGreaterThanOrEqual(13);
+    expect(geometry[key].h).toBeGreaterThanOrEqual(34);
+    expect(geometry[key].animation).toBe('none');
+  }
+  console.log('PCS_WIDE_GEOMETRY '+JSON.stringify(geometry));
+  // Captures only synthetic data on the visual-review branch.
+  const capture=async key=>{
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));window.scrollTo(0,0);});
+    await page.mouse.move(1100,20);
+    const buf=await page.screenshot({animations:'disabled',type:'jpeg',quality:58});
+    await testInfo.attach('signature-v2-wide-'+key,{body:buf,contentType:'image/jpeg'});
+    if(process.env.GITHUB_REF_NAME==='feature/pcs-signature-v2-wide'||process.env.GITHUB_HEAD_REF==='feature/pcs-signature-v2-wide'){
+      const b=buf.toString('base64');
+      for(let i=0;i<b.length;i+=6000) console.log('PCS_PIX_'+key+'_'+String(i/6000).padStart(4,'0')+' '+b.slice(i,i+6000));
+    }
+  };
+  await capture('WIDEUP');
+  await page.locator('.sidebar [data-action="k-sig2-mode"][data-v="list"]').click();
+  await expect(page.locator('.sig2-actionbar')).toBeVisible();
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(5);
+  await expect(page.locator('tr[data-row-id="wide0"] input[data-check="done"]')).toBeChecked();
+  await expect(page.locator('tr[data-row-id="wide2"] input[data-check="done"]')).not.toBeChecked();
+  await capture('WIDELOW');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(2135);
+  expect(problems).toEqual([]);
+});
+
 // Reference review renders the actual application against a completely synthetic fixture.
 test('PCS Signature V2: referans çözünürlüğünde Pano ve Araçlar', async ({page},testInfo) => {
   test.setTimeout(90000);
