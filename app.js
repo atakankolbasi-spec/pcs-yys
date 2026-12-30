@@ -79,7 +79,7 @@ function render(){
  const nav=[['pano','grid','Pano'],['pending','clock','Bekleyenler'],['shipping','truck','Nakliye'],['registry','registry','Plaka Kay\u0131tlar\u0131'],['reports','chart','Raporlar'],['data','database','Veri ve Yedek'],['settings','settings','Ayarlar']].filter(([k])=>!VIEW_TOKEN||!['registry','data','settings','shipping'].includes(k)).filter(([k])=>k!=='shipping'||(role==='editor'&&window.PCSNK));if((VIEW_TOKEN&&['registry','data','settings'].includes(ui.page))||(ui.page==='shipping'&&!nav.some(n=>n[0]==='shipping')))ui.page='pano';
  const titleActions=ui.page==='pano'?button('export','Excel\u2019e aktar','download')+button('ruhsat-open','Ruhsattan ekle','doc')+(role==='editor'&&!VIEW_TOKEN?button('ncts-open','NCTS\u2019den al'+ncBadge(),'doc'):'')+button('add-visit','Ara\u00e7 ekle','plus','primary'):ui.page==='registry'?button('import-reg','Excel\u2019den al','upload')+button('add-reg','Yeni plaka kayd\u0131','plus','primary'):ui.page==='shipping'?window.PCSNK.actions():ui.page==='pending'||ui.page==='settings'?'':ui.page==='reports'?button('print','Yazd\u0131r','print')+button('export','Excel\u2019e aktar','download','primary'):button('backup','T\u00fcm verileri yedekle','download','primary');
  const K=isKule();
- document.getElementById('app').innerHTML=`<aside class="sidebar"><div class="brand">${K?(signatureOn()?'<div class="brand-mark k-mark sig-mark"><img src="signature-assets/logo.webp" alt="PCS"></div>':'<div class="brand-mark k-mark" aria-hidden="true">PCS</div>'):'<div class="brand-mark"><img src="logo.svg" alt=""></div>'}<div class="brand-text"><div class="brand-name">PCS TRANS\u0130T</div><div class="brand-sub">YYS OPERASYON</div></div></div>${K?kPinButton():''}<div class="nav-label">\u00c7ALI\u015eMA ALANI</div><nav aria-label="Ana gezinme">${nav.map(([key,i,label])=>`<button type="button" title="${label}" data-action="nav" data-page="${key}" class="nav-item ${ui.page===key?'active':''}" ${ui.page===key?'aria-current="page"':''}>${icon(i)}<span class="nav-text">${label}</span>${key==='registry'?`<span class="nav-count">${state.registry.length}</span>`:key==='pending'&&pendingCount?`<span class="nav-count">${pendingCount}</span>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="sidebar-user"><div class="avatar">OP</div><span>Operasyon masan\u0131z<small>Yetkili tesis y\u00f6netimi</small></span></div></div></aside><div class="shell"><header class="topbar"><div class="breadcrumb">${icon('building')}<span>Yetkili Tesis</span>${icon('chevron')}<strong>${p[0]}</strong></div>${K?kSearchButton():''}<div class="topbar-right"><span class="date-label">${fmt(TODAY,{day:'numeric',month:'long',year:'numeric'})}</span><span class="save-status"><i class="local-dot"></i>${ui.demo?'\u00d6rnek g\u00f6r\u00fcn\u00fcm':storageError?'Kay\u0131t uyar\u0131s\u0131':state.updatedAt?'Yerel kay\u0131t g\u00fcncel':'Yerel kay\u0131t'}</span><button type="button" class="demo-pill" data-action="toggle-demo">${ui.demo?'Ger\u00e7ek kay\u0131tlara d\u00f6n':'\u00d6rnek g\u00f6r\u00fcn\u00fcm'}</button></div></header><main id="main">${K?kHeading(p,titleActions):`<div class="heading"><div><div class="eyebrow">TES\u0130S OPERASYON Y\u00d6NET\u0130M\u0130</div><h1>${p[1]}</h1><p>${p[2]}</p></div><div class="actions">${titleActions}</div></div>`}${ui.demo?`<div class="demo-banner"><span><strong>\u00d6RNEK VER\u0130</strong>G\u00f6rd\u00fc\u011f\u00fcn\u00fcz m\u00fc\u015fteriler ve geli\u015fler kurgusald\u0131r. Ger\u00e7ek kay\u0131tlar\u0131n\u0131z etkilenmez.</span>${button('toggle-demo','\u00d6rnekten \u00e7\u0131k','','small')}</div>`:''}${storageError&&!ui.demo?`<div class="warning-banner">${esc(storageError)}</div>`:''}${!ui.demo?backupReminder():''}${ui.page==='pano'?panoView():ui.page==='pending'?pendingView():ui.page==='registry'?registryView():ui.page==='reports'?reportsView():ui.page==='shipping'?window.PCSNK.view():ui.page==='settings'?settingsView():dataView()}${footer()}</main></div>`;
+ document.getElementById('app').innerHTML=`<aside class="sidebar"><div class="brand">${K?(signatureV2On()?'<div class="brand-mark k-mark sig2-mark" aria-label="PCS"><span>PCS</span></div>':signatureOn()?'<div class="brand-mark k-mark sig-mark"><img src="signature-assets/logo.webp" alt="PCS"></div>':'<div class="brand-mark k-mark" aria-hidden="true">PCS</div>'):'<div class="brand-mark"><img src="logo.svg" alt=""></div>'}<div class="brand-text"><div class="brand-name">PCS TRANS\u0130T</div><div class="brand-sub">YYS OPERASYON</div></div></div>${K?kPinButton():''}<div class="nav-label">\u00c7ALI\u015eMA ALANI</div><nav aria-label="Ana gezinme">${nav.map(([key,i,label])=>`<button type="button" title="${label}" data-action="nav" data-page="${key}" class="nav-item ${ui.page===key?'active':''}" ${ui.page===key?'aria-current="page"':''}>${icon(i)}<span class="nav-text">${label}</span>${key==='registry'?`<span class="nav-count">${state.registry.length}</span>`:key==='pending'&&pendingCount?`<span class="nav-count">${pendingCount}</span>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="sidebar-user"><div class="avatar">OP</div><span>Operasyon masan\u0131z<small>Yetkili tesis y\u00f6netimi</small></span></div></div></aside><div class="shell"><header class="topbar"><div class="breadcrumb">${icon('building')}<span>Yetkili Tesis</span>${icon('chevron')}<strong>${signatureV2On()&&ui.page==='pano'?p[1]:p[0]}</strong></div>${K?kSearchButton():''}<div class="topbar-right"><span class="date-label">${fmt(TODAY,{day:'numeric',month:'long',year:'numeric'})}</span><span class="save-status"><i class="local-dot"></i>${ui.demo?'\u00d6rnek g\u00f6r\u00fcn\u00fcm':storageError?'Kay\u0131t uyar\u0131s\u0131':state.updatedAt?'Yerel kay\u0131t g\u00fcncel':'Yerel kay\u0131t'}</span><button type="button" class="demo-pill" data-action="toggle-demo">${ui.demo?'Ger\u00e7ek kay\u0131tlara d\u00f6n':'\u00d6rnek g\u00f6r\u00fcn\u00fcm'}</button></div></header><main id="main">${K?kHeading(p,titleActions):`<div class="heading"><div><div class="eyebrow">TES\u0130S OPERASYON Y\u00d6NET\u0130M\u0130</div><h1>${p[1]}</h1><p>${p[2]}</p></div><div class="actions">${titleActions}</div></div>`}${ui.demo?`<div class="demo-banner"><span><strong>\u00d6RNEK VER\u0130</strong>G\u00f6rd\u00fc\u011f\u00fcn\u00fcz m\u00fc\u015fteriler ve geli\u015fler kurgusald\u0131r. Ger\u00e7ek kay\u0131tlar\u0131n\u0131z etkilenmez.</span>${button('toggle-demo','\u00d6rnekten \u00e7\u0131k','','small')}</div>`:''}${storageError&&!ui.demo?`<div class="warning-banner">${esc(storageError)}</div>`:''}${!ui.demo?backupReminder():''}${ui.page==='pano'?panoView(titleActions):ui.page==='pending'?pendingView():ui.page==='registry'?registryView():ui.page==='reports'?reportsView():ui.page==='shipping'?window.PCSNK.view():ui.page==='settings'?settingsView():dataView()}${footer()}</main></div>`;
  onlineUI();sahaKonum();sahneBagla();plakaSigdir();
  if(focus && ['board-search','registry-search','wa-search','wa-tpl-single','wa-tpl-multi','quick-plate','set-q','sk-reg','sk-input'].includes(focus)){const input=document.getElementById(focus);input?.focus();if(sel!=null)input?.setSelectionRange(sel,sel);}
 }
@@ -97,8 +97,18 @@ function kpis(a,weekly=true){const s=stats(a);const items=[['Toplam ara\u00e7',s
 const missBtn=n=>`<button type="button" class="miss-btn${ui.missingOnly?' on':''}" data-action="missing-only" aria-pressed="${!!ui.missingOnly}" title="Beyannamesi, nakliyecisi veya ruhsatı eksik araçları göster">${icon('info')}Eksik bilgiler <b>${n}</b></button>`;
 const viewSeg=()=>`<div class="view-seg" role="group" aria-label="Pano g\u00f6r\u00fcn\u00fcm\u00fc"><button type="button" data-action="view-mode" data-v="table" aria-pressed="${boardView()==='table'}">${icon('registry')}Tablo</button><button type="button" data-action="view-mode" data-v="cards" aria-pressed="${boardView()==='cards'}">${icon('grid')}Kartlar</button></div>`;
 const boardSearch=()=>`<div class="search">${icon('search')}<input id="board-search" type="search" aria-label="Kay\u0131tlarda ara" placeholder="Plaka, m\u00fc\u015fteri veya nakliyeci ara... (t\u00fcm tarihlerde arar)" value="${esc(ui.search)}"></div>`;
-function panoView(){const gq=ui.search.trim();if(gq)return searchToolbar()+searchResultsSection(gq);const wv=weekVisits(),qa=quickAdd(),ctl=isKule()&&!kPanelHidden();const ds=ui.day==='all'?dates():[ui.day];const inDay=wv.filter(v=>(ui.day==='all'||v.date===ui.day)&&searchMatch(v,ui.search));const missCount=inDay.filter(isMissing).length;const lux=altinOn(),base=ui.missingOnly?inDay.filter(isMissing):inDay;const shown=lux&&ui.stFilter?base.filter(v=>stOf(v)===ui.stFilter):base;const pool=ds.flatMap(d=>sortRows(shown.filter(v=>v.date===d)));panelId=ui.selected&&state.visits.some(x=>x.id===ui.selected)?ui.selected:(pool.find(v=>v.date===TODAY)||pool[0])?.id||null;const sv=panelId?state.visits.find(x=>x.id===panelId):null,sahne=sahneAcik()&&!!sv;
+function panoView(titleActions=''){const gq=ui.search.trim();if(gq)return (signatureV2On()?'<div class="sig2-actionbar"><div class="sig2-actions">'+titleActions+'</div></div>':'')+searchToolbar()+searchResultsSection(gq);const wv=weekVisits(),qa=quickAdd(),ctl=isKule()&&!kPanelHidden();const ds=ui.day==='all'?dates():[ui.day];const inDay=wv.filter(v=>(ui.day==='all'||v.date===ui.day)&&searchMatch(v,ui.search));const missCount=inDay.filter(isMissing).length;const lux=altinOn(),base=ui.missingOnly?inDay.filter(isMissing):inDay;const shown=lux&&ui.stFilter?base.filter(v=>stOf(v)===ui.stFilter):base;const pool=ds.flatMap(d=>sortRows(shown.filter(v=>v.date===d)));panelId=ui.selected&&state.visits.some(x=>x.id===ui.selected)?ui.selected:(pool.find(v=>v.date===TODAY)||pool[0])?.id||null;const sv=panelId?state.visits.find(x=>x.id===panelId):null,sahne=sahneAcik()&&!!sv;
+ if(signatureV2On())return signatureV2Board({titleActions,wv,qa,ds,missCount,base,shown,pool,sv,sahne});
  return (isKule()?(kHeroOn()?'':kpis(wv))+kPanel(ctl?kControls(missCount):'')+(sahne?'':kSaha())+periodPanel()+(sahne?sahneHTML(sv,pool)+(signatureOn()?sonHareketler():''):sahneUygun()&&sv?`<button type="button" class="sahne-goster" data-action="sahne-goster">${icon('truck')}Sahneyi göster</button>`:''):periodPanel()+kpis(wv))+(!state.registry.length&&!state.visits.length?`<section class="empty-state"><div class="empty-icon">${icon('truck')}</div><h2>\u0130lk plaka kayd\u0131n\u0131zla ba\u015flay\u0131n</h2><p>M\u00fc\u015fteri, plaka, beyanname, nakliyeci ve ruhsat bilgilerini bir kez kaydedin. Panoda plaka se\u00e7ti\u011finizde bilgiler otomatik gelsin.</p><div class="actions">${button('add-reg','\u0130lk plakay\u0131 kaydet','plus','primary')}${button('import-reg','Excel\u2019den plaka al','upload')}</div></section>`:'')+`<div class="board-layout${sahne?' tek':''}"><div class="board-main">${ctl?'':`<div class="board-toolbar${qa?' has-qa':''}">${qa||`<div class="board-title"><h2>${ui.day==='all'?'Haftal\u0131k operasyon ak\u0131\u015f\u0131':`${DAYS[weekday(ui.day)-1]} operasyonu`}</h2><span class="badge">${ui.day==='all'?'6 G\u00dcN':'1 G\u00dcN'}</span></div>`}${missBtn(missCount)}${viewSeg()}${boardSearch()}<button type="button" class="icon-btn kb-btn" data-action="shortcuts" title="Klavye k\u0131sayollar\u0131 (?)" aria-label="Klavye k\u0131sayollar\u0131">${icon('help')}</button></div>`}${selectedIds.size?`<div class="bulk-bar"><strong>${selectedIds.size} araç seçili</strong>${button('bulk-onsite','Tesiste yap','','small')}${button('bulk-t1','T1 yazıldı yap','','small')}${button('bulk-done','İşlemler bitti yap','','small primary')}${button('bulk-next','Ertesi güne al','chevron','small carry-btn')}${button('bulk-clear','Seçimi temizle','','small text')}</div>`:''}${lux&&base.length?`<div class="lux-filtre">${stFilterBar(base)}${boardView()==='table'?custJump(shown):''}</div>`:''}${ds.map(d=>dayBlock(d,shown.filter(v=>v.date===d),wv.filter(v=>v.date===d),ctl&&ui.day!=='all')).join('')}</div>${sahne?'':sidePanel()}</div>`+(sahne?(signatureOn()?'':sonHareketler())+kSaha():'');
+}
+/* Signature V2: compact operation surface. Data, filters, actions and permissions are the existing components.
+   The expanded controls and optional scene have separate device preferences; no production setting is saved. */
+function signatureV2Board({titleActions,wv,qa,ds,missCount,base,shown,pool,sv,sahne}){
+ const tools=kGet(sig2Key('tools'))==='1',one=ui.day!=='all',dayLabel=one?fmt(ui.day,{weekday:'short',day:'numeric',month:'short'}):ui.week+'. hafta';
+ const bulk=selectedIds.size?`<div class="bulk-bar"><strong>${selectedIds.size} araç seçili</strong>${button('bulk-onsite','Tesiste yap','','small')}${button('bulk-t1','T1 yazıldı','','small')}${button('bulk-done','İşlemler bitti yap','','small primary')}${button('bulk-next','Ertesi güne al','chevron','small carry-btn')}${button('bulk-clear','Seçimi temizle','','small text')}</div>`:'';
+ const controls=`<div class="sig2-utility"><div class="sig2-tools-start"><button type="button" class="sig2-tool" data-action="k-sig2-tools" aria-expanded="${tools}" aria-controls="sig2-tools">${icon('calendar')}<span>${esc(dayLabel)}</span>${icon(tools?'up':'down')}</button><button type="button" class="sig2-tool" data-action="k-panel" aria-expanded="${!kPanelHidden()}">${icon('chart')} Genel bakış</button>${sahneUygun()&&sv&&!sahne?`<button type="button" class="sig2-tool" data-action="sahne-goster">${icon('truck')} Araç sahnesi</button>`:''}</div><div class="sig2-tools-end">${boardView()==='table'?custJump(shown):''}</div></div>
+ ${tools?`<section id="sig2-tools" class="sig2-tools-box" aria-label="Tarih ve pano araçları">${periodPanel()}<div class="sig2-extra">${qa}${kControls(missCount)}${one&&base.length?`<button type="button" class="btn small" data-action="copy-day" data-date="${esc(ui.day)}">${icon('copy')}Listeyi kopyala</button>`:''}<button type="button" class="icon-btn kb-btn" data-action="shortcuts" title="Klavye kısayolları" aria-label="Klavye kısayolları">${icon('help')}</button></div></section>`:''}`;
+ return `<div class="sig2-actionbar" aria-label="Operasyon işlemleri"><div class="sig2-actions">${titleActions}</div>${base.length?stFilterBar(base):''}</div>${controls}${kPanelHidden()?'':kPanel()}${sahne?sahneHTML(sv,pool):''}${!state.registry.length&&!state.visits.length?`<section class="empty-state"><div class="empty-icon">${icon('truck')}</div><h2>İlk plaka kaydınızla başlayın</h2><div class="actions">${button('add-reg','İlk plakayı kaydet','plus','primary')}${button('import-reg','Excel’den plaka al','upload')}</div></section>`:''}<div class="board-layout tek sig2-board"><div class="board-main">${bulk}${ds.map(d=>dayBlock(d,shown.filter(v=>v.date===d),wv.filter(v=>v.date===d),one)).join('')}</div></div>${!sahne&&sv&&ui.selected&&innerWidth<1100?sidePanel(false):''}${sonHareketler()}${kSaha()}`;
 }
 function pendingView(){const all=state.visits.filter(v=>!v.done);
  if(!all.length)return `<div class="empty-state"><div class="empty-icon">${icon('check')}</div><h2>Bekleyen araç yok</h2><p>Tüm araçların işlemleri tamamlanmış görünüyor.</p></div>`;
@@ -182,7 +192,17 @@ function musteriDugmeleri(k,date){return `${k&&canEdit()&&!VIEW_TOKEN?`<button t
 function custPanel(g,hepsi,tablo){const k=g.k,bc=custColor(k),date=g.rows[0][0].date,mine=hepsi.filter(v=>(v.customer||'')===k),sum=custSums(mine)[k]||{n:0,done:0,kg:0};
  const say=f=>mine.filter(v=>!v.done&&f(v)).length,cipler=[['t1',say(v=>v.t1),'T1'],['onsite',say(v=>!v.t1&&v.onsite),'tesiste'],['wait',say(v=>!v.t1&&!v.onsite),'gelecek']].filter(c=>c[1]).map(([c,n,l])=>`<span class="cp-cip ${c}"><i></i>${n} ${l}</span>`).join('');
  const key=date+'|'+k,kapali=!!ui.custClosed?.has(key);
- return `<section class="cust-panel${kapali?' kapali':''}" data-cust="${esc(k)}" style="--bc:${bc}"><div class="block-head-bar cp-head" style="--bc:${bc}"><span class="bh-mono" aria-hidden="true">${esc(monogram(k))}</span><span class="bh-title"><button type="button" class="block-head-name" data-action="customer-profile" data-name="${esc(k)}">${esc(k||'MÜŞTERİSİZ')}</button><span class="bh-sub"><span class="block-head-count">${sum.n} araç</span><span class="bh-stats">${sum.done} tamamlandı${sum.kg>0?` · ${(sum.kg/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} ton yük`:''}</span>${cipler}</span></span><img class="cp-kamyon" data-kamyon data-renk="${bc}" data-ad="${esc(k)}" alt=""><span class="bh-prog" aria-hidden="true"><b>${sum.done}/${sum.n}</b><i><u style="width:${Math.round(sum.done/(sum.n||1)*100)}%"></u></i></span>${musteriDugmeleri(k,date)}${canEdit()&&!VIEW_TOKEN?`<button type="button" class="cp-add" data-action="cust-add" data-name="${esc(k)}" data-date="${esc(date)}">${icon('plus')}Araç</button>`:''}<button type="button" class="icon-btn cp-toggle" data-action="cust-toggle" data-key="${esc(key)}" aria-expanded="${!kapali}" aria-label="${esc(k)} panelini ${kapali?'aç':'kapat'}">${icon(kapali?'chevron':'down')}</button></div>${tablo}</section>`;}
+ const picture=signatureV2On()?sig2CustomerPhoto(k,bc):`<img class="cp-kamyon" data-kamyon data-renk="${bc}" data-ad="${esc(k)}" alt="">`;
+ return `<section class="cust-panel${kapali?' kapali':''}" data-cust="${esc(k)}" style="--bc:${bc}"><div class="block-head-bar cp-head" style="--bc:${bc}"><span class="bh-mono" aria-hidden="true">${esc(monogram(k))}</span><span class="bh-title"><button type="button" class="block-head-name" data-action="customer-profile" data-name="${esc(k)}">${esc(k||'MÜŞTERİSİZ')}</button><span class="bh-sub"><span class="block-head-count">${sum.n} araç</span><span class="bh-stats">${sum.done} tamamlandı${sum.kg>0?` · ${(sum.kg/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})} ton yük`:''}</span>${cipler}</span></span>${picture}<span class="bh-prog" aria-hidden="true"><b>${sum.done}/${sum.n}</b><i><u style="width:${Math.round(sum.done/(sum.n||1)*100)}%"></u></i></span>${musteriDugmeleri(k,date)}${canEdit()&&!VIEW_TOKEN?`<button type="button" class="cp-add" data-action="cust-add" data-name="${esc(k)}" data-date="${esc(date)}">${icon('plus')}Araç</button>`:''}<button type="button" class="icon-btn cp-toggle" data-action="cust-toggle" data-key="${esc(key)}" aria-expanded="${!kapali}" aria-label="${esc(k)} panelini ${kapali?'aç':'kapat'}">${icon(kapali?'chevron':'down')}</button></div>${tablo}</section>`;}
+/* Three optimized local photographs. Colour selection follows the existing customer colour, never a hard-coded customer list. */
+function sig2CustomerPhoto(name,color){
+ const hex=/^#[0-9a-f]{6}$/i.test(color)?color:'#3867c6',r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+ const hue=d?((max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:220;
+ const variant=hue>=100&&hue<200?'teal':hue>=245&&hue<330?'violet':'blue';
+ const label=String(name||'PCS').split(/\s[-–]\s/)[0].trim();
+ return `<span class="sig2-photo ${variant}" aria-hidden="true"><span>${esc(label||'PCS')}</span></span>`;
+}
 function operationsTable(rows,all){const lux=altinOn(),sorted=sortRows(rows);const headers=['#','TESİSTE','T1<br>YAZILDI','İŞLEMLER<br>BİTTİ','BEYANNAME','PLAKA','NAKLİYECİ',kantarCol?'RUHSAT / YÜK':'RUHSAT',''];
  const cols=lux?['no','st','st','st','bey','plate','car','load','act'].map(c=>`<col class="c-${c}">`).join(''):headers.map(()=>'<col>').join('');
  const thead=lux?`<th scope="col">#</th><th scope="colgroup" colspan="3" class="status-head">İşlem akışı</th><th scope="col">Beyanname</th><th scope="col">Plaka</th><th scope="col">Nakliyeci</th><th scope="col" class="load-cell">${headers[7]}</th><th scope="col" aria-label="İşlemler"></th>`:headers.map((h,i)=>`<th scope="col" class="${i>=1&&i<=3?'status-head':''}">${h}</th>`).join('');
@@ -195,7 +215,8 @@ function operationsTable(rows,all){const lux=altinOn(),sorted=sortRows(rows);con
   return head+operationRow(v,i,false);}).join(''));}
 /* ---------- Siyah & Altın, geniş ekran: yan kartın yerine seçili araç sahnesi (3B tır sahne.js'te) ---------- */
 function sahneUygun(){return altinOn()&&window.innerWidth>=1100;}
-function sahneAcik(){return sahneUygun()&&kGet(STORE+'.sahne')!=='gizli';}
+const sahneKey=()=>signatureV2On()?sig2Key('scene'):STORE+'.sahne';
+function sahneAcik(){return sahneUygun()&&(signatureV2On()?kGet(sahneKey())==='acik':kGet(sahneKey())!=='gizli');}
 /* sahne ekranda tam görünmüyorsa oraya kaydırır */
 function sahneyeGit(){const s=document.querySelector('.sahne');if(!s)return;const r=s.getBoundingClientRect();if(r.top>=60&&r.bottom<=window.innerHeight)return;s.scrollIntoView({block:'start',behavior:'smooth'});}
 function kisaAd(n){return String(n||'Müşterisiz').split(/\s[-–]\s/).pop();}
@@ -242,7 +263,7 @@ addEventListener('resize',()=>{if(sahneGenis!==null&&sahneUygun()!==sahneGenis&&
 document.fonts?.addEventListener('loadingdone',()=>plakaSigdir());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="sahne-prev"],[data-action="sahne-next"],[data-action="sahne-gizle"],[data-action="sahne-goster"],[data-action="cust-toggle"],[data-action="cust-add"],[data-action="cust-jump"]');if(!b)return;const a=b.dataset.action;
  if(a==='sahne-prev'||a==='sahne-next'){ui.selected=b.dataset.id;render();}
- else if(a==='sahne-gizle'||a==='sahne-goster'){try{localStorage.setItem(STORE+'.sahne',a==='sahne-gizle'?'gizli':'acik');}catch(_){}render();}
+ else if(a==='sahne-gizle'||a==='sahne-goster'){try{localStorage.setItem(sahneKey(),a==='sahne-gizle'?'gizli':'acik');}catch(_){}render();}
  else if(a==='cust-toggle'){const set=ui.custClosed||(ui.custClosed=new Set()),k=b.dataset.key;set.has(k)?set.delete(k):set.add(k);render();}
  else if(a==='cust-add'){if(canEdit())openVisitForm(null,b.dataset.date,{plate:'',customer:b.dataset.name});}
  else{const el=[...document.querySelectorAll('.cust-panel')].find(x=>x.dataset.cust===b.dataset.name);el?.scrollIntoView({block:'start',behavior:'smooth'});}});
@@ -334,7 +355,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
   return;
  }
  if(a==='nav'){ui.page=b.dataset.page;render();return;}
- if(a==='select-visit'){if(window.innerWidth<1440&&canEdit()&&!sahneAcik()){pendingVisit=null;return openVisitForm(id);}ui.selected=id;{const md=document.getElementById('modal');if(md.open)closeModal();}if(ui.page!=='pano')ui.page='pano';render();if(sahneAcik())sahneyeGit();return;}
+ if(a==='select-visit'){if(signatureV2On()&&sahneUygun()){kSet(sahneKey(),'acik');}if(window.innerWidth<1440&&canEdit()&&!sahneAcik()){pendingVisit=null;return openVisitForm(id);}ui.selected=id;{const md=document.getElementById('modal');if(md.open)closeModal();}if(ui.page!=='pano')ui.page='pano';render();if(sahneAcik())sahneyeGit();return;}
  if(a==='prev-week')return changeWeek(-1);if(a==='next-week')return changeWeek(1);
  if(a==='this-week'){ui.year=weekNow.year;ui.week=weekNow.week;ui.day='all';ui.collapsed.clear();return render();}
  if(a==='day'){ui.day=b.dataset.date;return render();}
@@ -708,7 +729,8 @@ function plateHTML(p,size='',carrier=''){if(appearance?.plateBand==='off')return
  const tip=`Çekici: ${i1?i1[0]:'ülke tanınamadı'}${dr?` · Dorse: ${PLATE_COUNTRY[c2]?.[0]||'ülke tanınamadı'}`:''}`;
  return `<span class="lp${size?' lp-'+size:''}${c1?'':' lp-unknown'}" title="${tip}"><span class="lp-band">${i1&&i1[1]?EU_STARS:''}<b>${c1||'?'}</b></span><span class="lp-num">${esc(tr)}${dr?`<i class="lp-sep"></i>${c2&&c2!==c1?`<em class="lp-cc2">${c2}</em>`:''}${esc(dr)}`:''}</span></span>`;}
 function stIcon(k,force){return force||appearance?.statusIcons!=='off'?icon('st_'+k):'';}
-function boardView(){let v='';try{v=localStorage.getItem(STORE+'.view')||'';}catch(e){}return v==='cards'||v==='table'?v:(window.innerWidth<760?'cards':(appearance?.boardView==='cards'?'cards':'table'));}
+const boardViewKey=()=>signatureV2On()?sig2Key('view'):STORE+'.view';
+function boardView(){let v='';try{v=localStorage.getItem(boardViewKey())||'';}catch(e){}return v==='cards'||v==='table'?v:(window.innerWidth<760?'cards':(appearance?.boardView==='cards'?'cards':'table'));}
 var ST_LABEL={onsite:'Tesiste',t1:'T1 yazıldı',done:'Bitti'};
 const openCards=new Set();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="card-more"]');if(!b)return;const id=b.dataset.id,on=!openCards.has(id);if(on)openCards.add(id);else openCards.delete(id);
@@ -724,7 +746,7 @@ function vehicleCard(v){const nx=['onsite','t1','done'].find(k=>!v[k]),open=open
  </article>`;}
 function cardsView(rows){const groups=[];for(const v of sortRows(rows)){const k=v.customer||'';let g=groups[groups.length-1];if(!g||g.k!==k){g={k,rows:[]};groups.push(g);}g.rows.push(v);}
  return `<div class="card-board">${groups.map(g=>{const bc=custColor(g.k);return `<section class="card-group" style="--bc:${bc}"><div class="block-head-bar card-head" style="--bc:${bc}"><button type="button" class="block-head-name" data-action="customer-profile" data-name="${esc(g.k)}">${esc(g.k||'MÜŞTERİSİZ')}</button><span class="block-head-count">${g.rows.length} araç</span>${g.k?`<button type="button" class="wa-head" data-action="wa-customer" data-name="${esc(g.k)}" data-date="${esc(g.rows[0].date)}" title="Bu müşterinin bu günkü tüm araçlarını WhatsApp ile gönder">${icon('wa')}WhatsApp</button>`:''}</div><div class="vcards">${g.rows.map(vehicleCard).join('')}</div></section>`;}).join('')}</div>`;}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action="view-mode"]');if(!b)return;try{localStorage.setItem(STORE+'.view',b.dataset.v);}catch(_){}render();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action="view-mode"]');if(!b)return;try{localStorage.setItem(boardViewKey(),b.dataset.v);}catch(_){}render();});
 function ago(ts){const m=Math.max(0,Math.round((Date.now()-new Date(ts).getTime())/60000));if(!ts||isNaN(m))return '';return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' sa önce':Math.round(m/1440)+' gün önce';}
 /* son hareketler: kimin yaptığı işlem geçmişinden (visit_history) okunur. Araç değişmedikçe yeniden sorulmaz;
    geçmiş okunamazsa satır kişisiz, aracın o anki durumuyla gösterilir. */
@@ -743,9 +765,9 @@ function activityHTML(){const recent=state.visits.slice().sort((a,b)=>actStamp(b
  return recent.map(x=>{const l=lastAct(x),t=l?ACT_TEXT[l.action]||LOG_TEXT[l.action]||l.action:sText(x),c=l?ACT_COLOR[l.action]||'#8a96a8':sColor(x),when=ago(l?l.at:actStamp(x));
   return `<button type="button" class="activity" data-action="select-visit" data-id="${esc(x.id)}"><i style="background:${c}"></i><span><b>${esc(t)}</b><small>${esc(x.plate)}${when?' · '+when:''}</small>${l?`<em class="activity-who">${icon('user')}${esc(actorName(l))}</em>`:''}</span></button>`;}).join('');}
 function activityRefresh(){const el=document.getElementById('side-activity');if(el)el.innerHTML=activityHTML();}
-function sidePanel(){const v=panelId?state.visits.find(x=>x.id===panelId):null;
+function sidePanel(withActivity=true){const v=panelId?state.visits.find(x=>x.id===panelId):null;
  const card=v?`<section class="side-card" aria-label="Seçili araç"><div class="side-top"><span class="side-eyebrow">Seçili araç</span><button type="button" class="side-cust" data-action="customer-profile" data-name="${esc(v.customer)}" style="--bc:${custColor(v.customer)}">${esc(v.customer)||'Müşterisiz'}</button></div><div class="side-plate">${plateHTML(v.plate,'lg',v.carrier)}</div><div class="side-info"><div><span>Beyanname</span><b>${v.declaration?esc(v.declaration):MISSING}</b></div><div><span>Nakliyeci</span><b>${esc(v.carrier)||DASH}</b></div><div><span>Ruhsat</span><b>${esc(kgText(v.registration))||DASH}</b></div><div><span>Geliş</span><b>${fmt(v.date)}${v.time?' · '+esc(v.time):''}</b></div>${v.mrn?`<div class="full"><span>MRN</span><b>${esc(v.mrn)}</b></div>`:''}${v.seal_no?`<div><span>Mühür</span><b>${esc(v.seal_no)}</b></div>`:''}</div>${kantarBlock(v)}<div class="side-flow"><h3>İşlem akışı</h3>${[['onsite','Tesiste','Sahada'],['t1','T1 yazıldı','Evrak'],['done','İşlemler bitti','Kapanış']].map(([k,l,h],i)=>{const cid=`side-${esc(v.id)}-${k}`;return `<input class="check-native" id="${cid}" type="checkbox" data-check="${k}" data-id="${esc(v.id)}" aria-label="${esc(v.plate)} ${l}" ${v[k]?'checked':''}><label class="flow-step" for="${cid}"><i>${stIcon(k,true)}</i><span>${l}</span><small>${h}</small></label>`;}).join('')}</div><div class="side-actions"><button type="button" class="btn" data-action="edit-visit" data-id="${esc(v.id)}">Kaydı düzenle</button><button type="button" class="btn" data-action="customer-profile" data-name="${esc(v.customer)}">Müşteri geçmişi</button><button type="button" class="btn copy-btn" data-action="copy-visit" data-id="${esc(v.id)}" title="Bilgileri panoya kopyala (C)">${icon('copy')}Bilgileri kopyala</button><button type="button" class="btn wa-full" data-action="wa-send" data-id="${esc(v.id)}">${icon('wa')}WhatsApp ile gönder</button>${v.mrn?`<button type="button" class="btn wa-full" data-action="wa-mrn" data-id="${esc(v.id)}" title="Plaka, MRN ve mühür numarasını WhatsApp mesajı olarak hazırla">${icon('wa')}MRN · mühür mesajı</button>`:''}</div></section>`:`<section class="side-card"><span class="side-eyebrow">Seçili araç</span><p class="side-empty">Listeden bir plakaya tıklayın; aracın bilgileri burada açılır.</p></section>`;
- return `<aside class="side-panel">${card}${state.visits.length?`<section class="side-card" aria-label="Son hareketler"><h3>Son hareketler</h3><div id="side-activity" class="activity-list">${activityHTML()}</div></section>`:''}</aside>`;}
+ return `<aside class="side-panel">${card}${withActivity&&state.visits.length?`<section class="side-card" aria-label="Son hareketler"><h3>Son hareketler</h3><div id="side-activity" class="activity-list">${activityHTML()}</div></section>`:''}</aside>`;}
 function footer(){return `<footer class="footnote"><span>Supabase ortak veri tabanı · ${role==='editor'?'Düzenleyici':'Salt görüntüleme'}</span><span>Pazartesi — Cumartesi</span></footer>`;}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action;
@@ -1041,11 +1063,13 @@ const K_NAVWIDE=STORE+'.navWide',K_PANEL=STORE+'.panelHidden';
 const K_FONT='"PCS Inter",Inter,"Segoe UI",Arial,sans-serif',K_HEAD='"PCS Jakarta","PCS Inter",Inter,"Segoe UI",Arial,sans-serif';
 /* Tasarım kişiye özeldir: her cihaz kendi seçimini saklar; seçilmemişse ortak ayardaki (Kontrol Kulesi / Klasik) kullanılır */
 const K_DESIGN=STORE+'.design';
-const DESIGNS=[['signature','PCS Signature','Sinematik gece tesisi, premium araç sahnesi ve müşteri panelleri'],['altin','Siyah & Altın','Siyah zemin, altın vurgular, hareketli ışıklar'],['kule','Kontrol Kulesi','Koyu yan menü, özet kartları ve hızlı arama'],['klasik','Klasik','Önceki görünüm']];
+const DESIGNS=[['signature-v2','PCS Signature V2','Geniş sinematik tır bannerları, kompakt operasyon masası'],['signature','PCS Signature','Sinematik gece tesisi, premium araç sahnesi ve müşteri panelleri'],['altin','Siyah & Altın','Siyah zemin, altın vurgular, hareketli ışıklar'],['kule','Kontrol Kulesi','Koyu yan menü, özet kartları ve hızlı arama'],['klasik','Klasik','Önceki görünüm']];
 function myDesign(){let v='';try{v=localStorage.getItem(K_DESIGN)||'';}catch(_){}return DESIGNS.some(d=>d[0]===v)?v:(appearance?.design==='klasik'?'klasik':'kule');}
 function isKule(){return myDesign()!=='klasik';}
 const altinOn=()=>document.documentElement.classList.contains('altin');
 const signatureOn=()=>document.documentElement.classList.contains('signature');
+const signatureV2On=()=>document.documentElement.classList.contains('signature-v2');
+const sig2Key=k=>STORE+'.signatureV2.'+k;
 function setDesign(v){const d=DESIGNS.find(x=>x[0]===v);if(!d)return;ui.designOpen=false;try{localStorage.setItem(K_DESIGN,v);}catch(_){}
  applyAppearance();const y=window.scrollY;render();window.scrollTo(0,y);toast(`${d[1]} görünümü açıldı. Bu seçim yalnızca bu cihazda geçerli.`);}
 const kGet=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
@@ -1053,9 +1077,12 @@ const kSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k
 const kWide=()=>kGet(K_NAVWIDE)==='1';
 const K_MOTION=STORE+'.motion',K_HERO=STORE+'.hero',K_HEROMINI=STORE+'.heroMini',K_SAHA=STORE+'.sahaHidden';
 /* karşılama bandı varsayılan olarak kısa (ince çubuk); kullanıcı açarsa açık kalır */
-const kHeroMini=()=>{const v=kGet(K_HEROMINI);return v==null?!signatureOn():v!=='0';};
-const kHeroOn=()=>kGet(K_HERO)!=='off';
-const kPanelHidden=()=>{const v=kGet(K_PANEL);return v==='1'||(v==null&&myDesign()==='altin');};
+const heroMiniKey=()=>signatureV2On()?sig2Key('heroMini'):K_HEROMINI;
+const heroKey=()=>signatureV2On()?sig2Key('hero'):K_HERO;
+const panelKey=()=>signatureV2On()?sig2Key('panelHidden'):K_PANEL;
+const kHeroMini=()=>{const v=kGet(heroMiniKey());return v==null?!(signatureOn()||signatureV2On()):v!=='0';};
+const kHeroOn=()=>kGet(heroKey())!=='off';
+const kPanelHidden=()=>{const v=kGet(panelKey());return v==='1'||(v==null&&(myDesign()==='altin'||signatureV2On()));};
 function kVars(){const r=document.documentElement,a=appearance,def=a.font==='varsayilan'||!APP_FONTS[a.font];
  const f=def?K_FONT:APP_FONTS[a.font][1],pf=(APP_PLATE_FONTS[a.plateFont]||[])[1];
  r.style.setProperty('--k-font',f);r.style.setProperty('--k-head',def?K_HEAD:f);r.style.setProperty('--k-plate-font',pf||f);
@@ -1068,6 +1095,7 @@ function kSearchButton(){return `<button type="button" class="k-search" data-act
 /* yoldaki kamyon: her çizimde baştan başlamasın diye animasyon gecikmesi saate göre ayarlanır */
 function kRoute(){return `<div class="k-route" aria-hidden="true"><svg viewBox="0 0 360 90"><path d="M10 70 C 80 10, 160 90, 230 40 S 330 20, 350 30"/><circle cx="10" cy="70" r="5"/><circle class="end" cx="350" cy="30" r="5"/></svg><span class="k-truck" style="animation-delay:-${(Date.now()%9000)/1000}s">🚚</span></div>`;}
 function kHeading(p,actions){
+ if(signatureV2On()&&ui.page==='pano')return signatureV2Heading(p);
  if(ui.page==='settings')actions=`<label class="k-ssearch">${icon('search')}<input id="set-q" type="text" placeholder="Ayar ara…" value="${esc(ui.setQ||'')}" autocomplete="off" aria-label="Ayarlarda ara"></label>`;
  if(ui.page!=='pano'||!kHeroOn())return `<div class="heading k-pagehead"><div><div class="eyebrow">${ui.page==='settings'?'Tercihler':'Tesis operasyon yönetimi'}</div><h1>${p[1]}</h1><p>${ui.page==='settings'?'Görünüm, yerleşim, müşteriler, WhatsApp, rapor ve güvenlik':p[2]}</p></div><div class="actions">${actions}</div></div>`;
  const today=`${fmt(TODAY,{day:'numeric',month:'long',year:'numeric'})} ${DAYS[weekday(TODAY)-1]||'Pazar'}`;
@@ -1079,6 +1107,12 @@ function kHeading(p,actions){
  return `<div class="heading k-hero"><button type="button" class="k-hero-tog up" data-action="k-hero-mini" aria-expanded="true" title="Karşılama bandını daralt" aria-label="Karşılama bandını daralt">${icon('down')}</button><div class="k-hero-txt"><div class="k-hi">${kGreet()} <span aria-hidden="true">👋</span></div><h1>${p[1]}</h1><div class="k-date">${esc(today)}</div></div>${signatureOn()?'':kRoute()}<div class="k-stats" role="group" aria-label="Bugünün özeti"><span class="k-stats-label">Bugün</span>${tiles.map(([n,l,c],i)=>`<div class="k-stat ${c}"><b>${n.toLocaleString('tr-TR')}</b><i>${signatureOn()?icon(['truck','building','calendar','check'][i]):''}</i><span>${l}</span></div>`).join('')}</div><div class="actions">${actions}</div></div>`+
  /* aşağı inilince bandın kısa hali üstte sabit kalır (üst çubuktaki hızlı aramanın yerine) */
  `<div class="k-pinwrap"><div class="k-pinbar" role="region" aria-label="Pano özeti">${pinInner}</div></div>`;}
+/* One panoramic title and live daily totals: no sticky overlay to obscure theme/action menus. */
+function signatureV2Heading(p){
+ const tv=state.visits.filter(v=>v.date===TODAY),mini=kHeroMini()||!kHeroOn();
+ const tiles=[[tv.length,'Toplam araç','all','truck'],[tv.filter(v=>v.onsite&&!v.done).length,'Tesiste','onsite','building'],[tv.filter(v=>!v.onsite&&!v.done).length,'Gelecek','coming','calendar'],[tv.filter(v=>v.done).length,'Tamamlanan','done','check']];
+ return `<section class="sig2-banner${mini?' mini':''}" aria-label="Günlük operasyon özeti"><div class="sig2-hero-picture" aria-hidden="true"><span>PCS</span></div><div class="sig2-title"><h1>${esc(p[1])}</h1><div class="sig2-date">${icon('calendar')} Bugün · ${esc(fmt(TODAY,{day:'numeric',month:'long',year:'numeric'}))}</div></div><div class="sig2-metrics" role="group" aria-label="Bugünün özeti">${tiles.map(([n,l,c,i])=>`<div class="sig2-metric ${c}"><div>${icon(i)}<b>${n.toLocaleString('tr-TR')}</b></div><span>${l}</span></div>`).join('')}</div>${kHeroOn()?`<button type="button" class="sig2-mini-toggle" data-action="k-hero-mini" aria-expanded="${!mini}" aria-label="${mini?'Karşılama bandını aç':'Karşılama bandını daralt'}">${icon(mini?'down':'up')}</button>`:''}</section>`;
+}
 /* sabit özet çubuğu: bant ekrandan çıkınca (çubuğun yeri üste yapışınca) görünür */
 let kPinTop=NaN,kPinW=null;
 function kPinCheck(init){const w=document.querySelector('.k-pinwrap');if(w!==kPinW||init||!(kPinTop>=0)){kPinW=w;kPinTop=w?parseFloat(getComputedStyle(w).top):NaN;}const top=kPinTop;
@@ -1105,7 +1139,7 @@ function kPanel(ctl=''){const hidden=kPanelHidden();
  return `<section class="k-panel" aria-label="Genel bakış">${head}<div class="k-cards${canEdit()&&!VIEW_TOKEN?'':' k-cards-3'}">
  ${kWaCard()}
  <article class="k-card"><div class="k-card-h"><span>${ui.week}. hafta durum</span></div><div class="k-donut-wrap"><div class="k-donut" style="background:conic-gradient(${stops})"><div><b>${wv.length}</b><small>araç</small></div></div><ul class="k-legend">${seg.map(([k,l,c])=>`<li><i style="background:${c}"></i>${l}<b>${st[k]}</b></li>`).join('')}</ul></div></article>
- ${signatureOn()?signatureWeekCard(wv):''}
+ ${signatureOn()||signatureV2On()?signatureWeekCard(wv):''}
  <article class="k-card"><div class="k-card-h"><span>En uzun bekleyenler</span>${old.length?`<button type="button" class="k-link" data-action="nav" data-page="pending">Tümü</button>`:''}</div>${old.length?`<ul class="k-waits">${old.map(v=>{const a=age(v.date);return `<li><button type="button" data-action="k-go" data-id="${esc(v.id)}"><b>${esc(v.plate)}</b><small>${esc(v.customer||'Müşterisiz')}</small><span class="age-badge ${a>=7?'bad':a>=3?'warn':'ok'}">${a?a+' gün':'Bugün'}</span></button></li>`;}).join('')}</ul>`:`<p class="k-empty">${icon('check')}Bekleyen araç yok</p>`}</article>
  ${ctl}
  </div></section>`;}
@@ -1114,7 +1148,8 @@ function kPanel(ctl=''){const hidden=kPanelHidden();
    yer tutucunun üstüne konumlanır (yeniden yüklenmez). Bugünün kayıtları ve müşteri renkleri çerçeveye
    postMessage ile gider; çerçevede bir tıra tıklanınca araç panoda seçilir. */
 /* telefonda ve otomasyon tarayıcısında (testler) varsayılan kapalı; açıkça açılırsa açılır */
-const kSahaGizli=()=>{const v=kGet(K_SAHA);return v==='1'||(v==null&&(innerWidth<700||!!navigator.webdriver));};
+const sahaKey=()=>signatureV2On()?sig2Key('sahaHidden'):K_SAHA;
+const kSahaGizli=()=>{const v=kGet(sahaKey());return v==='1'||(v==null&&(signatureV2On()||innerWidth<700||!!navigator.webdriver));};
 function kSaha(){const hidden=kSahaGizli();
  const leg=[['Yolda','var(--k-wait)'],['Tesiste','var(--c-onsite)'],['T1 yazıldı','var(--c-t1)'],['Bitti → çıkış','var(--c-done)'],['6 sa+','#e11d48']];
  const head=`<div class="k-panel-head"><span>Canlı saha · Muratbey</span>${hidden?'':`<span class="k-saha-leg">${leg.map(([l,c])=>`<i style="background:${c}"></i>${l}`).join('')}</span>`}<span class="k-saha-btns">${hidden?'':`<a class="k-link" href="saha.html" target="_blank" rel="noopener">Tam ekran</a>`}<button type="button" class="k-link" data-action="k-saha" aria-expanded="${!hidden}">${hidden?'Göster':'Gizle'}</button></span></div>`;
@@ -1191,9 +1226,10 @@ document.addEventListener('mousemove',e=>{if(document.body.classList.contains('k
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action^="k-"]');if(!b||b.closest('#k-qs'))return;const a=b.dataset.action;
  if(a==='k-search')return kSearchOpen();
  if(a==='k-navwide'){kSet(K_NAVWIDE,kWide()?null:'1');return render();}
- if(a==='k-panel'){kSet(K_PANEL,kPanelHidden()?'0':'1');return render();}
- if(a==='k-hero-mini'){kSet(K_HEROMINI,kHeroMini()?'0':signatureOn()?'1':null);return render();}
- if(a==='k-saha'){kSet(K_SAHA,kSahaGizli()?'0':'1');return render();}
+ if(a==='k-panel'){kSet(panelKey(),kPanelHidden()?'0':'1');return render();}
+ if(a==='k-sig2-tools'&&signatureV2On()){const key=sig2Key('tools');kSet(key,kGet(key)==='1'?'0':'1');return render();}
+ if(a==='k-hero-mini'){kSet(heroMiniKey(),kHeroMini()?'0':signatureOn()||signatureV2On()?'1':null);return render();}
+ if(a==='k-saha'){kSet(sahaKey(),kSahaGizli()?'0':'1');return render();}
  if(a==='k-go')return kGoVisit(b.dataset.id);
 });
 
@@ -1217,7 +1253,7 @@ function kSections(){const ed=role==='editor'&&!VIEW_TOKEN;return [
 function kRows(id){const a=appearance,dev=false,sh=true,on=k=>a[k]!=='off';
  if(id==='look')return [
   {t:'seg',k:'design',l:'Tasarım',h:'Herkes kendi cihazında dilediğini seçer',o:DESIGNS.map(([k,l])=>[k,l]),v:myDesign(),sh:dev},
-  ...(['altin','signature'].includes(myDesign())?[]:[{t:'seg',k:'theme',l:'Tema',h:'Aydınlık, karanlık ya da cihazın ayarını izle',o:[['light','Aydınlık'],['dark','Karanlık'],['auto','Otomatik']],v:themePref(),sh:dev}]),
+  ...(['altin','signature','signature-v2'].includes(myDesign())?[]:[{t:'seg',k:'theme',l:'Tema',h:'Aydınlık, karanlık ya da cihazın ayarını izle',o:[['light','Aydınlık'],['dark','Karanlık'],['auto','Otomatik']],v:themePref(),sh:dev}]),
   {t:'acc',k:'accent',l:'Vurgu rengi',h:'Düğmeler, menüde seçili sayfa ve vurgular',sh},
   {t:'seg',k:'density',l:'Yoğunluk',h:'Pano tablosunda satırların yüksekliği',o:[['sikisik','Sıkı'],['normal','Normal'],['genis','Ferah']],v:a.density,sh},
   {t:'seg',k:'size',l:'Yazı boyutu',h:'Tüm sayfayı büyütür veya küçültür',o:Object.entries(APP_SIZES).map(([k,x])=>[k,'%'+Math.round(x[1]*100)]),v:a.size,sh},
@@ -1284,15 +1320,15 @@ function kApply(k,v){const a=appearance;let shared=true;
  if(k==='theme'){shared=false;kSet(THEME_KEY,v==='dark'||v==='auto'?v:'light');}
  else if(k==='motion'){shared=false;kSet(K_MOTION,v==='off'?'off':null);}
  else if(k==='nav'){shared=false;kSet(K_NAVWIDE,v==='wide'?'1':null);}
- else if(k==='hero'){shared=false;kSet(K_HERO,v==='off'?'off':null);}
- else if(k==='panel'){shared=false;kSet(K_PANEL,v==='off'?'1':'0');}
+ else if(k==='hero'){shared=false;kSet(heroKey(),v==='off'?'off':null);}
+ else if(k==='panel'){shared=false;kSet(panelKey(),v==='off'?'1':'0');}
  else if(k==='accent'){if(!/^#[0-9a-f]{6}$/i.test(v))return;a.colors={...a.colors,accent:v.toLowerCase()};}
  else if(['statusIcons','plateBand','liveNotify'].includes(k))a[k]=v==='off'?'off':'on';
  else a[k]=v;
- if(shared){if(!canEdit())return;appearanceDirty=true;if(k==='boardView')kSet(STORE+'.view',null);}
+ if(shared){if(!canEdit())return;appearanceDirty=true;if(k==='boardView')kSet(boardViewKey(),null);}
  applyAppearance();const y=window.scrollY;render();window.scrollTo(0,y);}
 function kReset(id){const keys=kRows(id).filter(r=>r.k).map(r=>r.k);let shared=false;
- for(const k of keys){if(['theme','motion','nav','hero','panel','design'].includes(k)){kSet({theme:THEME_KEY,motion:K_MOTION,nav:K_NAVWIDE,hero:K_HERO,panel:K_PANEL,design:K_DESIGN}[k],null);continue;}
+ for(const k of keys){if(['theme','motion','nav','hero','panel','design'].includes(k)){kSet({theme:THEME_KEY,motion:K_MOTION,nav:K_NAVWIDE,hero:heroKey(),panel:panelKey(),design:K_DESIGN}[k],null);continue;}
   if(!canEdit())continue;shared=true;if(k==='accent')appearance.colors={...appearance.colors,accent:APP_DEFAULT.colors.accent};else appearance[k]=APP_DEFAULT[k];}
  if(shared)appearanceDirty=true;applyAppearance();render();toast(`“${kSections().find(x=>x.id===id)?.t||''}” ayarları varsayılana döndü.${shared?' Herkes için kalıcı olması için Kaydet’e basın.':''}`);}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-stab]');if(t){ui.setTab=t.dataset.stab;ui.setQ='';if(ui.page!=='settings')ui.page='settings';render();window.scrollTo(0,0);return;}
@@ -1305,8 +1341,8 @@ document.addEventListener('input',e=>{if(e.target.id!=='set-q')return;ui.setQ=e.
 /* ekrana bağlama */
 const renderBase=render;
 render=function(){const K=!!account&&isKule()&&!inGuard()&&ui.page!=='saha';document.documentElement.classList.toggle('kule',K);
- const S=K&&myDesign()==='signature';document.documentElement.classList.toggle('signature',S);
- const A=K&&(myDesign()==='altin'||S);if(A!==altinOn()){document.documentElement.classList.toggle('altin',A);applyAppearance();}document.body.classList.toggle('k-wide',K&&kWide());if(inGuard())renderGuard();else if(account&&ui.page==='saha')renderSaha();else{renderBase();const tr=document.querySelector('.topbar-right');if(tr&&account)tr.insertAdjacentHTML('afterbegin',headerTools());}kPinCheck(true);chatSync();};
+ const S=K&&myDesign()==='signature',V2=K&&myDesign()==='signature-v2';document.documentElement.classList.toggle('signature',S);document.documentElement.classList.toggle('signature-v2',V2);
+ const A=K&&(myDesign()==='altin'||S||V2);if(A!==altinOn()){document.documentElement.classList.toggle('altin',A);applyAppearance();}document.body.classList.toggle('k-wide',K&&kWide());if(inGuard())renderGuard();else if(account&&ui.page==='saha')renderSaha();else{renderBase();const tr=document.querySelector('.topbar-right');if(tr&&account)tr.insertAdjacentHTML('afterbegin',headerTools());}kPinCheck(true);chatSync();};
 document.addEventListener('input',e=>{if(e.target.id!=='saha-plate')return;ui.sahaQ=e.target.value;renderSaha();});
 document.addEventListener('submit',e=>{if(e.target.id!=='saha-add')return;e.preventDefault();sahaSubmit();});
 document.addEventListener('click',async e=>{

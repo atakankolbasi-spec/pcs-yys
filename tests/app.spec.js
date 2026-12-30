@@ -4341,7 +4341,7 @@ for (const role of ['editor', 'viewer']) {
     await expect(page.locator('#app')).toContainText('34 ABC 123');
     expect(await designOf(page)).toBe('kule');
     await page.locator('[data-action="design-menu"]').click();
-    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(4);
+    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(5);
     await page.locator('.design-pop [data-v="altin"]').click();
     expect(await designOf(page)).toBe('altin');
     expect(await page.evaluate(() => document.documentElement.classList.contains('kule'))).toBe(true);
@@ -4862,5 +4862,116 @@ test('PCS Signature: seçili Tablo/Kartlar düğmesi okunur; işlem akışı kar
   expect(kart.ust).toBeLessThanOrEqual(24);
   expect(kart.alt).toBeGreaterThanOrEqual(0);
   expect(kart.alt).toBeLessThanOrEqual(24);
+  expect(problems).toEqual([]);
+});
+
+// PCS Signature V2: fifth, opt-in theme. Every record and action is native, and
+// V1's device-specific settings are preserved (even when V2 changes its layout).
+test('PCS Signature V2: kompakt masaüstü, fotoğraflar, gerçek filtreler, ayrı tercihler ve geri dönüş', async ({ page }, testInfo) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1733, height: 907 });
+  await page.addInitScript(() => {
+    const p='pcs-transit-yys.v1.';
+    const presets={design:'signature',heroMini:'1',panelHidden:'0',sahne:'acik',sahaHidden:'1',view:'table',motion:'off'};
+    for(const [key,val] of Object.entries(presets))if(localStorage.getItem(p+key)==null)localStorage.setItem(p+key,val);
+  });
+  const problems=await openApp(page,{heroMini:true});
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeVisible();
+  const choose=async v=>{
+    await page.locator('[data-action="design-menu"]').click();
+    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(5);
+    await page.locator('.design-pop [data-v="'+v+'"]').click({timeout:10000});
+  };
+  const stored=()=>page.evaluate(()=>Object.fromEntries(['heroMini','panelHidden','sahne','sahaHidden','view','motion'].map(k=>[k,localStorage.getItem('pcs-transit-yys.v1.'+k)])));
+  const previousPrefs=await stored(),before=await page.evaluate(()=>JSON.stringify(window.__db.visits));
+  await choose('signature-v2');
+  await expect(page.locator('html')).toHaveClass(/signature-v2/);
+  expect(await page.evaluate(()=>document.documentElement.classList.contains('signature'))).toBe(false);
+  await expect(page.locator('.sig2-banner:not(.mini)')).toBeVisible();
+  expect(await page.locator('.sig2-metric b').allTextContents()).toEqual(['3','2','1','0']);
+  await expect(page.locator('.sig2-board .cust-panel')).toHaveCount(3);
+  await expect(page.locator('.sig2-board .sig2-photo')).toHaveCount(3);
+  await expect(page.locator('.sig2-actionbar [data-action="add-visit"]')).toBeVisible();
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  await expect(page.locator('.k-cards')).toHaveCount(0);
+  await expect(page.locator('.son-hareket')).toBeVisible();
+  expect(await page.evaluate(()=>JSON.stringify(window.__db.visits))).toBe(before);
+  const loaded=await page.evaluate(async()=>{
+    return await Promise.all(['hero','blue','teal','violet'].map(async n=>{const i=new Image();i.src='signature-v2-assets/'+n+'.webp';await i.decode();return i.naturalWidth>1000&&i.naturalHeight>150;}));
+  });
+  expect(loaded).toEqual([true,true,true,true]);
+  expect(await page.locator('.sig2-photo').first().evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('signature-v2-assets/');
+  const layout=await page.evaluate(()=>{
+    const b=s=>document.querySelector(s).getBoundingClientRect();
+    return {heroHeight:b('.sig2-banner').height,firstPanelTop:b('.cust-panel').top,lastPanelBottom:[...document.querySelectorAll('.cust-panel')].at(-1).getBoundingClientRect().bottom,width:document.documentElement.scrollWidth};
+  });
+  expect(layout.heroHeight).toBeLessThan(150);
+  expect(layout.firstPanelTop).toBeLessThan(440);
+  expect(layout.lastPanelBottom).toBeLessThan(905);
+  expect(layout.width).toBeLessThanOrEqual(1735);
+  await testInfo.attach('signature-v2-desktop',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+  // Filter and collapse use unchanged actual record rows.
+  await page.locator('.sig2-actionbar [data-st="wait"]').click();
+  await expect(page.locator('tr[data-row-id="v6"]')).toBeVisible();
+  await expect(page.locator('tr[data-row-id="v5"]')).toHaveCount(0);
+  await page.locator('.sig2-actionbar [data-st=""]').click();
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeVisible();
+  const panel=page.locator('.cust-panel').filter({has:page.locator('tr[data-row-id="v5"]')});
+  await panel.locator('[data-action="cust-toggle"]').click();
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeHidden();
+  await panel.locator('[data-action="cust-toggle"]').click();
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeVisible();
+  // Date & board controls remain accessible, including the original selector and search.
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  await expect(page.locator('#year-select')).toBeVisible();
+  await expect(page.locator('#week-select')).toBeVisible();
+  await expect(page.locator('#board-search')).toBeVisible();
+  await page.locator('#sig2-tools [data-action="view-mode"][data-v="cards"]').click();
+  await expect(page.locator('.vcard[data-card-id="v5"]')).toBeVisible();
+  await page.locator('#sig2-tools [data-action="view-mode"][data-v="table"]').click();
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  await page.locator('.sig2-utility [data-action="k-panel"]').click();
+  await expect(page.locator('.sig-trend .sig-bar')).toHaveCount(6);
+  await page.locator('.sig2-utility [data-action="k-panel"]').click();
+  await expect(page.locator('.sig-trend')).toHaveCount(0);
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(page.locator('.sahne-plaka')).toContainText('34 ABC 123');
+  await page.locator('.sahne [data-action="sahne-gizle"]').click();
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  // V2 changes only its own layout settings; switching/reload don't overwrite V1.
+  expect(await stored()).toEqual(previousPrefs);
+  await page.reload();
+  await expect(page.locator('.sig2-banner')).toBeVisible();
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__calls.filter(c=>c.fn==='save_app_setting'||(c.table==='app_settings'&&c.op!=='select')).length)).toBe(0);
+  expect(await page.evaluate(()=>JSON.stringify(window.__db.visits))).toBe(before);
+  await choose('signature');
+  await expect(page.locator('html')).toHaveClass(/\bsignature\b/);
+  expect(await page.evaluate(()=>document.documentElement.classList.contains('signature-v2'))).toBe(false);
+  await expect(page.locator('.sig2-banner')).toHaveCount(0);
+  await expect(page.locator('.k-pinwrap.k-mini')).toBeVisible();
+  await expect(page.locator('.sahne')).toBeVisible();
+  expect(await stored()).toEqual(previousPrefs);
+  await choose('kule');
+  await expect(page.locator('.sig2-board')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.classList.contains('altin'))).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('PCS Signature V2: mobil görünüm ve yetkilerin korunması', async ({ page },testInfo) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>localStorage.setItem('pcs-transit-yys.v1.design','signature-v2'));
+  const problems=await openApp(page,{role:'viewer'});
+  await expect(page.locator('.sig2-banner')).toBeVisible();
+  await expect(page.locator('.vcard[data-card-id="v5"]')).toBeVisible();
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  await expect(page.locator('.sig2-metric')).toHaveCount(4);
+  const width=await page.evaluate(()=>document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(392);
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  await expect(page.locator('#week-select')).toBeVisible();
+  await page.locator('[data-action="k-sig2-tools"]').click();
+  expect(await page.evaluate(()=>window.__calls.filter(c=>c.fn==='save_app_setting'||(c.table==='app_settings'&&c.op!=='select')).length)).toBe(0);
+  await testInfo.attach('signature-v2-mobile',{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
   expect(problems).toEqual([]);
 });

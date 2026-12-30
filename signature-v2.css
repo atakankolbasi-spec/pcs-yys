@@ -1,0 +1,424 @@
+/*
+ * PCS Signature V2 — dedicated, opt-in compact operations interface.
+ * All visual rules are scoped to html.signature-v2; the two selector swatches
+ * are the sole exceptions. Real records and actions remain in app.js.
+ * Local photographs contain no customer records; names are rendered from live data.
+ */
+.design-pop .sw-signature-v2,.k-design.signature-v2 i {
+  background:linear-gradient(140deg,#03070d 0 30%,#d9ac4d 31% 34%,#162d66 35% 54%,#0a6471 55% 68%,#422467 69% 82%,#080b11 83%);
+  border-color:#e3ba64;
+}
+@media screen {
+  html.kule.altin.signature-v2 {
+    --v2-gold:#f6d487; --v2-gold-light:#ffedac; --v2-dark:#05090e;
+    --v2-edge:#93866b; --v2-steel:#526273; --v2-r:22px;
+    --v2-goldfill:linear-gradient(180deg,#fff5bd 0%,#fbd35e 43%,#d89b18 78%,#a76d09 100%);
+    --v2-panel:linear-gradient(155deg,#111b28,#070d15 42%,#07090e);
+    --v2-shadow:0 6px 17px #000a,inset 0 1px 0 #ffffff2b;
+    --v2-frame:linear-gradient(125deg,#e6c783,#736b5b 28%,#43566b 51%,#d0a756 87%,#ffedba);
+    scrollbar-color:#56647a #080d15;
+  }
+  html.kule.altin.signature-v2[data-radius="keskin"]{--v2-r:8px;}
+  html.kule.altin.signature-v2[data-radius="yuvarlak"]{--v2-r:28px;}
+  html.kule.altin.signature-v2[data-frame-look="sade"]{--v2-frame:#586571;}
+  html.kule.altin.signature-v2[data-theme="dark"] body {
+    --k-ink:#f4f5f8;--k-ink2:#d9e1ea;--k-mut:#b4bdcb;--k-line:#3c4959;
+    --k-card:#101823;--k-soft:#151f2b;--k-wait:#91a1b5;
+    --k-bg:#05080d;--k-a-soft:#30230b;--k-a2:#f4c866;
+    background:radial-gradient(1050px 380px at 55% -12%,#26354b 0,#080d15 48%,transparent 80%),#05080d;
+  }
+  html.kule.altin.signature-v2 body::before {animation:none;background:none;}
+  html.kule.altin.signature-v2 :focus-visible {
+    outline:2px solid #ffdc78;outline-offset:3px;
+  }
+
+  /* The CSS logo is a genuine brand mark, not a background screen capture. */
+  html.kule.altin.signature-v2 .sidebar {
+    background:linear-gradient(152deg,#263544,#0a111b 12%,#04070b 54%,#101827 100%) !important;
+    border:1px solid #9d906b;box-shadow:0 10px 28px #000b,inset 0 1px 1px #fff4;
+    border-radius:16px;
+  }
+  html.kule.altin.signature-v2 .sidebar::before {background:radial-gradient(circle,#e9b74a22,transparent 69%);}
+  html.kule.altin.signature-v2 .brand-mark.sig2-mark {
+    position:relative;display:grid;place-items:center;flex:none;width:68px;height:54px;
+    background:none !important;box-shadow:none;color:#ffcf44;font:900 27px/1 var(--k-head);
+    letter-spacing:-.09em;overflow:visible;text-shadow:0 3px 9px #d49a1d36;
+  }
+  html.kule.altin.signature-v2 .brand-mark.sig2-mark::before {
+    content:"";position:absolute;top:2px;left:14px;right:12px;height:12px;border-top:2px solid #f9d570;
+    border-radius:50%;transform:rotate(-7deg);opacity:.85;
+  }
+  html.kule.altin.signature-v2 .brand-mark.sig2-mark span {padding-top:8px;}
+  html.kule.altin.signature-v2 .sidebar .brand-name {color:#f6d487;}
+  html.kule.altin.signature-v2 .sidebar .nav-item {color:#e0e6ed;}
+  html.kule.altin.signature-v2 .sidebar .nav-item svg {background:none;color:inherit;}
+  html.kule.altin.signature-v2 .sidebar .nav-item.active {
+    background:linear-gradient(145deg,#704f0d,#dcaa25 52%,#97600a) !important;
+    color:#fff8df !important;border:1px solid #ffeab0;
+    box-shadow:0 0 14px #e9b62b94,inset 0 0 9px #ffe6a057;
+  }
+  html.kule.altin.signature-v2 .sidebar .nav-item.active svg {color:#fff;}
+  html.kule.altin.signature-v2 .sidebar .k-pin {border-color:#ffffff1a;color:#d2d8e2;background:#121a24;}
+  html.kule.altin.signature-v2 .sidebar .nav-text {font-weight:700;}
+
+  /* Navigation and compact topbar preserve actual settings, palette, search and notifications. */
+  html.kule.altin.signature-v2 .topbar {
+    z-index:36;min-height:46px;height:auto;padding:5px 12px;margin:0 12px 0 0;gap:12px;
+    border-radius:0 0 13px 13px;border:1px solid #86764e;border-top:0;
+    background:linear-gradient(180deg,#151c25,#05080d);box-shadow:0 4px 12px #000a;backdrop-filter:none;
+  }
+  html.kule.altin.signature-v2 .topbar:has(.design-pop),html.kule.altin.signature-v2 .topbar:has(.notif-panel) {z-index:70;}
+  html.kule.altin.signature-v2 .breadcrumb {min-width:0;letter-spacing:.015em;font-size:12px;color:#d0d6de;}
+  html.kule.altin.signature-v2 .breadcrumb svg {color:var(--v2-gold);}
+  html.kule.altin.signature-v2 .k-search {
+    height:35px;min-width:140px;max-width:470px;border-radius:16px;color:#edf0f4;
+    background:linear-gradient(180deg,#080d14,#121b28);border-color:#8f949e;
+    font-weight:600;font-size:12px;letter-spacing:0;
+  }
+  html.kule.altin.signature-v2 .k-search svg {color:#ffce58;width:20px;height:20px;}
+  html.kule.altin.signature-v2 .hdr-btn {
+    height:35px;min-width:38px;border-radius:11px;background:#0d141d;color:#f0f2f5;border-color:#7e8794;
+  }
+  html.kule.altin.signature-v2 .save-status {height:32px;border:1px solid #168657;background:#071e17;color:#34ee92;border-radius:10px;white-space:nowrap;}
+  html.kule.altin.signature-v2 main {padding:0 12px 20px 0;max-width:none;}
+
+  /* The one-row panorama is sized to the list, not an oversized dashboard illustration. */
+  html.kule.altin.signature-v2 #app .sig2-banner {
+    position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+    justify-content:space-between;gap:18px;min-height:103px;padding:10px 16px 10px 21px;
+    border:1px solid #a99668;border-top:0;border-radius:0 0 17px 17px;
+    background:#060a11;box-shadow:var(--v2-shadow);
+  }
+  html.kule.altin.signature-v2 #app .sig2-hero-picture {
+    position:absolute;z-index:-1;inset:0 auto 0 0;width:66%;overflow:hidden;
+    background:url("signature-v2-assets/hero.webp") center center/100% 100% no-repeat;
+    mask-image:linear-gradient(90deg,#000 75%,transparent 100%);
+  }
+  html.kule.altin.signature-v2 #app .sig2-hero-picture::after {
+    content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05080ee0 0%,#080c14a8 25%,transparent 52%),linear-gradient(0deg,#05080d80,transparent 48%);
+  }
+  html.kule.altin.signature-v2 #app .sig2-hero-picture span {
+    position:absolute;z-index:1;left:63%;width:22%;top:33%;text-align:center;color:#f4f6fa;
+    text-shadow:1px 2px 3px #000b;font:900 italic clamp(18px,2.1vw,34px)/1 var(--k-head);letter-spacing:-.04em;
+  }
+  html.kule.altin.signature-v2 #app .sig2-banner::after {
+    content:"";position:absolute;z-index:2;inset:0 0 auto;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent 5%,#e4be63 21%,#fff9cf 35%,#efc46a 39%,transparent 69%);
+    box-shadow:0 0 7px #e9b94a;
+  }
+  html.kule.altin.signature-v2 #app .sig2-title {position:relative;min-width:0;flex:1 1 auto;z-index:1;}
+  html.kule.altin.signature-v2 #app .sig2-title h1 {
+    margin:0 0 8px;color:var(--v2-gold);font-size:clamp(21px,1.85vw,31px);
+    font-weight:850;line-height:1.12;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 3px 8px #000d;
+  }
+  html.kule.altin.signature-v2 #app .sig2-date {display:flex;align-items:center;gap:8px;color:#f4f5f8;font-weight:750;font-size:12px;letter-spacing:.025em;text-transform:uppercase;}
+  html.kule.altin.signature-v2 #app .sig2-date svg {width:18px;height:18px;color:var(--v2-gold);}
+  html.kule.altin.signature-v2 #app .sig2-metrics {flex:0 1 580px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;z-index:1;}
+  html.kule.altin.signature-v2 #app .sig2-metric {
+    --metric:#edbd50;min-width:0;min-height:71px;padding:7px 6px 5px;display:grid;align-content:center;justify-items:center;gap:4px;
+    color:#fff;background:radial-gradient(120% 110% at 50% 0,color-mix(in srgb,var(--metric) 28%,#0b1020),#070b11 62%);
+    border:1px solid color-mix(in srgb,var(--metric) 75%,#253345);border-radius:15px;
+    box-shadow:inset 0 1px 0 #ffffff26,inset 0 -7px 15px -9px var(--metric),0 4px 17px -9px var(--metric);
+    text-align:center;
+  }
+  html.kule.altin.signature-v2 #app .sig2-metric.onsite {--metric:#6d8de6;}
+  html.kule.altin.signature-v2 #app .sig2-metric.coming {--metric:#619de7;}
+  html.kule.altin.signature-v2 #app .sig2-metric.done {--metric:#18dd89;}
+  html.kule.altin.signature-v2 #app .sig2-metric > div {display:flex;gap:10px;align-items:center;}
+  html.kule.altin.signature-v2 #app .sig2-metric svg {width:24px;height:24px;color:var(--metric);flex:none;}
+  html.kule.altin.signature-v2 #app .sig2-metric b {font:850 31px/1 var(--k-head);font-variant-numeric:tabular-nums;}
+  html.kule.altin.signature-v2 #app .sig2-metric > span {font-size:11px;font-weight:800;text-transform:uppercase;white-space:nowrap;}
+  html.kule.altin.signature-v2 #app .sig2-mini-toggle {
+    position:absolute;top:5px;right:5px;z-index:4;display:grid;place-items:center;width:22px;height:22px;
+    padding:0;border:1px solid #566476;border-radius:8px;color:#dbe1ec;background:#070b12db;cursor:pointer;
+  }
+  html.kule.altin.signature-v2 #app .sig2-mini-toggle svg {width:13px;height:13px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini {min-height:54px;padding-block:6px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-title h1 {font-size:19px;margin-bottom:3px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-hero-picture {display:none;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric {min-height:40px;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric b {font-size:20px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric svg {width:16px;height:16px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric > div {gap:5px;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric > span {font-size:9px;}
+
+  /* Native actions and operational filters, grouped on one bar on wide screens. */
+  html.kule.altin.signature-v2 #app .sig2-actionbar {
+    position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;
+    min-height:51px;margin:7px 0 5px;padding:6px 11px;
+    border:1px solid #a08d5c;border-radius:16px;background:linear-gradient(180deg,#151d28,#060a10 70%);box-shadow:var(--v2-shadow);
+  }
+  html.kule.altin.signature-v2 #app .sig2-actions {display:flex;flex-wrap:wrap;align-items:center;gap:9px;}
+  html.kule.altin.signature-v2 #app .sig2-actions .btn {
+    min-height:39px;border-radius:13px;padding:0 15px;font-size:11.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+    border:1px solid #89929c;color:#f4f6fb;background:linear-gradient(180deg,#202a36,#0a1019 55%,#060a0f);box-shadow:inset 0 1px 0 #ffffff26;
+  }
+  html.kule.altin.signature-v2 #app :is(.sig2-actions .btn.primary,.cp-head .cp-add) {
+    color:#201600 !important;background:var(--v2-goldfill) !important;border:1px solid #ffeda0 !important;
+    box-shadow:0 2px 8px #efb52656,inset 0 1px 0 #fff7cc;
+  }
+  html.kule.altin.signature-v2 #app .sig2-actions .btn.primary {min-width:142px;}
+  html.kule.altin.signature-v2 #app .sig2-actions .btn svg {width:16px;height:16px;}
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-filter {gap:8px;margin:0;flex-wrap:wrap;}
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-chip {
+    min-height:34px;padding:0 8px 0 12px;gap:7px;border:1px solid #5a6c85;border-radius:99px;
+    background:linear-gradient(180deg,#182c47,#0b1420 67%,#070b12);color:#f0f3fa;
+    font:800 11px var(--k-font);letter-spacing:.04em;text-transform:uppercase;box-shadow:inset 0 1px 1px #fff2;
+  }
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-chip[aria-pressed="true"] {
+    background:var(--v2-goldfill);border-color:#ffeaa3;color:#211600;box-shadow:0 0 11px #dfae445c;
+  }
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-chip b {font-size:11px;}
+
+  /* Date selection, detailed tools and overview remain one click away. */
+  html.kule.altin.signature-v2 #app .sig2-utility {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:0 0 8px;}
+  html.kule.altin.signature-v2 #app :is(.sig2-tools-start,.sig2-tools-end) {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
+  html.kule.altin.signature-v2 #app .sig2-tool {
+    display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 11px;border:1px solid #394a60;
+    border-radius:9px;background:linear-gradient(180deg,#172333,#0b111b);color:#e7eaf1;
+    font:700 11px var(--k-font);cursor:pointer;
+  }
+  html.kule.altin.signature-v2 #app .sig2-tool:hover,html.kule.altin.signature-v2 #app .sig2-tool[aria-expanded="true"] {border-color:#d4b464;color:#ffdc82;}
+  html.kule.altin.signature-v2 #app .sig2-tool svg {width:14px;height:14px;color:#eac76c;}
+  html.kule.altin.signature-v2 #app .sig2-utility .cust-jump {margin:0;gap:6px;}
+  html.kule.altin.signature-v2 #app .sig2-utility .cust-jump button {min-height:27px;font-size:10px;letter-spacing:.02em;}
+  html.kule.altin.signature-v2 #app .sig2-tools-box {
+    margin:8px 0 12px;padding:10px;background:#0b131e;border:1px solid #47566a;border-radius:16px;
+  }
+  html.kule.altin.signature-v2 #app .sig2-extra {display:flex;align-items:center;flex-wrap:wrap;gap:10px;}
+  html.kule.altin.signature-v2 #app .sig2-extra .quick-add {flex:1 1 280px;}
+  html.kule.altin.signature-v2 #app .sig2-extra .k-ctl {flex:2 1 390px;min-width:0;}
+  html.kule.altin.signature-v2 #app .k-ctl .view-seg button[aria-pressed="true"] {background:#f7d366;color:#221700;}
+  html.kule.altin.signature-v2 #app .sig2-board {display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;min-width:0;}
+  html.kule.altin.signature-v2 #app .sig2-board .day-block {margin:0 0 8px;}
+  html.kule.altin.signature-v2 #app .sig2-board .day-block.k-bare {margin:0;}
+
+  /* Customer header: proper image plane, dynamic type, live progress and real actions. */
+  html.kule.altin.signature-v2 #app .cust-panel {
+    container-type:inline-size;position:relative;isolation:isolate;overflow:clip;margin:0 0 11px;
+    border:1.5px solid transparent;border-radius:var(--v2-r);
+    background:var(--v2-panel) padding-box,var(--v2-frame) border-box;
+    box-shadow:0 7px 17px #000a,inset 0 1px 0 #ffffff20,0 0 18px -12px var(--bc);
+  }
+  html.kule.altin.signature-v2 #app .cust-panel::before {
+    width:auto;inset:0 0 auto;height:1px;background:linear-gradient(90deg,var(--bc),#ffffffbf 44%,#fff4c1 74%,#a9a18c);box-shadow:none;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel::after {
+    content:"";position:absolute;z-index:3;bottom:0;left:5%;right:5%;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--bc) 20%,#fff4c7 48%,#ffb431 52%,transparent 84%);
+    box-shadow:0 0 8px #e8b14490;
+  }
+  html.kule.altin.signature-v2[data-frame-look="sade"] #app .cust-panel::after {display:none;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head {
+    position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:12px;
+    min-height:82px;padding:6px 14px 6px 21px;border-bottom:1px solid color-mix(in srgb,var(--bc) 45%,#536173);
+    background:linear-gradient(90deg,color-mix(in srgb,var(--bc) 48%,#07101e),#101b2b 38%,#070c13 67%,#05080d) !important;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head::after {display:none;animation:none;}
+  html.kule.altin.signature-v2 #app .sig2-photo {
+    position:absolute;z-index:-1;left:16%;top:0;bottom:0;width:47%;
+    background-image:url("signature-v2-assets/blue.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;
+    mask-image:linear-gradient(90deg,transparent,#000 23%,#000 79%,transparent 100%);pointer-events:none;
+  }
+  html.kule.altin.signature-v2 #app .sig2-photo.teal {background-image:url("signature-v2-assets/teal.webp");}
+  html.kule.altin.signature-v2 #app .sig2-photo.violet {background-image:url("signature-v2-assets/violet.webp");}
+  html.kule.altin.signature-v2 #app .sig2-photo::before {
+    content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06101caa 0%,#07132028 32%,transparent 65%);
+  }
+  html.kule.altin.signature-v2 #app .sig2-photo span {
+    position:absolute;left:62%;width:23%;top:32%;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+    color:#f4f5f8;text-shadow:0 2px 3px #0008;
+    font:800 clamp(11px,1vw,19px)/1.2 var(--f-dar);letter-spacing:.01em;text-transform:uppercase;
+  }
+  html.kule.altin.signature-v2 #app .bh-mono {
+    width:54px;height:54px;flex:0 0 54px;border:1.5px solid color-mix(in srgb,var(--bc) 54%,white);
+    background:radial-gradient(circle at 30% 10%,color-mix(in srgb,var(--bc) 75%,#141e2e),#06101c 80%);
+    color:#f5f7fb;box-shadow:0 0 14px color-mix(in srgb,var(--bc) 52%,transparent);
+    font:700 27px/1 var(--f-seri);
+  }
+  html.kule.altin.signature-v2 #app .bh-title {flex:1 1 0;min-width:0;gap:6px;position:relative;z-index:1;}
+  html.kule.altin.signature-v2 #app .cust-panel .block-head-name {
+    max-width:100%;color:#fff;font:700 clamp(21px,1.75vw,32px)/1.05 var(--f-seri);letter-spacing:.025em;
+    text-shadow:0 2px 5px #000d;text-align:left;
+  }
+  html.kule.altin.signature-v2 #app .bh-sub {
+    color:#edf2f7;font-size:11px;letter-spacing:.035em;gap:3px 9px;text-shadow:0 2px 3px #000e;
+  }
+  html.kule.altin.signature-v2 #app .cp-cip {height:20px;font-size:10px;padding:0 8px;background:#091222b0;border-color:#ffffff22;}
+  html.kule.altin.signature-v2 #app .bh-prog {flex:0 0 clamp(100px,10vw,162px);width:auto;margin:0 5px 0 0;gap:4px 9px;position:relative;}
+  html.kule.altin.signature-v2 #app .bh-prog::before {font-size:10px;color:#d9e1ec;letter-spacing:.045em;}
+  html.kule.altin.signature-v2 #app .bh-prog b {font-size:23px;}
+  html.kule.altin.signature-v2 #app .bh-prog i {height:6px;background:#7f8fa63b;border:1px solid #c0d2f326;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head :is(.wa-head,.cp-add,.cp-toggle) {
+    position:relative;height:39px;min-height:39px;padding:0 14px;font:800 11.5px var(--k-font) !important;
+    letter-spacing:.025em;gap:8px;border-radius:13px;color:#f2f4f8;
+    border:1px solid #85919f;background:linear-gradient(180deg,#1b2636,#080e16 65%);
+    box-shadow:inset 0 1px 0 #ffffff28;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .wa-head:not(.clink-head) {color:#36f3a0;border-color:#1da65f;background:linear-gradient(180deg,#06331e,#071711);}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .cp-toggle {width:42px;padding:0;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .cp-add {min-width:85px;}
+
+  /* Dense but readable, width-aligned real tables; no hard-coded numbers. */
+  html.kule.altin.signature-v2 #app .cust-panel table.operations.premium {min-width:max(940px,calc(var(--pw,0px) + 700px));}
+  html.kule.altin.signature-v2 #app table.premium col.c-no {width:94px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-st {width:83px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-load {width:132px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-act {width:126px !important;}
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium thead th {
+    height:28px;padding:5px 9px;font-size:11px;letter-spacing:.11em;font-weight:850;
+    background:linear-gradient(180deg,#101c2a,#070c13);color:#f2d372;border-bottom:1px solid #5b697a;
+  }
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id] > td {
+    height:48px;padding:6px 6px;background:linear-gradient(180deg,#111b25,#0b111a);
+    border-bottom:1px solid #424c59 !important;box-shadow:none !important;vertical-align:middle;
+  }
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id]:nth-child(even) > td {background:linear-gradient(180deg,#0d1620,#0a1119);}
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id].is-selected > td {background:linear-gradient(180deg,#182333,#131a24);box-shadow:inset 0 1px 0 #c4a35433 !important;}
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id].row-long > td {background:#33202b;}
+  html.kule.altin.signature-v2[data-theme="dark"] #app .cust-panel table.operations.premium tbody tr[data-row-id]:hover > td {background:#182431;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.num {color:#eeeef2;font-size:16px;padding-left:15px !important;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.declaration {color:#f4f4f5;font:800 13px/1.25 var(--k-font);letter-spacing:0;padding-left:10px;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.carrier {color:#e7ebf1;font:750 12px/1.25 var(--k-font);letter-spacing:0;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.check-cell {padding-inline:3px;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.check-cell::before {height:37px;margin-top:-18.5px;background:#05080de0;border-color:#58616e;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .chk-toggle {
+    min-height:30px;height:30px;font-weight:800;font-size:10.5px;letter-spacing:0;gap:4px;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle {color:#dbe1e9;border:1px solid #435062;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle svg {opacity:1;color:var(--c-onsite);}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle.blue svg {color:var(--c-t1);}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle.green svg {color:var(--c-done);}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:checked + .chk-toggle {
+    animation:none;background-size:100% 100% !important;
+    box-shadow:0 0 9px -3px var(--alt-c),inset 0 1px 0 #fff6 !important;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .miss-fill {
+    min-height:25px;color:#ffdc6a;border:1px solid #e5ac26;border-radius:99px;background:#322206;padding:3px 9px;line-height:1.1;
+  }
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .wt b {font-size:20px;color:#f8f2e5;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium .wt-sub {font-size:11px;color:#b2bdcb;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell .icon-btn {width:31px;height:31px;min-height:31px;margin-left:5px;border-color:#957848;}
+  html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell .wa-btn {margin-left:0;border-color:#198a59;color:#33e79b;}
+
+  /* Optional original WebGL scene: photo is background only; operation controls untouched. */
+  html.kule.altin.signature-v2 #app .sahne {
+    min-height:470px;border-radius:var(--v2-r);border-color:#9a8558;
+    background:url("signature-assets/showroom.webp") center center/cover no-repeat #070c13;box-shadow:var(--v2-shadow);
+  }
+  html.kule.altin.signature-v2 #app .sahne-sag {align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;}
+  html.kule.altin.signature-v2 #app .sahne-cta {margin-top:auto;}
+  html.kule.altin.signature-v2 #app .sig-trend .sig-bars {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;min-height:93px;align-items:end;}
+  html.kule.altin.signature-v2 #app .sig-bar {display:grid;grid-template-rows:auto 58px auto;gap:4px;font-size:11px;text-align:center;min-width:0;}
+  html.kule.altin.signature-v2 #app .sig-bar-track {position:relative;display:flex;align-items:flex-end;background:linear-gradient(#ffffff10 1px,transparent 1px) 0 0/100% 15px;}
+  html.kule.altin.signature-v2 #app .sig-bar-track i {position:relative;display:block;width:100%;height:var(--height);min-height:2px;border-radius:4px 4px 0 0;background:#4e73ad;overflow:hidden;}
+  html.kule.altin.signature-v2 #app .sig-bar-track u {position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#4eedb8,#146b54);}
+  html.kule.altin.signature-v2 #app .sig-legend {display:flex;gap:10px;margin-top:9px;color:#abb8c8;font-size:10px;}
+  html.kule.altin.signature-v2 #app .sig-legend i {display:inline-block;width:8px;height:8px;margin-right:4px;background:#4e73ad;border-radius:2px;}
+  html.kule.altin.signature-v2 #app .sig-legend span:last-child i {background:#4eedb8;}
+
+  /* Bottom activity is a full-width strip, just as in the reference. */
+  html.kule.altin.signature-v2 #app .son-hareket {
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;min-height:76px;
+    padding:12px 18px;margin:5px 0 9px;border:1.5px solid transparent !important;border-radius:17px;
+    background:linear-gradient(180deg,#111b27,#06090f) padding-box,var(--v2-frame) border-box !important;
+    box-shadow:0 8px 20px #0009,inset 0 -1px 8px -4px #f1be4c;
+  }
+  html.kule.altin.signature-v2 #app .son-hareket::after {display:none;}
+  html.kule.altin.signature-v2 #app .son-hareket h3 {margin:0;color:#f5f5f7;font:800 16px var(--k-head);text-transform:uppercase;white-space:nowrap;}
+  html.kule.altin.signature-v2 #app .son-hareket h3::before {content:"";display:inline-block;width:13px;height:13px;margin-right:9px;border:2px solid #ffce57;border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;vertical-align:-2px;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity {display:flex;align-items:flex-start;gap:10px;min-width:0;padding:5px 12px;border:0;border-left:1px solid #465260;border-radius:0;background:none;box-shadow:none;text-align:left;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity i {width:10px;height:10px;margin-top:3px;flex:none;box-shadow:0 0 9px currentColor;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity span {min-width:0;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity b {font-size:11px;font-weight:800;color:#f5f6f9;line-height:1.3;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity small {font-size:10px;color:#bac5d4;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity em {font-size:10px;color:#d6e0eb;}
+  html.kule.altin.signature-v2 #app .k-panel.k-saha.is-hidden {margin:4px 0;}
+  html.kule.altin.signature-v2 #app .footnote {margin:7px 0 0;color:#9da8b6;}
+}
+@media screen and (min-width:701px) {
+  html.kule.altin.signature-v2 {--k-side:102px;}
+  html.kule.altin.signature-v2 .sidebar {inset:4px auto 5px 4px;padding:6px 6px 9px;}
+  html.kule.altin.signature-v2 .shell {margin-left:calc(var(--k-side) + 15px);}
+  html.kule.altin.signature-v2 body.k-wide .shell {margin-left:calc(var(--k-sideW) + 15px);}
+  html.kule.altin.signature-v2 .sidebar .brand {padding:0 3px 7px;}
+  html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:not(:hover):not(:has(:focus-visible)) .nav-item {
+    flex-direction:column;justify-content:center;align-items:center;height:64px;gap:2px;border-radius:13px;
+  }
+  html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:not(:hover):not(:has(:focus-visible)) .nav-item svg {flex:0 0 29px;width:29px;height:29px;padding:3px;}
+  html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:not(:hover):not(:has(:focus-visible)) .nav-text {display:block;font-size:11px;white-space:normal;text-align:center;line-height:1.1;}
+  html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:not(:hover):not(:has(:focus-visible)) .sidebar-bottom {
+    min-height:114px;background:linear-gradient(0deg,#1e12098c,transparent),url("signature-v2-assets/hero.webp") 86% center/auto 115px no-repeat;
+    border-radius:10px;border:0;margin-top:auto;
+  }
+}
+@container (max-width:1260px) {
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head {gap:9px;padding-inline:13px;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .wa-head {width:40px;padding:0;gap:0;font-size:0 !important;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .wa-head::after {content:none;}
+  html.kule.altin.signature-v2 #app .bh-prog {flex-basis:105px;}
+  html.kule.altin.signature-v2 #app .sig2-photo {left:21%;width:48%;}
+}
+@container (max-width:1050px) {
+  html.kule.altin.signature-v2 #app table.premium col.c-no {width:80px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-st {width:68px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-load {width:108px !important;}
+  html.kule.altin.signature-v2 #app table.premium col.c-act {width:113px !important;}
+  html.kule.altin.signature-v2 #app .sig2-photo {opacity:.64;}
+}
+@media screen and (max-width:1200px) {
+  html.kule.altin.signature-v2 #app .sig2-title h1 {font-size:23px;}
+  html.kule.altin.signature-v2 #app .sig2-metrics {flex-basis:440px;gap:5px;}
+  html.kule.altin.signature-v2 #app .sig2-metric b {font-size:24px;}
+  html.kule.altin.signature-v2 #app .sig2-metric svg {width:18px;height:18px;}
+  html.kule.altin.signature-v2 #app .sig2-metric > span {font-size:9px;}
+  html.kule.altin.signature-v2 #app .sig2-hero-picture {width:72%;}
+  html.kule.altin.signature-v2 #app .sig2-hero-picture span {display:none;}
+  html.kule.altin.signature-v2 #app .son-hareket {grid-template-columns:minmax(0,1fr);gap:7px;}
+}
+@media screen and (max-width:850px) {
+  html.kule.altin.signature-v2 #app .sig2-banner {flex-direction:column;align-items:stretch;gap:11px;padding:13px;}
+  html.kule.altin.signature-v2 #app .sig2-hero-picture {width:100%;}
+  html.kule.altin.signature-v2 #app .sig2-metrics {flex:0 0 auto;}
+  html.kule.altin.signature-v2 #app .sig2-title h1 {max-width:90%;}
+  html.kule.altin.signature-v2 #app .sig2-banner.mini .sig2-metric {flex-direction:column;gap:2px;}
+  html.kule.altin.signature-v2 #app .sig2-photo {left:15%;width:58%;opacity:.45;}
+  html.kule.altin.signature-v2 #app .sig2-photo span {display:none;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  html.kule.altin.signature-v2 #app .sig2-actions .btn {min-height:35px;font-size:10px;padding-inline:9px;}
+}
+@media screen and (max-width:700px) {
+  html.kule.altin.signature-v2 main {padding:4px 9px 92px;}
+  html.kule.altin.signature-v2 .topbar {margin:0 7px;border-radius:12px;gap:6px;padding:6px;min-height:44px;}
+  html.kule.altin.signature-v2 .k-search {min-width:0;}
+  html.kule.altin.signature-v2 #app .sig2-banner {border-top:1px solid #9b8556;border-radius:14px;}
+  html.kule.altin.signature-v2 #app .sig2-title h1 {font-size:21px;}
+  html.kule.altin.signature-v2 #app .sig2-date {font-size:11px;}
+  html.kule.altin.signature-v2 #app .sig2-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  html.kule.altin.signature-v2 #app .sig2-metric {min-height:55px;border-radius:10px;}
+  html.kule.altin.signature-v2 #app .sig2-metric > span {font-size:10px;}
+  html.kule.altin.signature-v2 #app .sig2-actionbar {padding:7px;gap:7px;}
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-filter {width:100%;flex-wrap:nowrap;overflow-x:auto;}
+  html.kule.altin.signature-v2 #app .sig2-actionbar .st-chip {min-height:32px;font-size:10px;}
+  html.kule.altin.signature-v2 #app .sig2-actions {gap:6px;}
+  html.kule.altin.signature-v2 #app .sig2-actions .btn.primary {min-width:0;}
+  html.kule.altin.signature-v2 #app .sig2-extra > * {max-width:100%;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head {padding:9px;min-height:67px;gap:6px;flex-wrap:wrap;}
+  html.kule.altin.signature-v2 #app .cust-panel .block-head-name {font-size:21px;}
+  html.kule.altin.signature-v2 #app .bh-mono {width:42px;height:42px;flex-basis:42px;font-size:22px;}
+  html.kule.altin.signature-v2 #app .bh-title {flex:1 1 60%;}
+  html.kule.altin.signature-v2 #app .bh-sub {font-size:10px;}
+  html.kule.altin.signature-v2 #app .cust-panel > .cp-head .cp-add {display:inline-flex;min-width:0;}
+  html.kule.altin.signature-v2 #app .son-hareket {padding:10px;gap:9px;}
+  html.kule.altin.signature-v2 #app .son-hareket .activity-list {grid-template-columns:minmax(0,1fr);}
+}
+@media print {
+  html.kule.altin.signature-v2 :is(.sig2-banner,.sig2-actionbar,.sig2-utility,.sig2-tools-box,.sig2-photo) {display:none !important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html.kule.altin.signature-v2 *,html.kule.altin.signature-v2 *::before,html.kule.altin.signature-v2 *::after {animation:none !important;transition:none !important;}
+}
+html.kule.altin.signature-v2.k-nomotion *,
+html.kule.altin.signature-v2.k-nomotion *::before,
+html.kule.altin.signature-v2.k-nomotion *::after {animation:none !important;transition:none !important;}
