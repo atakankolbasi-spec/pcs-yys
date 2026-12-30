@@ -4799,6 +4799,8 @@ test('PCS Signature: seçim, grafik, araç işlemleri, mobil ve eski temaya güv
   await expect.poll(() => page.locator('.sig-mark img').evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
   await expect(page.locator('.sig-trend .sig-bar')).toHaveCount(6);
   expect(await page.locator('.sig-trend .sig-bar b').allTextContents()).toEqual(['2','2','3','0','0','0']);
+  expect(await page.locator('.sig-trend .sig-bar small').allTextContents()).toEqual(['Pzt','Sal','Çar','Per','Cum','Cmt']);
+  await expect(page.locator('.sig-trend .sig-bar').nth(5)).toHaveAttribute('aria-label', /^Cumartesi:/);
   expect(await page.locator('.k-hero .k-stat b').allTextContents()).toEqual(['3','2','1','0']);
   await expect(page.locator('.k-hero .k-stats')).toBeVisible();
   await page.locator('.k-hero [data-action="k-hero-mini"]').click();

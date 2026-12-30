@@ -1089,9 +1089,9 @@ addEventListener('scroll',kPinLater,{passive:true});addEventListener('resize',()
 /* PCS Signature: gerçek haftalık kayıtlar; 6 iş günü, tamamlanan/ toplam araç sayısı.
    Başka tasarımlarda bu kart çizilmez ve ek veri isteği yapılmaz. */
 function signatureWeekCard(wv){
- const days=dates().map((d,i)=>{const a=wv.filter(v=>v.date===d);return {day:DAYS[i].slice(0,3),date:d,total:a.length,done:a.filter(v=>v.done).length};});
+ const days=dates().map((d,i)=>{const a=wv.filter(v=>v.date===d);const g=weekday(d)-1;return {day:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][g]||DAYS[i].slice(0,3),tam:DAYS[g]||DAYS[i],date:d,total:a.length,done:a.filter(v=>v.done).length};});
  const max=Math.max(1,...days.map(x=>x.total));
- return `<article class="k-card sig-trend" aria-label="Haftalık operasyon akışı"><div class="k-card-h"><span>Haftalık operasyon akışı</span></div><div class="sig-bars" role="list">${days.map(x=>`<div class="sig-bar${x.date===TODAY?' today':''}" role="listitem" aria-label="${esc(x.day)}: ${x.total} araç, ${x.done} tamamlanan" title="${esc(x.day)} · ${x.done}/${x.total} tamamlanan"><b>${x.total}</b><div class="sig-bar-track"><i style="--height:${Math.round(x.total/max*100)}%"><u style="height:${x.total?Math.round(x.done/x.total*100):0}%"></u></i></div><small>${esc(x.day)}</small></div>`).join('')}</div><div class="sig-legend"><span><i></i>Toplam</span><span><i></i>Tamamlanan</span></div></article>`;
+ return `<article class="k-card sig-trend" aria-label="Haftalık operasyon akışı"><div class="k-card-h"><span>Haftalık operasyon akışı</span></div><div class="sig-bars" role="list">${days.map(x=>`<div class="sig-bar${x.date===TODAY?' today':''}" role="listitem" aria-label="${esc(x.tam)}: ${x.total} araç, ${x.done} tamamlanan" title="${esc(x.tam)} · ${x.done}/${x.total} tamamlanan"><b>${x.total}</b><div class="sig-bar-track"><i style="--height:${Math.round(x.total/max*100)}%"><u style="height:${x.total?Math.round(x.done/x.total*100):0}%"></u></i></div><small>${esc(x.day)}</small></div>`).join('')}</div><div class="sig-legend"><span><i></i>Toplam</span><span><i></i>Tamamlanan</span></div></article>`;
 }
 /* panodaki genel bakış kartları: NCTS WhatsApp mesajı, haftanın durum dağılımı, en uzun bekleyenler, bugün */
 function kPanel(ctl=''){const hidden=kPanelHidden();
