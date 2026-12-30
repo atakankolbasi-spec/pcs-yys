@@ -1041,3 +1041,19 @@ html.kule.altin.signature-v2.k-nomotion *::after {animation:none !important;tran
  html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:not(:hover):not(:has(:focus-visible)) .nav-item .nav-text {text-transform:none;}
  html.kule.altin.signature-v2 #app .cust-panel {box-shadow:0 4px 11px #000a,inset 0 1px 1px #fff4,0 0 7px #d6a14a24;}
 }
+
+/* Keep compact mobile KPI cards compact after the desktop reference sizing. */
+@media screen and (max-width:850px) {
+ html.kule.altin.signature-v2 #app .sig2-banner:not(.sig2-full-banner) .sig2-metrics {
+  flex:0 0 auto;width:100%;height:auto;min-height:0;grid-auto-rows:minmax(58px,auto);
+ }
+ html.kule.altin.signature-v2 #app .sig2-banner:not(.sig2-full-banner) .sig2-metric {height:auto;min-height:58px;}
+ html.kule.altin.signature-v2 #app .sig2-date-launch {background:none;border:0;box-shadow:none;padding:0;width:max-content;justify-content:flex-start;}
+}
+@media screen and (max-width:700px) {
+ html.kule.altin.signature-v2 .sidebar nav {
+  justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:3px;
+ }
+ html.kule.altin.signature-v2 .sidebar nav .nav-item {flex:0 0 60px;min-width:60px;}
+ html.kule.altin.signature-v2 .sidebar nav .nav-item .nav-text {font-size:9px;white-space:normal;line-height:1.1;text-transform:none;}
+}
