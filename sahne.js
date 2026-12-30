@@ -151,18 +151,25 @@
     scene.add(tir.grup, ayna);
     await derle(R, scene, cam);
 
+    let v2Mod = false, v2Yaw = 0, v2Drag = null, v2Frame = 0;
     let anahtar = '', yer = null, hareket = false, uzerinde = false, bitis = 0, zaman = 0, kare = 0, son = 0, gorunur = true, kaydirma = 0, yavas = 0, W = 0, H = 0, oran = 0;
 
     function ciz() {
       const t = zaman, w = t * 2 * Math.PI / 6, k = t * 2 * Math.PI / 16;
-      const aci = (57 + 6 * Math.sin(k)) * Math.PI / 180, r = 30.2 - .8 * Math.cos(k);
-      cam.position.set(Math.cos(aci) * r, 5.9 + .3 * Math.sin(k), Math.sin(aci) * r); cam.lookAt(.25, 1.55, 0);
+      const aci = ((v2Mod ? 68 + v2Yaw : 57) + (v2Mod ? 16 : 6) * Math.sin(k)) * Math.PI / 180, r = 30.2 - .8 * Math.cos(k);
+      cam.position.set(Math.cos(aci) * r, (v2Mod ? 4.7 : 5.9) + .3 * Math.sin(k), Math.sin(aci) * r); cam.lookAt(.25, v2Mod ? 1.9 : 1.55, 0);
       yay.rotation.z = w; halkalar.forEach((m, i) => { m.material.opacity = [.95, .55, .3][i] * (.82 + .18 * Math.sin(w * 2 - i)); });
       huzmeler.forEach((m, i) => { m.rotation.z = .12 * Math.sin(k + i * 2); });
       tohum.forEach((q, i) => { pos[i * 3] = q[0] + .35 * Math.sin(w + q[3]); pos[i * 3 + 1] = (q[1] + t * .9) % 11; pos[i * 3 + 2] = q[2]; });
       toz.geometry.attributes.position.needsUpdate = true;
       R.render(scene, cam);
     }
+    // In Signature V2, dragging the canvas orbits the actual truck, even
+    // when automatic animation is disabled. Other themes keep their behavior.
+    cv.addEventListener('pointerdown', e=>{if(!v2Mod||e.button!==0)return;v2Drag={id:e.pointerId,x:e.clientX};cv.setPointerCapture?.(e.pointerId);cv.classList.add('sig2-dragging');});
+    cv.addEventListener('pointermove', e=>{if(!v2Mod||!v2Drag||e.pointerId!==v2Drag.id)return;v2Yaw+=(e.clientX-v2Drag.x)*.36;v2Drag.x=e.clientX;if(!v2Frame)v2Frame=requestAnimationFrame(()=>{v2Frame=0;if(yer?.isConnected)ciz();});});
+    const dragBitir=()=>{v2Drag=null;cv.classList.remove('sig2-dragging');};
+    for(const tip of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(tip,dragBitir);
     /* tuvali bulunduğu yere ve iki yandaki panellerin arasındaki boşluğa göre ayarlar */
     function sigdir() {
       if (!yer || !yer.isConnected) return false;
@@ -173,9 +180,15 @@
       const kap = yer.parentElement, sol = kap.querySelector('.sahne-sol'), sag = kap.querySelector('.sahne-sag');
       const l = sol ? Math.max(0, sol.getBoundingClientRect().right - k.left) : 0, sg = sag ? Math.max(0, k.right - sag.getBoundingClientRect().left) : 0;
       const v2 = kap.classList.contains('sig2-scene');
+      v2Mod = v2;
+      // V2 has a photographic empty showroom. Only the real model is drawn
+      // over it; the original procedural stage remains intact in other themes.
+      [zemin,havuz,yay,toz,ayna,...halkalar,...huzmeler].forEach(m=>{m.visible=!v2;});
       const bosluk = Math.max(260, W - l - sg), olcek = Math.max(1, (v2 ? 1.85 : 1.38) * H / bosluk);
-      cam.aspect = W / H; cam.fov = 2 * Math.atan(Math.tan((v2 ? 9.5 : 12) * Math.PI / 180) * olcek) * 180 / Math.PI;
-      cam.setViewOffset(W, H, (sg - l) / 2, 0, W, H); cam.updateProjectionMatrix();
+      cam.aspect = W / H;
+      if(v2){cam.clearViewOffset();cam.fov=Math.max(15.5,2*Math.atan(Math.tan(23*Math.PI/180)/cam.aspect)*180/Math.PI);}
+      else {cam.fov=2*Math.atan(Math.tan(12*Math.PI/180)*olcek)*180/Math.PI;cam.setViewOffset(W,H,(sg-l)/2,0,W,H);}
+      cam.updateProjectionMatrix();
       return true;
     }
     function dongu(simdi) {
@@ -207,10 +220,10 @@
         const yeni = arac.plate + '|' + arac.customer, tam = yeni + '|' + arac.color;
         if (tam !== anahtar) { tir.giydir(arac); arka.color.set(arac.color); anahtar = tam; bitis = performance.now() + SURE; }
         if (!hareket) durum.canli = false;
-        if (sigdir()) { ciz(); durum.arac = yeni; }
+        if (sigdir()) { ciz(); durum.arac = yeni; if(v2Mod){ const root=yer.parentElement;root.classList.add('sig2-3d-ready');root.querySelector('.sig2-3d-status')?.remove(); } }
         oynat();
       },
-      dur() { if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; uzerinde = false; durum.canli = false; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
+      dur() { dragBitir();if(v2Frame)cancelAnimationFrame(v2Frame);v2Frame=0; if (kare) cancelAnimationFrame(kare); kare = 0; yer = null; uzerinde = false; durum.canli = false; boyutGozcu?.disconnect(); gorusGozcu?.disconnect(); cv.remove(); }
     };
   }
 
@@ -251,21 +264,22 @@
   }
 
   /* kurulum sürerken ekran yenilenmiş olabilir: her zaman son istek uygulanır */
+  function v2Hata(hedef) {const root=hedef?.closest('.sig2-scene');if(!root)return;root.classList.remove('sig2-3d-ready');root.classList.add('sig2-3d-failed');const durumYazi=root.querySelector('.sig2-3d-status');if(durumYazi)durumYazi.textContent='3B kullanılamıyor · Fotoğraf gösteriliyor';}
   function uygula() {
     if (!sahne || !istek || !istek.yer.isConnected) return;
     try { sahne.goster(istek.yer, istek.arac, istek.hareketli); }
-    catch (e) { bozuk = true; console.warn('3B sahne açılamadı:', e); }
+    catch (e) { bozuk = true; v2Hata(istek?.yer); console.warn('3B sahne açılamadı:', e); }
   }
 
   window.PCSSahne = {
     durum,
     goster(yer, arac, hareketli) {
       istek = { yer, arac, hareketli };
-      if (!izinli()) return;
+      if (!izinli()) { v2Hata(yer); return; }
       if (sahne) { uygula(); return; }
       /* sahne bir kez, sayfa boşaldığında kurulur */
       if (!kuruluyor) kuruluyor = yukle().then(() => yaziHazir(String(arac.customer || '').toLocaleUpperCase('tr-TR') + ' ' + arac.plate)).then(bosta).then(sahneKur)
-        .then(x => { sahne = x; uygula(); }).catch(e => { bozuk = true; console.warn('3B sahne açılamadı:', e); });
+        .then(x => { sahne = x; uygula(); }).catch(e => { bozuk = true; v2Hata(istek?.yer); console.warn('3B sahne açılamadı:', e); });
     },
     dur() { istek = null; sahne?.dur(); },
     kucukler(imgs) {

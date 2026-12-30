@@ -1266,3 +1266,93 @@ html.kule.altin.signature-v2 #app .sig2-photo span {z-index:1;left:61%;width:23%
  html.kule.altin.signature-v2 #app .cust-panel table.premium .wt b {font-size:22px;}
  html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell .icon-btn {width:38px;height:38px;}
 }
+
+/* Final desktop geometry: stable compact rail regardless of pointer/focus,
+   explicit pin for expansion, no clipped table actions. */
+@media screen and (min-width:1100px) {
+ html.kule.altin.signature-v2 {--sig2-side:clamp(106px,5.6vw,117px);--k-side:calc(var(--sig2-side) - 6px);}
+ html.kule.altin.signature-v2 body:not(.k-wide) .shell {margin-left:var(--sig2-side);}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar:is(:hover,:focus-within,:not(:hover)) {
+  width:calc(var(--sig2-side) - 6px)!important;overflow:hidden auto;scrollbar-width:none;transition:none;
+ }
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .brand {justify-content:center;margin:0 5px 8px;flex:none;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar :is(.brand-text,.nav-label,.sidebar-user,.local-card) {display:none!important;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .brand-mark.sig2-mark {flex:0 0 80px;width:80px;height:64px;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar nav {gap:3px;position:relative;z-index:2;flex:none;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar nav .nav-item {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:4px 2px;
+  min-height:clamp(52px,3.1vw,66px);height:clamp(52px,3.1vw,66px);border-radius:12px;min-width:0;width:100%;
+ }
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar nav .nav-item svg {width:24px;height:24px;flex:0 0 24px;padding:0;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar nav .nav-item .nav-text {
+  display:block!important;font:700 clamp(10px,.64vw,13px)/1.1 var(--sig2-font);text-align:center;white-space:normal;max-width:100%;overflow-wrap:anywhere;text-transform:none;
+ }
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .nav-count {position:absolute;top:3px;right:6px;min-width:18px;height:18px;padding:0 5px;font-size:10px;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .k-pin {position:absolute;left:auto;right:3px;top:62px;width:21px;height:18px;min-height:0;margin:0;padding:0;opacity:.75;border-radius:6px;z-index:3;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .k-pin svg {width:13px;height:13px;}
+ html.kule.altin.signature-v2 body:not(.k-wide) .sidebar .sidebar-bottom {
+  position:relative;flex:1 0 110px;min-height:110px;margin-top:auto;background:url("signature-v2-assets/exact/sidebar.webp") center bottom/100% auto no-repeat!important;
+  pointer-events:none;border-radius:0;
+ }
+ html.kule.altin.signature-v2 body.k-wide .sidebar {width:var(--k-sideW)!important;}
+ html.kule.altin.signature-v2 body.k-wide .shell {margin-left:calc(var(--k-sideW) + 6px);}
+ html.kule.altin.signature-v2 body.k-wide .sidebar .nav-item {min-width:0;}
+ html.kule.altin.signature-v2 body.k-wide .sidebar .brand-mark.sig2-mark {flex:0 0 72px;width:72px;}
+ html.kule.altin.signature-v2 #app .cust-panel table.operations.premium {width:100%;min-width:0;table-layout:fixed;}
+ html.kule.altin.signature-v2 #app table.premium col.c-no {width:clamp(62px,4.4vw,90px)!important;}
+ html.kule.altin.signature-v2 #app table.premium col.c-st {width:clamp(65px,4.45vw,95px)!important;}
+ html.kule.altin.signature-v2 #app table.premium col.c-plate {width:clamp(200px,var(--pw,262px),29%)!important;}
+ html.kule.altin.signature-v2 #app table.premium col.c-load {width:clamp(102px,7vw,150px)!important;}
+ html.kule.altin.signature-v2 #app table.premium col.c-act {width:clamp(108px,7.15vw,153px)!important;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell {padding:3px 4px!important;overflow:visible;text-align:right;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell .icon-btn {
+  width:clamp(28px,1.7vw,36px);height:clamp(28px,1.7vw,36px);min-height:0;margin-left:3px;border-radius:10px;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium td.actions-cell .wa-btn {margin-left:0;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .chk-toggle {
+  width:100%;max-width:100%;height:clamp(29px,1.65vw,36px);min-height:0;font:700 clamp(11px,.66vw,14px)/1 var(--sig2-font);
+  padding:0 4px;gap:4px;border-radius:999px!important;letter-spacing:0;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .chk-toggle svg {width:15px;height:15px;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium td.check-cell::before {content:none;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:not(:checked) + .chk-toggle {
+  border-color:#666d75!important;background:linear-gradient(#17202a,#05090e 75%)!important;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:checked + .chk-toggle.amber {
+  background:linear-gradient(#ffe9a4,#b58327 52%,#5f3c0a)!important;border-color:#fce4a0!important;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:checked + .chk-toggle.blue {
+  background:linear-gradient(#153c66,#081522 65%,#112f4e)!important;border-color:#68b9ff!important;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .check-native:checked + .chk-toggle.green {
+  background:linear-gradient(#154e37,#071b13 65%,#163f29)!important;border-color:#43eaa0!important;
+ }
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .pl-wrap .plate-button {max-width:100%;min-width:0;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .pl-wrap .lp {max-width:100%;height:auto;min-height:32px;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .pl-wrap .lp-num {min-width:0;overflow-wrap:anywhere;white-space:normal;}
+ html.kule.altin.signature-v2 #app .cust-panel table.premium .wt-bar {max-width:100%;}
+ html.kule.altin.signature-v2 #app .cust-panel > .cp-head :is(.wa-head,.cp-add,.cp-toggle),
+ html.kule.altin.signature-v2 #app :is(.sig2-actions,.sig2-hero-actions) .btn,
+ html.kule.altin.signature-v2 #app .sig2-scene :is(.sahne-cta,.sahne-dugmeler button) {border-radius:18px;}
+ html.kule.altin.signature-v2 #app .sig2-scene .sig2-trailer-tint {background:color-mix(in srgb,var(--bc) 58%,#132435);opacity:.85;}
+ html.kule.altin.signature-v2 #app .sig2-scene-frame.neutral-scene .sig2-trailer-tint::after {content:"";position:absolute;inset:0;background:linear-gradient(160deg,#0002,#0008);mix-blend-mode:multiply;}
+ html.kule.altin.signature-v2 #app .sig2-scene-frame.neutral-scene .sig2-trailer-name {font-style:italic;letter-spacing:.025em;text-shadow:0 2px 4px #000;}
+ /* Keep the photograph visible during model loading and on devices without WebGL. */
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-live-model {background:#05090d;}
+ html.kule.altin.signature-v2 #app .sig2-photo-stage.is-model {display:flex;}
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-live-model .sahne-yer {inset:0 var(--sag) var(--sig2-gallery-h,57px) var(--sol);visibility:hidden;z-index:1;}
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-3d-ready .sahne-yer {
+  visibility:visible;background:url("signature-v2-assets/exact/showroom-empty.webp") center/100% 100% no-repeat;
+ }
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-3d-ready .sig2-photo-stage {visibility:hidden;}
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-live-model .sig2-showroom-brand {display:none;}
+ html.kule.altin.signature-v2 #app .sig2-3d-status {
+  position:absolute;z-index:4;left:50%;top:12px;transform:translateX(-50%);padding:7px 13px;
+  font:700 12px var(--sig2-font);color:#ffe5a0;background:#10141bed;border:1px solid #9e854e;border-radius:99px;white-space:nowrap;
+ }
+}
+@media screen and (min-width:1100px) {
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-3d-ready .sahne-yer {pointer-events:auto;}
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-3d-ready .sahne-yer canvas {cursor:grab;touch-action:none;}
+ html.kule.altin.signature-v2 #app .sig2-scene.sig2-3d-ready .sahne-yer canvas.sig2-dragging {cursor:grabbing;}
+}
