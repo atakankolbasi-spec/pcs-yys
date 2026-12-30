@@ -4341,7 +4341,7 @@ for (const role of ['editor', 'viewer']) {
     await expect(page.locator('#app')).toContainText('34 ABC 123');
     expect(await designOf(page)).toBe('kule');
     await page.locator('[data-action="design-menu"]').click();
-    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(3);
+    await expect(page.locator('.design-pop [data-action="design-pick"]')).toHaveCount(4);
     await page.locator('.design-pop [data-v="altin"]').click();
     expect(await designOf(page)).toBe('altin');
     expect(await page.evaluate(() => document.documentElement.classList.contains('kule'))).toBe(true);
@@ -4767,5 +4767,71 @@ test('plaka uyruğu: Lehistan ve diğer ülkeler nakliyeciden ve biçimden tanı
   expect(sonuc.map((cc, i) => `${ornek[i][0]} | ${ornek[i][1]} → ${cc}`)).toEqual(ornek.map(([p, c, cc]) => `${p} | ${c} → ${cc}`));
   // ruhsat okumadaki sıkı denetim gevşemez: yanlış okunan plaka geçerli sayılmaz
   expect(await page.evaluate(() => ['PBI824TC', 'NO1455T'].map(p => window.PCS_TEST.plateCountry(p)))).toEqual(['', '']);
+  expect(problems).toEqual([]);
+});
+
+// PCS Signature: opt-in, gerçek veriler, ortak ayarlara dokunmadan eski tasarıma geri dönüş.
+test('PCS Signature: seçim, grafik, araç işlemleri, mobil ve eski temaya güvenli dönüş', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1733, height: 907 });
+  await page.addInitScript(() => {
+    const p = 'pcs-transit-yys.v1.';
+    if (!localStorage.getItem(p+'design')) localStorage.setItem(p+'design', 'altin');
+    localStorage.setItem(p+'motion', 'off');
+    localStorage.setItem(p+'panelHidden', '0');
+  });
+  const problems = await openApp(page, {heroMini:true});
+  await expect(page.locator('tr[data-row-id="v5"]')).toBeVisible();
+  const reads = () => page.evaluate(() => JSON.stringify(window.__db.visits));
+  const previous = await reads();
+  const design = v => page.evaluate(k => document.documentElement.classList.contains(k),v);
+  const choose = async v => {
+    await page.locator('[data-action="design-menu"]').click();
+    await page.locator('.design-pop [data-v="'+v+'"]').click();
+  };
+  expect(await design('altin')).toBe(true);
+  expect(await design('signature')).toBe(false);
+  await choose('signature');
+  expect(await design('signature')).toBe(true);
+  expect(await design('altin')).toBe(true);
+  expect(await reads()).toBe(previous);
+  await expect(page.locator('.sig-mark img')).toBeVisible();
+  await expect.poll(() => page.locator('.sig-mark img').evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);
+  await expect(page.locator('.sig-trend .sig-bar')).toHaveCount(6);
+  expect(await page.locator('.sig-trend .sig-bar b').allTextContents()).toEqual(['2','2','3','0','0','0']);
+  expect(await page.locator('.k-hero .k-stat b').allTextContents()).toEqual(['3','2','1','0']);
+  await expect(page.locator('.k-hero .k-stats')).toBeVisible();
+  await page.locator('.k-hero [data-action="k-hero-mini"]').click();
+  await expect(page.locator('.k-pinwrap.k-mini')).toBeVisible();
+  await page.locator('.k-pinwrap.k-mini [data-action="k-hero-mini"]').click();
+  await expect(page.locator('.k-hero')).toBeVisible();
+  await expect(page.locator('.sahne')).toBeVisible();
+  await page.locator('tr[data-row-id="v5"] .plate-button').click();
+  await expect(page.locator('.sahne-plaka')).toContainText('34 ABC 123');
+  await page.locator('.sahne-cta').click();
+  await expect.poll(() => page.evaluate(()=>window.__db.visits.find(v=>v.id==='v5').t1)).toBe(true);
+  const bul = page.locator('.cust-panel').filter({has:page.locator('.block-head-name',{hasText:'BULTRANS'})});
+  await bul.locator('[data-action="cust-toggle"]').click();
+  await expect(bul.locator('tr[data-row-id="v5"]')).toBeHidden();
+  await bul.locator('[data-action="cust-toggle"]').click();
+  await expect(bul.locator('tr[data-row-id="v5"]')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.sig-trend')).toBeVisible();
+  expect(await design('signature')).toBe(true);
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('.sahne')).toHaveCount(0);
+  await expect(page.locator('.sig-trend')).toBeVisible();
+  await page.setViewportSize({width:1600,height:1000});
+  await choose('altin');
+  expect(await design('signature')).toBe(false);
+  expect(await design('altin')).toBe(true);
+  await expect(page.locator('.sig-trend')).toHaveCount(0);
+  await expect(page.locator('.sig-mark')).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('pcs-transit-yys.v1.motion'))).toBe('off');
+  expect(await page.evaluate(()=>localStorage.getItem('pcs-transit-yys.v1.panelHidden'))).toBe('0');
+  expect(await page.evaluate(()=>window.__calls.filter(c=>c.fn==='save_app_setting'||(c.table==='app_settings'&&c.op!=='select')).length)).toBe(0);
+  await choose('kule');
+  expect(await design('altin')).toBe(false);
+  await expect(page.locator('.cust-panel')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
